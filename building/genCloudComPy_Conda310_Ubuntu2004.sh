@@ -71,6 +71,7 @@ cloudcompy_configure()
 {
     echo "# --- configure CloudComPy ---"
     cmake --preset legacy-linux \
+    -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
     -S"${CLOUDCOMPY_SRC}" \
     -B"${CLOUDCOMPY_BUILD}" \
     -G"Unix Makefiles" \
