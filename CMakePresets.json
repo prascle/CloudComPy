@@ -146,46 +146,100 @@
       }
     },
     {
+      "name": "prod-common",
+      "hidden": true,
+      "inherits": "cloudcompy-base",
+      "description": "J2c : commun aux familles de production (audit 4.2) : doc de reference generee, Release. CMAKE_BUILD_TYPE reste surchargable par le script (build.ps1 parametre par $Configuration).",
+      "cacheVariables": {
+        "BUILD_REFERENCE_DOC": true,
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "prod-plugin-panel",
+      "hidden": true,
+      "inherits": "cloudcompy-base",
+      "description": "J2c : panneau plugins/options de production (audit 4.3/4.5) : plugins a dependances externes ON (QFBX, QCORK, QMESH_BOOLEAN, QRDB + FETCH/INSTALL_DEPENDENCY), memes options 3D mouse que la CI. Exception macos : QRDB surcharge a false dans legacy-macos (pas de SDK RDB sur mac, le gen3xx passe QRDB=0 avec FETCH/INSTALL a 1).",
+      "cacheVariables": {
+        "OPTION_BUILD_CCVIEWER": false,
+        "OPTION_HID_DEBUG": false,
+        "OPTION_SUPPORT_3DMOUSE_WITH_3DxWARE": false,
+        "OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI": true,
+        "PLUGIN_EXAMPLE_GL": true,
+        "PLUGIN_EXAMPLE_IO": true,
+        "PLUGIN_EXAMPLE_STANDARD": true,
+        "PLUGIN_IO_QFBX": true,
+        "PLUGIN_IO_QLAS_FWF": false,
+        "PLUGIN_IO_QPDAL": false,
+        "PLUGIN_IO_QPHOTOSCAN": true,
+        "PLUGIN_IO_QRDB": true,
+        "PLUGIN_IO_QRDB_FETCH_DEPENDENCY": true,
+        "PLUGIN_IO_QRDB_INSTALL_DEPENDENCY": true,
+        "PLUGIN_STANDARD_3DMASC": true,
+        "PLUGIN_STANDARD_QANIMATION": true,
+        "PLUGIN_STANDARD_QCOLORIMETRIC_SEGMENTER": true,
+        "PLUGIN_STANDARD_QCORK": true,
+        "PLUGIN_STANDARD_QJSONRPC": true,
+        "PLUGIN_STANDARD_QMESH_BOOLEAN": true,
+        "PLUGIN_STANDARD_QPCL": true,
+        "PLUGIN_STANDARD_QPCV": true,
+        "QANIMATION_WITH_FFMPEG_SUPPORT": true
+      }
+    },
+    {
       "name": "legacy-linux",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : famille production Linux legacy (genCloudComPy_Conda31x_Ubuntu*.sh, audit famille P). Rien d implemente en J2b.",
-      "cacheVariables": {}
-    },
-    {
-      "name": "legacy-macos",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : famille production macOS wheels (genCloudComPy_Conda3xx_macos.zsh, audit famille G). Rien d implemente en J2b.",
-      "cacheVariables": {}
-    },
-    {
-      "name": "legacy-windows",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : famille production Windows (build.ps1, audit famille B). Rien d implemente en J2b.",
-      "cacheVariables": {}
+      "inherits": [ "prod-common", "prod-plugin-panel" ],
+      "description": "J2c : famille production Linux legacy (genCloudComPy_Conda31x_Ubuntu*.sh + docker, audit famille P) : binaries Conda legacy, sans BUILD_PYPI. Compilateurs (cc/g++/gfortran), chemins conda/SDK externes et pre-allocations restent cote script ; pas de binaryDir ni generator (les scripts gardent -S/-B/-G). CCVIEWER=1 = comportement actuel de la famille (defaut amont, jamais passe par les scripts) ; HIDAPI=1 = tentative Paul 28/11/2026, a valider au prochain build prod.",
+      "cacheVariables": {
+        "OPTION_BUILD_CCVIEWER": true,
+        "OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI": true
+      }
     },
     {
       "name": "wheel-linux",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : famille production Linux wheels (Linux/pyproject.toml via scikit-build-core, audit famille K ; scikit-build-core sait consommer les presets). Rien d implemente en J2b.",
-      "cacheVariables": {}
+      "inherits": "legacy-linux",
+      "description": "J2c : famille production Linux wheels (Linux/pyproject.toml via scikit-build-core, audit famille K). Specificites K : BUILD_TESTING=false (les tests passent par cibuildwheel), QVOXFALL explicite false, CCVIEWER surcharge a false (le pyproject le passe explicitement, contrairement a la famille P). Les defines {env=...} (chemins machine, Boost/CGAL/Draco/Qt6...) restent dans le pyproject.",
+      "cacheVariables": {
+        "BUILD_PYPI": true,
+        "BUILD_TESTING": false,
+        "OPTION_BUILD_CCVIEWER": false,
+        "PLUGIN_STANDARD_QVOXFALL": false
+      }
+    },
+    {
+      "name": "legacy-macos",
+      "inherits": [ "prod-common", "prod-plugin-panel" ],
+      "description": "J2c : famille production macOS legacy (audit famille G, variante package Conda legacy pour J2d). Cible de deploiement 13.0, CMAKE_MACOSX_RPATH=ON, QRDB=0 (pas de SDK RDB sur mac). INSTALL_PREREQUISITE_LIBRARIES laisse au defaut Apple (OFF). Chemins (conda, SDK externes) et pre-allocation classe A/B : cote script.",
+      "cacheVariables": {
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.0",
+        "CMAKE_MACOSX_RPATH": true,
+        "PLUGIN_IO_QRDB": false
+      }
     },
     {
       "name": "wheel-macos",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : variante wheel de legacy-macos, a distinguer si besoin en J2c. Rien d implemente en J2b.",
-      "cacheVariables": {}
+      "inherits": "legacy-macos",
+      "description": "J2c : variante wheel de legacy-macos = genCloudComPy_Conda3xx_macos.zsh (audit famille G, BUILD_PYPI=1). Le CMAKE_INSTALL_RPATH absolu (${CLOUDCOMPY_INSTALL}/.../Frameworks) reste cote script (chemin machine), ainsi que PYMINOR/PYTHON_PREFERED_VERSION parametres.",
+      "cacheVariables": {
+        "BUILD_PYPI": true
+      }
+    },
+    {
+      "name": "legacy-windows",
+      "inherits": [ "prod-common", "prod-plugin-panel" ],
+      "description": "J2c : famille production Windows legacy (build.ps1 hors BUILD_PYPI, audit famille B) : /machine:x64 /FORCE:MULTIPLE (vrai LNK2005 historique, jamais retirer sans experimentation), INSTALL_PREREQUISITE_LIBRARIES=0 (D13). Qt6_DIR/CMAKE_PREFIX_PATH/conda et SDK externes : cote script.",
+      "cacheVariables": {
+        "CMAKE_SHARED_LINKER_FLAGS": "/machine:x64 /FORCE:MULTIPLE",
+        "INSTALL_PREREQUISITE_LIBRARIES": false
+      }
     },
     {
       "name": "wheel-windows",
-      "hidden": true,
-      "inherits": "cloudcompy-base",
-      "description": "PLACEHOLDER J2c (DJ5) : famille production Windows wheels (build.ps1 en BUILD_PYPI, audit famille B). Rien d implemente en J2b.",
-      "cacheVariables": {}
+      "inherits": "legacy-windows",
+      "description": "J2c : variante wheel de legacy-windows = build.ps1 en BUILD_PYPI=1 (audit famille B). PYTHONVENV (naming sans _DIR, audit 4.6) : cote script.",
+      "cacheVariables": {
+        "BUILD_PYPI": true
+      }
     }
   ]
 }
