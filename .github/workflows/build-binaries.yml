@@ -9,7 +9,6 @@ on:
   push:
     branches:
       - master
-      - ci/j2c-presets  # TEMPORAIRE J2c (a retirer avant la PR)
     tags:
       - 'v*'
   workflow_dispatch:
@@ -122,8 +121,8 @@ jobs:
         shell: bash
         run: |
           if [ ! -f building/ci_macos_lean.zsh ]; then
-            echo "### building/ci_macos_lean.zsh absent : le run a ete dispatch sur master ?"
-            echo "### Relancer avec Run workflow en selectionnant la branche du jalon (ci/j2c-presets)"
+            echo "### building/ci_macos_lean.zsh absent : le run a ete dispatch sur une branche sans les scripts CI ?"
+            echo "### Relancer avec Run workflow en selectionnant la branche voulue (master apres fusion)"
             exit 1
           fi
 
