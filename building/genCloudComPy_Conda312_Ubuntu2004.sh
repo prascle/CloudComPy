@@ -136,7 +136,7 @@ cloudcompy_test()
     echo "# --- test CloudComPy ---"
     source ${PYTHONVENV}/bin/activate
     cd ${CLOUDCOMPY_INSTALL} && \
-    . bin/envCloudComPy.sh activate && \
+    . cloudComPy/envCloudComPy.sh activate && \
     rm -rf ~/CloudComPy/Data && \
     cd cloudComPy/doc/PythonAPI_test && ctest
 }
