@@ -12,7 +12,8 @@
 #
 # Build (no build context files are needed, run from the building directory):
 #   docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
-#       --build-arg PYMINOR=15 --build-arg CLOUDCOMPY_TAG=master .
+#       --build-arg PYMINOR=15 --build-arg CLOUDCOMPY_TAG=master \
+#       --build-arg CLONE_REFRESH=$(git rev-parse --short HEAD) .
 #
 # Get the binary tarfile from the image:
 #   docker run --rm -v $(pwd):/out cloudcompy315 bash -c \
@@ -24,8 +25,9 @@ FROM continuumio/miniconda3:latest
 ARG PYMINOR=15
 ARG CLOUDCOMPY_TAG=master
 # CLONE_REFRESH: docker caches the clone layer while the tag or branch may
-# have moved on the remote; bump this value (--build-arg CLONE_REFRESH=2)
-# after each push to force a fresh clone.
+# have moved on the remote; pass the short SHA of the pushed commit
+# (--build-arg CLONE_REFRESH=$(git rev-parse --short HEAD)) so the cache
+# key changes automatically with every push and the clone stays fresh.
 ARG CLONE_REFRESH=1
 
 RUN apt-get update && apt-get install -y gfortran g++ make libgl1 libgl-dev git patchelf
