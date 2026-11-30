@@ -23,10 +23,14 @@ FROM continuumio/miniconda3:latest
 
 ARG PYMINOR=15
 ARG CLOUDCOMPY_TAG=master
+# CLONE_REFRESH: docker caches the clone layer while the tag or branch may
+# have moved on the remote; bump this value (--build-arg CLONE_REFRESH=2)
+# after each push to force a fresh clone.
+ARG CLONE_REFRESH=1
 
 RUN apt-get update && apt-get install -y gfortran g++ make libgl1 libgl-dev git
 
-RUN git clone --recurse-submodules --depth 1 --branch ${CLOUDCOMPY_TAG} \
+RUN CLONE_REFRESH=${CLONE_REFRESH} git clone --recurse-submodules --depth 1 --branch ${CLOUDCOMPY_TAG} \
         https://github.com/prascle/CloudComPy.git /root/CloudComPy
 
 RUN bash /root/CloudComPy/building/genCloudComPy_Conda_docker.sh ${PYMINOR}
