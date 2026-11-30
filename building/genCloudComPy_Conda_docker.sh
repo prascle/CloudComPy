@@ -1,17 +1,34 @@
+#!/bin/bash
+
+# Unified docker Linux64 build script (CloudComPy Conda binaries, non-PyPI),
+# to be run INSIDE the docker container (/root, /opt/conda).
+# It replaces genCloudComPy_Conda31x_docker.sh (milestone J2d).
+#
+# Usage: ./genCloudComPy_Conda_docker.sh PYMINOR
+#   PYMINOR : 11 | 12 | 13 | 14 | 15     Python minor version (mandatory)
+#
+# The conda environment is always built from building/CloudComPy3xxQt6_Ubuntu.yml
+# (created if missing, reused otherwise).
+
+if [ $# -lt 1 ]; then
+  echo "Usage: $0 PYMINOR(11..15)"
+  exit 1
+fi
+export PYMINVER="$1"                                                                            # Python minor version
+case ${PYMINVER} in
+  11|12|13|14|15) ;;
+  *) echo "Error: PYMINOR must be one of 11 12 13 14 15" ; exit 1 ;;
+esac
 
 export CLOUDCOMPY_SRC=/root/CloudComPy                                             # CloudComPy source directory
-export CLOUDCOMPY_BUILD=/root/buildConda310                                        # CloudComPy build directory
+export CLOUDCOMPY_BUILD=/root/buildConda3${PYMINVER}                               # CloudComPy build directory
 export CLOUDCOMPY_INSTDIR=/opt/installConda                                        # directory for CloudComPy installs
-export CLOUDCOMPY_INSTNAME=CloudComPy310                                           # CloudComPy install directory name
+export CLOUDCOMPY_INSTNAME=CloudComPy3${PYMINVER}                                  # CloudComPy install directory name
 export CLOUDCOMPY_INSTALL=${CLOUDCOMPY_INSTDIR}/${CLOUDCOMPY_INSTNAME}             # CloudComPy install directory
-export CLOUDCOMPY_TARFILE=CloudComPy_Conda310_Linux64_"$(date +"%Y%m%d-%H%M")".tgz # CloudComPy Binary tarfile (will be in ${CLOUDCOMPY_INSTDIR}
+export CLOUDCOMPY_TARFILE=CloudComPy_Conda3${PYMINVER}_Linux64_"$(date +"%Y%m%d-%H%M")".tgz # CloudComPy Binary tarfile (will be in ${CLOUDCOMPY_INSTDIR}
 export CONDA_ROOT=/opt/conda                                                       # root directory of conda installation
-export CONDA_ENV=CloudComPy310                                                     # conda environment name
+export CONDA_ENV=CloudComPy3${PYMINVER}                                           # conda environment name
 export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                                  # conda environment directory
-export FBXSDK_REP=/root/fbxsdk                                                     # directory of fbx sdk (remove the plugin Fbx in cmake options if not needed)
-export CORK_REP=/root/cork                                                         # directory of cork (remove the plugin Cork in cmake options if not needed)
-export LIBIGL_REP=/root/libigl                                                     # directory of libigl (remove the plugin Mesh_Boolean in cmake options if not needed)
-export OPENCASCADE_REP=/root/occt                                                  # directory of OpenCascade (remove the plugin Step in cmake options if not needed)
 export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                              # number of threads for parallel make
 
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                             # required to have access to conda commands in a shell script
@@ -27,17 +44,14 @@ error_exit()
 conda_buildenv()
 {
     echo "# --- build conda environment ---"
-    conda update -y -n base -c defaults conda
+    conda install -y -n base mamba -c conda-forge
     conda activate ${CONDA_ENV}
     ret=$?
     if [ $ret != "0" ]; then
         conda activate && \
-        conda create -y --name ${CONDA_ENV} python=3.10 && \
+        mamba env create -y -n ${CONDA_ENV} -f ${CLOUDCOMPY_SRC}/building/CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
         conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
     fi
-    conda config --add channels conda-forge && \
-    conda config --set channel_priority strict && \
-    conda install -y "boost=1.74" "cgal=5.4" cmake draco ffmpeg "gdal=3.5" jupyterlab laszip "matplotlib=3.5" "mysql=8.0" "numpy=1.22" "opencv=4.5" "openmp=8.0" "pcl=1.12" "pdal=2.4" "psutil=5.9" pybind11 quaternion "qhull=2020.2" "qt=5.15.4" "scipy=1.8" sphinx_rtd_theme spyder tbb tbb-devel "xerces-c=3.2" || error_exit "conda environment ${CONDA_ENV} cannot be completed"
 }
 
 # --- CloudComPy build
@@ -56,6 +70,10 @@ cloudcompy_setenv()
 cloudcompy_configure()
 {
     echo "# --- configure CloudComPy ---"
+    # --- plugins with external dependencies stay disabled in the docker flow
+    # (J2d minimal): FBX SDK, cork, libigl are not provided in the image and their
+    # paths are no longer passed (would trip the J2a guard); parity with the
+    # legacy prod plugin panel is deferred (J3).
     cmake --preset legacy-linux \
     -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
     -S"${CLOUDCOMPY_SRC}" \
@@ -65,29 +83,22 @@ cloudcompy_configure()
     -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/cc \
     -DCMAKE_Fortran_COMPILER:FILEPATH=/usr/bin/gfortran \
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
-    -DCORK_INCLUDE_DIR:PATH="${CORK_REP}/src" \
-    -DCORK_RELEASE_LIBRARY_FILE:FILEPATH="${CORK_REP}/lib/libcork.a" \
-    -DDRACO_LIBRARY:PATH="${CONDA_PATH}/lib/libdraco.a" \
+    -DCONDA_PATH:PATH="${CONDA_PATH}" \
+    -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
-    -DFBX_SDK_INCLUDE_DIR:PATH="${FBXSDK_REP}/include" \
-    -DFBX_SDK_LIBRARY_FILE:FILEPATH="${FBXSDK_REP}/lib/gcc/x64/release/libfbxsdk.a" \
     -DGDAL_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGDAL_LIBRARY:FILEPATH="${CONDA_PATH}/lib/libgdal.so" \
     -DGMP_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGMP_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
-    -DLIBIGL_INCLUDE_DIR:PATH="${LIBIGL_REP}/libigl/include" \
-    -DLIBIGL_RELEASE_LIBRARY_FILE:FILEPATH="${LIBIGL_REP}/install/lib/libigl.a" \
     -DMPFR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPFR_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libmpfr.so" \
     -DMPIR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPIR_RELEASE_LIBRARY_FILE:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
-    -DOPENCASCADE_INC_DIR:PATH="${OPENCASCADE_REP}/include/opencascade" \
-    -DOPENCASCADE_LIB_DIR:PATH="${OPENCASCADE_REP}/lib" \
     -DPLUGIN_IO_QFBX:BOOL="0" \
     -DPLUGIN_IO_QSTEP:BOOL="0" \
     -DPLUGIN_STANDARD_QCORK:BOOL="0" \
     -DPLUGIN_STANDARD_QMESH_BOOLEAN:BOOL="0" \
-    -DPYTHON_PREFERED_VERSION:STRING="3.10" \
+    -DPYTHON_PREFERED_VERSION:STRING="3.${PYMINVER}" \
     -DXercesC_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DXercesC_LIBRARY_DEBUG:FILEPATH="XercesC_LIBRARY_DEBUG-NOTFOUND" \
     -DXercesC_LIBRARY_RELEASE:FILEPATH="${CONDA_PATH}/lib/libxerces-c.so" \
@@ -111,18 +122,19 @@ cloudcompy_tarfile()
 cloudcompy_test()
 {
     echo "# --- test CloudComPy ---"
+    # tests under xvfb with the xcb platform: the PCV test needs a
+    # software OpenGL context (GLX + swrast), which the offscreen
+    # platform cannot provide in the container (milestone J2d).
     cd ${CLOUDCOMPY_INSTALL} && \
-    . bin/condaCloud.sh activate ${CLOUDCOMPY_INSTNAME} && \
-    export QT_QPA_PLATFORM=offscreen && \
-    rm -rf ~/CloudComPy/Data &&
-    cd doc/PythonAPI_test && ctest
+    . cloudComPy/envCloudComPy.sh activate && \
+    rm -rf ~/CloudComPy/Data && \
+    cd cloudComPy/doc/PythonAPI_test && \
+    QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1280x1024x24" ctest --output-on-failure
 }
 
-#conda_buildenv
-
+conda_buildenv && \
 cloudcompy_setenv && \
 cloudcompy_configure && \
 cloudcompy_build && \
-cloudcompy_tarfile
-
-# cloudcompy_test
+cloudcompy_tarfile && \
+cloudcompy_test

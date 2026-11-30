@@ -6,12 +6,13 @@ is not tracked by git until Paul commits it.
 
 ## Index
 
-| File | Milestone | Status (28/11/2026) |
+| File | Milestone | Status (30/11/2026) |
 |------|-----------|---------------------|
 | `J1b.md` | J1b - CI builds on 3 OS | done, merged (PR #7, merge commit `4a1d8f8`) |
 | `J2a-audit.md` | J2a - audit of fork options + build flags | done, merged (PR #8, merge commit `638d587`) |
 | `J2b.md` | J2b - guards, presets, dead flags, class C experiment | done, merged (PR #9, merge commit `07b1ece`) |
-| `J2c.md` | J2c - prod preset families + consumption by all build scripts | done on `ci/j2c-presets`, PR pending |
+| `J2c.md` | J2c - prod preset families + consumption by all build scripts | done, merged |
+| `J2d.md` | J2d - unified Linux build scripts (legacy + docker) | done on `ci/j2d-unif-scripts`, PR pending |
 
 ## J2b summary (as of 28/11/2026)
 
@@ -53,4 +54,31 @@ is not tracked by git until Paul commits it.
 - Production families are NOT covered by CI: validation at Paul's next
   production builds (DJc4).
 - Living checklist + acted decisions: canvas "j2c-presets-consommation".
+- Long-term memory of the project: Vibe Knowledge topic "cloudcompy".
+
+## J2d summary (as of 30/11/2026)
+
+- Branch `ci/j2d-unif-scripts`: the 7 per-version Linux scripts are replaced
+  by two unified parameterized scripts (legacy:
+  `genCloudComPy_Conda_Ubuntu.sh`, PYMINOR + UBUNTU; docker:
+  `genCloudComPy_Conda_docker.sh`, PYMINOR), plus a rewritten
+  `genCondaEnvs_Ubuntu.sh` loop and the yml 315 (amendment DJd1 v2: 6
+  divergent lines from the 314, cp315 build availability).
+- One unified Dockerfile: repository cloned INSIDE the image before the
+  environment creation (from the yml of that clone), noplugin/sed machinery
+  removed, tests run by the script itself, `ARG CLONE_REFRESH` invalidated by
+  the pushed commit SHA.
+- Validation: legacy 315 (61/61 tests, documentation generated and
+  installed, first build whose installed conda-list documents the real
+  environment) and docker 315 (from-scratch environment in the container,
+  57 passed / 4 skipped / 0 failed, tarfile in the image) -> DJc4 closed.
+- Docker minimal: QFBX/QSTEP/QCORK/QMESH_BOOLEAN=0 overrides kept, dead
+  paths removed (J2a guard), full plugin parity deferred to J3.
+- From-scratch rule: a published binary must be validated by a from-scratch
+  environment recreation at publication time (the docker flow applies it
+  natively).
+- Known limitations (docker): no Sphinx documentation in the container
+  (no doc venv), 4 environment-dependent test skips documented in `J2d.md`.
+- Living checklist + acted decisions: canvas "J2d - Unification des scripts
+  de build Linux".
 - Long-term memory of the project: Vibe Knowledge topic "cloudcompy".

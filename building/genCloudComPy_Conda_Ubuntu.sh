@@ -1,7 +1,36 @@
 #!/bin/bash
 
-export PYMINVER="12"                                                                           # Python minor version
-export PYBASE=${HOME}/projets/CloudComPy/install/3.12.13                                       # Python used to build venv for doc and tests
+# Unified legacy Linux build script (CloudComPy Conda binaries, non-PyPI),
+# for all supported Python minor versions and target Ubuntu versions.
+# It replaces genCloudComPy_Conda31x_Ubuntu20xx.sh (milestone J2d).
+#
+# Usage: ./genCloudComPy_Conda_Ubuntu.sh PYMINOR [UBUNTU]
+#   PYMINOR : 11 | 12 | 13 | 14 | 15     Python minor version (mandatory)
+#   UBUNTU  : 2004 | 2604                target Ubuntu version (default 2604;
+#                                        only used for the conda-list traceability file name)
+#
+# The conda environment is always built from building/CloudComPy3xxQt6_Ubuntu.yml
+# (created if missing, reused otherwise).
+# PYBASE (python used to create the doc/tests venv) defaults to the conda environment python;
+# override it via an environment variable, e.g.:
+#   PYBASE=${HOME}/projets/CloudComPy/install/3.12.13 ./genCloudComPy_Conda_Ubuntu.sh 12 2604
+
+if [ $# -lt 1 ]; then
+  echo "Usage: $0 PYMINOR(11..15) [UBUNTU(2004|2604)]"
+  exit 1
+fi
+export PYMINVER="$1"                                                                            # Python minor version
+export UBUNTU="${2:-2604}"                                                                      # target Ubuntu version
+case ${PYMINVER} in
+  11|12|13|14|15) ;;
+  *) echo "Error: PYMINOR must be one of 11 12 13 14 15" ; exit 1 ;;
+esac
+case ${UBUNTU} in
+  2004) export UBUNTU_LIST=Ubuntu20.04 ;;
+  2604) export UBUNTU_LIST=Ubuntu26.04 ;;
+  *) echo "Error: UBUNTU must be 2004 or 2604" ; exit 1 ;;
+esac
+
 export CLOUDCOMPY_SRC=${HOME}/projets/CloudComPy/CloudComPy                                    # CloudComPy source directory
 export CLOUDCOMPY_BUILD=${HOME}/projets/CloudComPy/buildConda3${PYMINVER}                      # CloudComPy build directory
 export CLOUDCOMPY_INSTDIR=${HOME}/projets/CloudComPy/installConda                              # directory for CloudComPy installs
@@ -9,22 +38,25 @@ export CLOUDCOMPY_INSTNAME=CloudComPy3${PYMINVER}                               
 export CLOUDCOMPY_INSTALL=${CLOUDCOMPY_INSTDIR}/${CLOUDCOMPY_INSTNAME}                         # CloudComPy install directory
 export CLOUDCOMPY_TARFILE=CloudComPy_Conda3${PYMINVER}_Linux64_"$(date +"%Y%m%d-%H%M")".tar.xz # CloudComPy Binary tarfile (will be in ${CLOUDCOMPY_INSTDIR}
 
-export CONDA_ROOT=${HOME}/miniconda3                                                   # root directory of conda installation
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                                      # conda environment directory
-export QT_PREFIX=${CONDA_PATH}/lib/qt6                                                 # prefix for qt (if qt plugins are needed, otherwise set to empty or remove from cmake options)
+if [ -d ${HOME}/anaconda3 ]; then
+    export CONDA_ROOT=${HOME}/anaconda3                                                         # root directory of conda installation
+else
+    export CONDA_ROOT=${HOME}/miniconda3                                                        # root directory of conda installation
+fi
+export CONDA_ENV=CloudComPy3${PYMINVER}                                                        # conda environment name
+export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                                              # conda environment directory
+export QT_PREFIX=${CONDA_PATH}/lib/qt6                                                         # prefix for qt (if qt plugins are needed, otherwise set to empty or remove from cmake options)
+export PYBASE=${PYBASE:-${CONDA_PATH}}                                                         # Python used to build venv for doc and tests (overridable via environment)
+export PYTHONVENV=${HOME}/projets/CloudComPy/.venv3${PYMINVER}doc                              # Python venv for documentation and tests
 
-export PYTHONVENV=${HOME}/projets/CloudComPy/.venv3${PYMINVER}doc                      # Python venv for documentation and tests
+export CORK_REP=${HOME}/projets/CloudComPy/cork                                                # directory of cork (remove the plugin in cmake options if not needed)
+export FBXSDK_REP=${HOME}/projets/CloudComPy/fbxSdk                                            # directory of fbx sdk (remove the plugin in cmake options if not needed)
+export LIBIGL_REP=${HOME}/projets/CloudComPy/libigl                                            # directory of libigl (remove the plugin in cmake options if not needed)
+export OPENCASCADE_REP=${CONDA_PATH}                                                          # directory of OpenCascade (remove the plugin Step in cmake options if not needed)
+export CLOUDCOMPARE_VERSION="2.14.beta"                                                       # CloudCompare version for documentation sed for doc)
+export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                                          # number of threads for parallel make
 
-export CORK_REP=${HOME}/projets/CloudComPy/cork                                        # directory of cork (remove the plugin in cmake options if not needed)
-export FBXSDK_REP=${HOME}/projets/CloudComPy/fbxSdk                                    # directory of fbx sdk (remove the plugin in cmake options if not needed)
-export LIBIGL_REP=${HOME}/projets/CloudComPy/libigl                                    # directory of libigl (remove the plugin in cmake options if not needed)
-export OPENCASCADE_REP=${CONDA_PATH}                                                   # directory of OpenCascade (remove the plugin in cmake options if not needed)
-# export PCLLIB_REP=${HOME}/projets/CloudComPy/pcl/install                               # patch on pcl lib (issue #100): libpcl_common.so
-export CLOUDCOMPARE_VERSION="2.14.beta"                                                # CloudCompare version for documentation sed for doc)
-export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                                  # number of threads for parallel make
-
-. ${CONDA_ROOT}/etc/profile.d/conda.sh                                                 # required to have access to conda commands in a shell script
+. ${CONDA_ROOT}/etc/profile.d/conda.sh                                                        # required to have access to conda commands in a shell script
 
 error_exit()
 {
@@ -41,7 +73,6 @@ conda_buildenv()
     conda update -y -n base -c defaults conda
     conda activate ${CONDA_ENV}
     ret=$?
-    ret=1 # --- force rebuild environment from scratch
     if [ $ret != "0" ]; then
         conda activate && \
         mamba env create -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
@@ -57,7 +88,7 @@ python_buildenv()
     ${PYBASE}/bin/python3.${PYMINVER} -m venv ${PYTHONVENV}
     source ${PYTHONVENV}/bin/activate
     python3 -m pip install --upgrade pip
-    pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 cmake
+    pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 cmake sphinx-rtd-theme
 }
 
 
@@ -67,7 +98,7 @@ cloudcompy_setenv()
 {
     echo "# --- set CloudComPy build environment ---"
     conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
-    conda list > ${CLOUDCOMPY_SRC}/building/conda-list_Ubuntu20.04 || error_exit "access problem to ${CLOUDCOMPY_SRC}"
+    conda list > ${CLOUDCOMPY_SRC}/building/conda-list_${UBUNTU_LIST} || error_exit "access problem to ${CLOUDCOMPY_SRC}"
     echo ${CLOUDCOMPY_BUILD}
     echo ${CLOUDCOMPY_INSTALL}
     rm -rf ${CLOUDCOMPY_BUILD}
@@ -84,8 +115,8 @@ cloudcompy_configure()
     -B"${CLOUDCOMPY_BUILD}" \
     -G"Unix Makefiles" \
     -DCLOUDCOMPARE_VERSION:STRING="${CLOUDCOMPARE_VERSION}" \
-    -DCMAKE_CXX_COMPILER:FILEPATH=g++ \
-    -DCMAKE_C_COMPILER:FILEPATH=cc \
+    -DCMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++ \
+    -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/cc \
     -DCMAKE_Fortran_COMPILER:FILEPATH=/usr/bin/gfortran \
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
     -DCONDA_ENV=${CONDA_ENV} \
@@ -100,6 +131,8 @@ cloudcompy_configure()
     -DGDAL_LIBRARY:FILEPATH="${CONDA_PATH}/lib/libgdal.so" \
     -DGMP_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGMP_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
+    -DLASZIP_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
+    -DLASZIP_LIBRARY:FILEPATH="${CONDA_PATH}/lib/liblaszip.so" \
     -DLIBIGL_INCLUDE_DIR:PATH="${LIBIGL_REP}/libigl/include" \
     -DLIBIGL_RELEASE_LIBRARY_FILE:FILEPATH="${LIBIGL_REP}/install/lib/libigl.a" \
     -DMPFR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \

@@ -90,11 +90,11 @@ def getDepLibs(packagePath="@CMAKE_INSTALL_PREFIX@/cloudComPy", QtPrefix="--- IG
                 print(" ************** Warning: dependency library does not exist: ", orig)
                 continue
             shutil.copy(orig, dest)
-        subprocess.Popen(["patchelf", "--set-rpath", r"$ORIGIN", str(dest)])
+        subprocess.run(["patchelf", "--set-rpath", r"$ORIGIN", str(dest)])
 
     # --- fix rpath of Qt plugins
     for libQt in libsQtPlugins:
-        subprocess.Popen(["patchelf", "--set-rpath", r"$ORIGIN/../..:$ORIGIN", str(libQt)])
+        subprocess.run(["patchelf", "--set-rpath", r"$ORIGIN/../..:$ORIGIN", str(libQt)])
 
 if __name__ == "__main__":
     # CLI parser
