@@ -29,10 +29,6 @@ export CLOUDCOMPY_TARFILE=CloudComPy_Conda3${PYMINVER}_Linux64_"$(date +"%Y%m%d-
 export CONDA_ROOT=/opt/conda                                                       # root directory of conda installation
 export CONDA_ENV=CloudComPy3${PYMINVER}                                           # conda environment name
 export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                                  # conda environment directory
-export FBXSDK_REP=/root/fbxsdk                                                     # directory of fbx sdk (remove the plugin Fbx in cmake options if not needed)
-export CORK_REP=/root/cork                                                         # directory of cork (remove the plugin Cork in cmake options if not needed)
-export LIBIGL_REP=/root/libigl                                                     # directory of libigl (remove the plugin Mesh_Boolean in cmake options if not needed)
-export OPENCASCADE_REP=/root/occt                                                  # directory of OpenCascade (remove the plugin Step in cmake options if not needed)
 export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                              # number of threads for parallel make
 
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                             # required to have access to conda commands in a shell script
@@ -83,24 +79,20 @@ cloudcompy_configure()
     -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/cc \
     -DCMAKE_Fortran_COMPILER:FILEPATH=/usr/bin/gfortran \
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
-    -DCORK_INCLUDE_DIR:PATH="${CORK_REP}/src" \
-    -DCORK_RELEASE_LIBRARY_FILE:FILEPATH="${CORK_REP}/lib/libcork.a" \
     -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
-    -DFBX_SDK_INCLUDE_DIR:PATH="${FBXSDK_REP}/include" \
-    -DFBX_SDK_LIBRARY_FILE:FILEPATH="${FBXSDK_REP}/lib/gcc/x64/release/libfbxsdk.a" \
     -DGDAL_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGDAL_LIBRARY:FILEPATH="${CONDA_PATH}/lib/libgdal.so" \
     -DGMP_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGMP_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
-    -DLIBIGL_INCLUDE_DIR:PATH="${LIBIGL_REP}/libigl/include" \
-    -DLIBIGL_RELEASE_LIBRARY_FILE:FILEPATH="${LIBIGL_REP}/install/lib/libigl.a" \
     -DMPFR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPFR_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libmpfr.so" \
     -DMPIR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPIR_RELEASE_LIBRARY_FILE:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
-    -DOPENCASCADE_INC_DIR:PATH="${OPENCASCADE_REP}/include/opencascade" \
-    -DOPENCASCADE_LIB_DIR:PATH="${OPENCASCADE_REP}/lib" \
+    # --- plugins with external dependencies stay disabled in the docker flow
+    # (J2d minimal): FBX SDK, cork, libigl are not provided in the image and their
+    # paths are no longer passed (would trip the J2a guard); parity with the
+    # legacy prod plugin panel is deferred (J3).
     -DPLUGIN_IO_QFBX:BOOL="0" \
     -DPLUGIN_IO_QSTEP:BOOL="0" \
     -DPLUGIN_STANDARD_QCORK:BOOL="0" \
