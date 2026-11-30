@@ -1,55 +1,45 @@
-echo "# --- build conda environment ---"
+#!/bin/bash
+
+# Build or update the conda environments for the Linux builds, from the .yml files.
+# Rewritten as a parameterized loop (milestone J2d): it replaces the duplicated
+# per-version blocks of the previous version.
+#
+# Usage: ./genCondaEnvs_Ubuntu.sh [PYMINOR ...]     (default: all supported versions 11 12 13 14 15)
+
+echo "# --- build conda environments ---"
 
 cd $HOME/projets/CloudComPy/CloudComPy/building
+
+if [ -d ${HOME}/anaconda3 ]; then
+    export CONDA_ROOT=${HOME}/anaconda3                                                        # root directory of conda installation
+else
+    export CONDA_ROOT=${HOME}/miniconda3                                                       # root directory of conda installation
+fi
+. ${CONDA_ROOT}/etc/profile.d/conda.sh                                                        # required to have access to conda commands in a shell script
 
 conda install -y -n base mamba -c conda-forge
 conda update -y -n base -c defaults conda
 conda config --set solver libmamba
 conda config --set channel_priority strict
 
-export PYMINVER="10"                                                                           # Python minor version
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-conda init && \
-conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
-conda list > conda-list_Ubuntu20.04_3${PYMINVER}
+error_exit()
+{
+  echo "Error $1" 1>&2
+  exit 1
+}
 
-export PYMINVER="11"                                                                           # Python minor version
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-conda init && \
-conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
-conda list > conda-list_Ubuntu20.04_3${PYMINVER}
+PYMINORS="$@"
+if [ -z "${PYMINORS}" ]; then
+    PYMINORS="11 12 13 14 15"
+fi
 
-export PYMINVER="12"                                                                           # Python minor version
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-conda init && \
-conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
-conda list > conda-list_Ubuntu20.04_3${PYMINVER}
-
-export PYMINVER="13"                                                                           # Python minor version
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-conda init && \
-conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
-conda list > conda-list_Ubuntu20.04_3${PYMINVER}
-
-export PYMINVER="14"                                                                           # Python minor version
-export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
-conda init && \
-conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
-conda list > conda-list_Ubuntu20.04_3${PYMINVER}
-
-
+for PYMINVER in ${PYMINORS}; do
+    export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
+    echo "# --- conda environment ${CONDA_ENV} ---"
+    conda activate && \
+    mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml || \
+    mamba env update -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml || \
+    error_exit "conda environment ${CONDA_ENV} cannot be built"
+    conda activate ${CONDA_ENV}
+    conda list > conda-list_Ubuntu20.04_3${PYMINVER}
+done
