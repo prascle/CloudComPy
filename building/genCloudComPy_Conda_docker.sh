@@ -122,11 +122,14 @@ cloudcompy_tarfile()
 cloudcompy_test()
 {
     echo "# --- test CloudComPy ---"
+    # tests under xvfb with the xcb platform: the PCV test needs a
+    # software OpenGL context (GLX + swrast), which the offscreen
+    # platform cannot provide in the container (milestone J2d).
     cd ${CLOUDCOMPY_INSTALL} && \
     . cloudComPy/envCloudComPy.sh activate && \
-    export QT_QPA_PLATFORM=offscreen && \
     rm -rf ~/CloudComPy/Data && \
-    cd cloudComPy/doc/PythonAPI_test && ctest --output-on-failure
+    cd cloudComPy/doc/PythonAPI_test && \
+    QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1280x1024x24" ctest --output-on-failure
 }
 
 conda_buildenv && \
