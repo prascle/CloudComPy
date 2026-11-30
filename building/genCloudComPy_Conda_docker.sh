@@ -126,7 +126,7 @@ cloudcompy_test()
     . cloudComPy/envCloudComPy.sh activate && \
     export QT_QPA_PLATFORM=offscreen && \
     rm -rf ~/CloudComPy/Data && \
-    cd cloudComPy/doc/PythonAPI_test && ctest
+    cd cloudComPy/doc/PythonAPI_test && ctest --output-on-failure
 }
 
 conda_buildenv && \
