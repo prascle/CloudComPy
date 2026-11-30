@@ -13,7 +13,7 @@ dependencies:
  - gxx=15.2
  - gdal=3.12
  - laszip=3.4.3
- - matplotlib=3.10
+ - matplotlib=3.11
  - mpir=3.0
  - mysql=9.6
  - notebook=7.5
