@@ -28,7 +28,7 @@ ARG CLOUDCOMPY_TAG=master
 # after each push to force a fresh clone.
 ARG CLONE_REFRESH=1
 
-RUN apt-get update && apt-get install -y gfortran g++ make libgl1 libgl-dev git
+RUN apt-get update && apt-get install -y gfortran g++ make libgl1 libgl-dev git patchelf
 
 RUN CLONE_REFRESH=${CLONE_REFRESH} git clone --recurse-submodules --depth 1 --branch ${CLOUDCOMPY_TAG} \
         https://github.com/prascle/CloudComPy.git /root/CloudComPy
