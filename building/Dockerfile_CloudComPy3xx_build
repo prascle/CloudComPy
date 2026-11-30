@@ -19,7 +19,7 @@
 #       "cp /opt/installConda/CloudComPy_Conda315_Linux64_*.tgz /out/"
 # (adjust the tarfile name to the Python minor version: CloudComPy_Conda3xx_...)
 
-FROM continuumio/miniconda3:master
+FROM continuumio/miniconda3:latest
 
 ARG PYMINOR=15
 ARG CLOUDCOMPY_TAG=master
