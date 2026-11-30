@@ -70,6 +70,10 @@ cloudcompy_setenv()
 cloudcompy_configure()
 {
     echo "# --- configure CloudComPy ---"
+    # --- plugins with external dependencies stay disabled in the docker flow
+    # (J2d minimal): FBX SDK, cork, libigl are not provided in the image and their
+    # paths are no longer passed (would trip the J2a guard); parity with the
+    # legacy prod plugin panel is deferred (J3).
     cmake --preset legacy-linux \
     -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
     -S"${CLOUDCOMPY_SRC}" \
@@ -89,10 +93,6 @@ cloudcompy_configure()
     -DMPFR_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libmpfr.so" \
     -DMPIR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPIR_RELEASE_LIBRARY_FILE:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
-    # --- plugins with external dependencies stay disabled in the docker flow
-    # (J2d minimal): FBX SDK, cork, libigl are not provided in the image and their
-    # paths are no longer passed (would trip the J2a guard); parity with the
-    # legacy prod plugin panel is deferred (J3).
     -DPLUGIN_IO_QFBX:BOOL="0" \
     -DPLUGIN_IO_QSTEP:BOOL="0" \
     -DPLUGIN_STANDARD_QCORK:BOOL="0" \
