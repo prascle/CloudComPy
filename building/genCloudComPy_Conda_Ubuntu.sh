@@ -88,7 +88,7 @@ python_buildenv()
     ${PYBASE}/bin/python3.${PYMINVER} -m venv ${PYTHONVENV}
     source ${PYTHONVENV}/bin/activate
     python3 -m pip install --upgrade pip
-    pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 cmake
+    pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 cmake sphinx-rtd-theme
 }
 
 
