@@ -3,10 +3,10 @@
 action=$1
 ifirst=$2
 ilast=$3
-pyversions=("3.9"    "3.10"    "3.11"    "3.12"    "3.13"    "3.14"  )
-pyvers=(    "39"     "310"     "311"     "312"     "313"     "314"   )
-pyminvers=( "9"      "10"      "11"      "12"      "13"      "14"    )
-pyfullvers=("3.9.25" "3.10.20" "3.11.15" "3.12.13" "3.13.14" "3.14.6")
+pyversions=("3.11"    "3.12"    "3.13"    "3.14"    "3.15"  )
+pyvers=(    "311"     "312"     "313"     "314"     "315"   )
+pyminvers=( "11"      "12"      "13"      "14"      "15"    )
+pyfullvers=("3.11.15" "3.12.13" "3.13.14" "3.14.6" "3.15.0")
 export genbase="${HOME}/projets/CloudComPy"
 export CONDA_ROOT=${HOME}/miniconda3                                    # root directory of conda installation
 export REPO_DIR=${genbase}/CloudComPy
