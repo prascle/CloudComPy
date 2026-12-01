@@ -39,7 +39,7 @@ export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                           
 export PYBASE=${CONDA_PATH}                                                                         # python used to create the doc venv
 export PYTHONVENV=/root/venv3${PYMINVER}doc                                                         # doc venv (used at install time by genSphinxDocConda.sh)
 export CORK_REP=/root/cork                                                                           # cork sources, built inside the image (J3b)
-export CORK_PIN=a09d474b8fba                                                                         # pinned cork commit (HEAD of master, repo inactive)
+export CORK_PIN=03d9b9ca9c3c                                                                          # pinned fork commit (prascle/cork, 4 fixes over upstream)
 export LIBIGL_REP=/root/libigl                                                                       # libigl clone/build/install parent, in image (J3b)
 export LIBIGL_TAG=v2.6.4                                                                             # pinned libigl release
 
@@ -79,13 +79,15 @@ python_buildenv()
     ${PYTHONVENV}/bin/pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 sphinx-rtd-theme
 }
 
-# --- cork (J3b): built inside the image from the pinned upstream sources
-# (qCork). The upstream Makefile hardcodes the clang toolchain, overridden on
-# the make command line with the SYSTEM toolchain, by absolute path: the conda
-# environment is active at this point, so a plain "cc"/"c++" would resolve to
-# the conda gcc 15, whose eager template-body checking (new in GCC 15)
-# rejects the 2021 debug lambdas of cork (cout << TopoTri in the
-# never-instantiated TopoCache::print); the system g++ compiles cork fine and
+# --- cork (J3b): built inside the image from Paul's fork of cork (qCork),
+# pinned by commit: the fork carries 4 fixes on top of the upstream
+# cloudcompare/cork a09d474b8fba (Windows VS2022/VS2026 builds, the Ubuntu
+# 25.09 fix of the TopoCache debug print -- exactly the line that GCC 15's
+# eager template-body checking rejects -- and a Makefile -march=x86-64 for
+# manylinux-compatible code). The upstream Makefile hardcodes the clang
+# toolchain, overridden on the make command line with the SYSTEM toolchain,
+# by absolute path: the conda environment is active at this point, so a
+# plain "cc"/"c++" would resolve to the conda gcc 15, while the system g++
 # is the toolchain of the CloudComPy build itself (-DCMAKE_CXX_COMPILER=
 # /usr/bin/c++), keeping the archive consistent. GMP comes from the conda
 # environment (header gmpxx.h provided by the conda gmp package), injected
@@ -98,7 +100,7 @@ cork_buildenv()
     echo "# --- build cork ---"
     conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
     rm -rf ${CORK_REP}
-    git clone --depth 1 https://github.com/cloudcompare/cork.git ${CORK_REP} || error_exit "cork sources cannot be cloned"
+    git clone --depth 1 https://github.com/prascle/cork.git ${CORK_REP} || error_exit "cork sources cannot be cloned"
     cd ${CORK_REP} || error_exit "access problem to ${CORK_REP}"
     case "$(git rev-parse HEAD)" in
         ${CORK_PIN}*) ;;
