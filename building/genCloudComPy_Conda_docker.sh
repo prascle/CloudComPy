@@ -81,10 +81,17 @@ python_buildenv()
 
 # --- cork (J3b): built inside the image from the pinned upstream sources
 # (qCork). The upstream Makefile hardcodes the clang toolchain, overridden on
-# the make command line; GMP comes from the conda environment (header gmpxx.h
-# provided by the conda gmp package), injected through makeConstants, the
-# include file expected by the Makefile. Only the static library target is
-# built: the CLI tools would link gmpxx, which the image does not need.
+# the make command line with the SYSTEM toolchain, by absolute path: the conda
+# environment is active at this point, so a plain "cc"/"c++" would resolve to
+# the conda gcc 15, whose eager template-body checking (new in GCC 15)
+# rejects the 2021 debug lambdas of cork (cout << TopoTri in the
+# never-instantiated TopoCache::print); the system g++ compiles cork fine and
+# is the toolchain of the CloudComPy build itself (-DCMAKE_CXX_COMPILER=
+# /usr/bin/c++), keeping the archive consistent. GMP comes from the conda
+# environment (header gmpxx.h provided by the conda gmp package), injected
+# through makeConstants, the include file expected by the Makefile. Only the
+# static library target is built: the CLI tools would link gmpxx, which the
+# image does not need.
 
 cork_buildenv()
 {
@@ -98,7 +105,7 @@ cork_buildenv()
         *) error_exit "cork HEAD is not the pinned commit ${CORK_PIN}" ;;
     esac
     printf 'GMP_INC_DIR = %s/include\nGMP_LIB_DIR = %s/lib\n' "${CONDA_PATH}" "${CONDA_PATH}" > makeConstants
-    make -j${NBTHREADS} CC=cc CXX=c++ lib/libcork.a || error_exit "cork static library cannot be built"
+    make -j${NBTHREADS} CC=/usr/bin/cc CXX=/usr/bin/c++ lib/libcork.a || error_exit "cork static library cannot be built"
 }
 
 # --- libigl (J3b): the pinned release is built inside the image (qMeshBoolean).
@@ -107,6 +114,8 @@ cork_buildenv()
 # core archive only satisfies its CMake panel (LIBIGL_RELEASE_LIBRARY_FILE).
 # All optional modules are disabled to keep the image build light and the
 # network footprint low (Eigen is fetched by the libigl recipe itself).
+# The conda environment is active only to provide cmake; the compilation
+# uses the system cc/c++ (explicit paths), same toolchain as CloudComPy.
 
 libigl_buildenv()
 {
@@ -117,6 +126,8 @@ libigl_buildenv()
     git clone --depth 1 --branch ${LIBIGL_TAG} https://github.com/libigl/libigl.git ${LIBIGL_REP}/libigl || error_exit "libigl sources cannot be cloned"
     cmake -S ${LIBIGL_REP}/libigl -B ${LIBIGL_REP}/build \
         -DCMAKE_BUILD_TYPE:STRING="Release" \
+        -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/cc \
+        -DCMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++ \
         -DCMAKE_INSTALL_PREFIX:PATH="${LIBIGL_REP}/install" \
         -DLIBIGL_BUILD_TESTS:BOOL="0" \
         -DLIBIGL_BUILD_TUTORIALS:BOOL="0" \
