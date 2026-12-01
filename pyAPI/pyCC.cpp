@@ -99,6 +99,15 @@
 #include <ogr_api.h>
 #endif
 
+#ifdef _MSC_VER
+// MSVC : PointCloudTpl<ccGenericPointCloud, QString>::addPoint est exporte par
+// QCC_DB_LIB.dll mais la base PointCloudTpl ne porte pas dllimport : toute
+// utilisation re-instancie le membre localement (LNK2005 contre l'import lib).
+// La declaration d'instanciation explicite supprime l'instanciation locale
+// et renvoie a l'export de la DLL (meme correctif que pybind11, lecon J1b).
+extern template void CCCoreLib::PointCloudTpl<ccGenericPointCloud, QString>::addPoint(const CCVector3&);
+#endif
+
 #ifdef PLUGIN_IO_QDRACO
 bool pyccPlugins::_isPluginDraco = true;
 #else
