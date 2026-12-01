@@ -37,21 +37,30 @@ else()
     string( REGEX REPLACE "^3\\." "" PYMINOR "${PYTHON_PREFERED_VERSION}" )
 endif()
 
+# J3a: unified conda-list reference naming on all platforms,
+# conda-list_${CONDA_LIST_PREFIX}_3${PYMINOR}. The prefix is the label of the
+# build host family: the Linux build scripts auto-detect it from /etc/os-release
+# (e.g. Ubuntu26.04, or Debian13 in the docker container) and pass it via
+# -DCONDA_LIST_PREFIX; Windows and macOS keep the historical fixed labels.
+# The Windows "conda3" infix is removed (harmonization).
+if ( NOT DEFINED CONDA_LIST_PREFIX )
+    if ( WIN32 )
+        set( CONDA_LIST_PREFIX "Windows11" )
+    elseif ( APPLE )
+        set( CONDA_LIST_PREFIX "macOS" )
+    else()
+        set( CONDA_LIST_PREFIX "Ubuntu20.04" )
+    endif()
+endif()
 if(WIN32)
         set( BUILDING_DOCS
-            conda-list_Windows11_conda3${PYMINOR}
+            conda-list_${CONDA_LIST_PREFIX}_3${PYMINOR}
             cpy312.yml
             )
 elseif (USE_CONDA_PACKAGES)
-    if(APPLE)
-        set( BUILDING_DOCS
-            conda-list_macOS_3${PYMINOR}
-            )
-    else()
-        set( BUILDING_DOCS
-            conda-list_Ubuntu20.04_3${PYMINOR}
-            )
-    endif()
+    set( BUILDING_DOCS
+        conda-list_${CONDA_LIST_PREFIX}_3${PYMINOR}
+        )
 endif()
 
 if ( LINUX )

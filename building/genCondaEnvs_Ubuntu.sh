@@ -17,6 +17,11 @@ else
 fi
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                                        # required to have access to conda commands in a shell script
 
+# J3a: conda-list reference label, auto-detected from the build host
+# (/etc/os-release), overridable via the environment.
+. /etc/os-release
+export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
+
 conda install -y -n base mamba -c conda-forge
 conda update -y -n base -c defaults conda
 conda config --set solver libmamba
@@ -41,5 +46,5 @@ for PYMINVER in ${PYMINORS}; do
     mamba env update -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml || \
     error_exit "conda environment ${CONDA_ENV} cannot be built"
     conda activate ${CONDA_ENV}
-    conda list > conda-list_Ubuntu20.04_3${PYMINVER}
+    conda list > conda-list_${CONDA_LIST_LABEL}_3${PYMINVER}
 done

@@ -6,13 +6,14 @@ is not tracked by git until Paul commits it.
 
 ## Index
 
-| File | Milestone | Status (30/11/2026) |
+| File | Milestone | Status (01/12/2026) |
 |------|-----------|---------------------|
 | `J1b.md` | J1b - CI builds on 3 OS | done, merged (PR #7, merge commit `4a1d8f8`) |
 | `J2a-audit.md` | J2a - audit of fork options + build flags | done, merged (PR #8, merge commit `638d587`) |
 | `J2b.md` | J2b - guards, presets, dead flags, class C experiment | done, merged (PR #9, merge commit `07b1ece`) |
 | `J2c.md` | J2c - prod preset families + consumption by all build scripts | done, merged |
-| `J2d.md` | J2d - unified Linux build scripts (legacy + docker) | done on `ci/j2d-unif-scripts`, PR pending |
+| `J2d.md` | J2d - unified Linux build scripts (legacy + docker) | done, merged (PR #11) |
+| `J3a.md` | J3a - conda-list naming, docker doc venv, build.ps1 hardening | done on `ci/j3a-scripts`, PR pending |
 
 ## J2b summary (as of 28/11/2026)
 

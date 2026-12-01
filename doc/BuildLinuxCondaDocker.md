@@ -7,10 +7,14 @@ branch/tag given by `CLOUDCOMPY_TAG`), then the conda environment is created
 from the yml of that clone, and the unified script
 [genCloudComPy_Conda_docker.sh](../building/genCloudComPy_Conda_docker.sh)
 builds, installs, runs the tests (ctest) and generates the binary tarfile.
-No build context files are needed; run from the `building` directory:
+The conda-list traceability reference embedded in the install is named from
+the container host, auto-detected from `/etc/os-release` (e.g.
+`conda-list_Debian13_315`).
+No build context files are needed (the build does not read the context);
+run from the repository root:
 
 ```
-docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
+docker build -f building/Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
     --build-arg PYMINOR=15 --build-arg CLOUDCOMPY_TAG=master \
     --build-arg CLONE_REFRESH=$(git rev-parse --short HEAD) .
 ```
@@ -18,6 +22,10 @@ docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
 `CLONE_REFRESH` invalidates the cached clone layer when the branch has moved
 on the remote: passing the short SHA of the pushed commit keeps the clone
 always fresh (docker only looks at the command text, never at the remote).
+To test an unmerged branch, pass it in `CLOUDCOMPY_TAG` (the clone inside the
+image is taken from the remote, so the branch must be pushed), e.g.
+`--build-arg CLOUDCOMPY_TAG=ci/j3a-scripts` with the short SHA of its pushed
+commit in `CLONE_REFRESH`.
 Use `--progress=plain` to see the full build, test and ctest logs (otherwise
 the ctest summary is only available inside the image, in
 `/opt/installConda/CloudComPy3xx/cloudComPy/doc/PythonAPI_test/Testing/Temporary/LastTest.log`).
@@ -28,8 +36,10 @@ prod plugins (RDB, Photoscan, Examples, Animation, PCL, PCV, Colorimetric,
 JsonRPC, 3DMASC) are active.
 
 The tests run under xvfb with a software OpenGL context (GLX + swrast), which
-is required by the PCV/ShaderVis test. The Sphinx documentation is not
-generated in the container (no doc venv).
+is required by the PCV/ShaderVis test. The Sphinx documentation is generated
+at install time from a doc venv created in the image (same package list as
+the legacy flow, `sphinx-rtd-theme` included), with a headless `offscreen`
+Qt platform for the autodoc import.
 
 The build fails if a test fails (ctest non-zero exit). To extract the binary
 tarfile from the image:
