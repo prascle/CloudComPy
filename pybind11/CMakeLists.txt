@@ -204,16 +204,10 @@ if(WIN32)
     #if( NOT INSTALL_PREREQUISITE_LIBRARIES )
     if( INSTALL_PREREQUISITE_LIBRARIES )
 
-        # --- Guard G2 (audit J2a, section 8.1):
-        # the OCCT_DLL_FILES list below uses pre-OpenCASCADE 7.8 DLL names;
-        # with OPENCASCADE_78_OR_NEWER it cannot work (TKSTEP etc. renamed
-        # to TKDESTEP, J1b lesson): warn loudly.
-        if ( OPENCASCADE_78_OR_NEWER )
-            message( WARNING
-                "INSTALL_PREREQUISITE_LIBRARIES=ON on WIN32 installs pre-OCCT-7.8 DLL names; "
-                "with OPENCASCADE_78_OR_NEWER this install will fail on missing TKSTEP*.dll "
-                "(see audit J2a, section 8.1)")
-        endif()
+        # OCCT_DLL_FILES below is version-aware (J3c1, replaces guard G2 of
+        # audit J2a section 8.1): TKDESTEP with OPENCASCADE_78_OR_NEWER,
+        # legacy TKSTEP* names otherwise; oneTBB (2021+) renames tbb.dll
+        # to tbb12.dll, ship what the environment provides.
 
         if ( PLUGIN_IO_QRDB )
             message( STATUS "rdblib.dll ${CMAKE_CURRENT_BINARY_DIR}/../_deps/rdb_sdk-src/library/rdblib.dll")
@@ -225,11 +219,24 @@ if(WIN32)
         endif()
 
         if ( PLUGIN_IO_QSTEP )
+            if( OPENCASCADE_78_OR_NEWER )
+                # OpenCASCADE 7.8+: TKSTEP, TKSTEPAttr, TKSTEP209 and TKSTEPBase
+                # merged into TKDESTEP (mirrors the plugin qStepCADImport).
+                set( OCCT_STEP_DLLS ${OPENCASCADE_DLL_DIR}/TKDESTEP.dll )
+            else()
+                set( OCCT_STEP_DLLS
+                    ${OPENCASCADE_DLL_DIR}/TKSTEP.dll
+                    ${OPENCASCADE_DLL_DIR}/TKSTEPAttr.dll
+                    ${OPENCASCADE_DLL_DIR}/TKSTEP209.dll
+                    ${OPENCASCADE_DLL_DIR}/TKSTEPBase.dll )
+            endif()
+            if( EXISTS "${OPENCASCADE_TBB_DLL_DIR}/tbb12.dll" )
+                set( OCCT_TBB_DLLS ${OPENCASCADE_TBB_DLL_DIR}/tbb12.dll )
+            else()
+                set( OCCT_TBB_DLLS ${OPENCASCADE_TBB_DLL_DIR}/tbb.dll )
+            endif()
             set( OCCT_DLL_FILES
-                ${OPENCASCADE_DLL_DIR}/TKSTEP.dll
-                ${OPENCASCADE_DLL_DIR}/TKSTEPAttr.dll
-                ${OPENCASCADE_DLL_DIR}/TKSTEP209.dll
-                ${OPENCASCADE_DLL_DIR}/TKSTEPBase.dll
+                ${OCCT_STEP_DLLS}
                 ${OPENCASCADE_DLL_DIR}/TKShHealing.dll
                 ${OPENCASCADE_DLL_DIR}/TKTopAlgo.dll
                 ${OPENCASCADE_DLL_DIR}/TKGeomAlgo.dll
@@ -241,7 +248,8 @@ if(WIN32)
                 ${OPENCASCADE_DLL_DIR}/TKernel.dll
                 ${OPENCASCADE_DLL_DIR}/TKXSBase.dll
                 ${OPENCASCADE_DLL_DIR}/TKMesh.dll
-                ${OPENCASCADE_DLL_DIR}/../../../../tbb_2017.0.100/bin/intel64/vc14/tbb.dll
+                ${OCCT_TBB_DLLS}
+                ${OPENCASCADE_TBB_DLL_DIR}/tbbmalloc.dll
             )
             message( STATUS "OCCT_DLL_FILES ${OCCT_DLL_FILES}")
             if( BUILD_PYPI )
