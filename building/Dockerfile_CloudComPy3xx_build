@@ -7,8 +7,9 @@
 # by the unified script genCloudComPy_Conda_docker.sh, which then builds, installs,
 # runs the tests and generates the binary tarfile.
 #
-# The optional plugins (FBX, Cork, MeshBoolean, Step) are not available in this flow:
-# they are disabled in the unified script.
+# The FBX plugin is not available in this flow (proprietary SDK, disabled in
+# the unified script); since J3b, cork and libigl (MeshBoolean) are built
+# inside the image and Step uses the OpenCascade of the conda environment.
 #
 # Build (no build context files are needed, run from the repository root):
 #   docker build -f building/Dockerfile_CloudComPy3xx_build -t cloudcompy315 \

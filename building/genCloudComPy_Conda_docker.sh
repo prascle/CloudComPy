@@ -38,6 +38,10 @@ export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                              # number of threads for parallel make
 export PYBASE=${CONDA_PATH}                                                                         # python used to create the doc venv
 export PYTHONVENV=/root/venv3${PYMINVER}doc                                                         # doc venv (used at install time by genSphinxDocConda.sh)
+export CORK_REP=/root/cork                                                                           # cork sources, built inside the image (J3b)
+export CORK_PIN=03d9b9ca9c3c                                                                          # pinned fork commit (prascle/cork, 4 fixes over upstream)
+export LIBIGL_REP=/root/libigl                                                                       # libigl clone/build/install parent, in image (J3b)
+export LIBIGL_TAG=v2.6.4                                                                             # pinned libigl release
 
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                             # required to have access to conda commands in a shell script
 
@@ -75,6 +79,82 @@ python_buildenv()
     ${PYTHONVENV}/bin/pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 sphinx-rtd-theme
 }
 
+# --- cork (J3b): built inside the image from Paul's fork of cork (qCork),
+# pinned by commit: the fork carries 4 fixes on top of the upstream
+# cloudcompare/cork a09d474b8fba (Windows VS2022/VS2026 builds, the Ubuntu
+# 25.09 fix of the TopoCache debug print -- exactly the line that GCC 15's
+# eager template-body checking rejects -- and a Makefile -march=x86-64 for
+# manylinux-compatible code). The upstream Makefile hardcodes the clang
+# toolchain, overridden on the make command line with the SYSTEM toolchain,
+# by absolute path: the conda environment is active at this point, so a
+# plain "cc"/"c++" would resolve to the conda gcc 15, while the system g++
+# is the toolchain of the CloudComPy build itself (-DCMAKE_CXX_COMPILER=
+# /usr/bin/c++), keeping the archive consistent. GMP comes from the conda
+# environment (header gmpxx.h provided by the conda gmp package), injected
+# through makeConstants, the include file expected by the Makefile. Only the
+# static library target is built: the CLI tools would link gmpxx, which the
+# image does not need.
+
+cork_buildenv()
+{
+    echo "# --- build cork ---"
+    conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
+    rm -rf ${CORK_REP}
+    git clone --depth 1 https://github.com/prascle/cork.git ${CORK_REP} || error_exit "cork sources cannot be cloned"
+    cd ${CORK_REP} || error_exit "access problem to ${CORK_REP}"
+    case "$(git rev-parse HEAD)" in
+        ${CORK_PIN}*) ;;
+        *) error_exit "cork HEAD is not the pinned commit ${CORK_PIN}" ;;
+    esac
+    printf 'GMP_INC_DIR = %s/include\nGMP_LIB_DIR = %s/lib\n' "${CONDA_PATH}" "${CONDA_PATH}" > makeConstants
+    make -j${NBTHREADS} CC=/usr/bin/cc CXX=/usr/bin/c++ lib/libcork.a || error_exit "cork static library cannot be built"
+}
+
+# --- libigl (J3b): the pinned release is built inside the image (qMeshBoolean).
+# The plugin compiles mesh_boolean in header-only mode from the source headers
+# (LIBIGL_INCLUDE_DIR), against the CGAL of the conda environment; the static
+# core archive only satisfies its CMake panel (LIBIGL_RELEASE_LIBRARY_FILE).
+# All optional modules are disabled to keep the image build light and the
+# network footprint low (Eigen is fetched by the libigl recipe itself).
+# The conda environment is active only to provide cmake; the compilation
+# uses the system cc/c++ (explicit paths), same toolchain as CloudComPy.
+
+libigl_buildenv()
+{
+    echo "# --- build libigl ---"
+    conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
+    rm -rf ${LIBIGL_REP}
+    mkdir -p ${LIBIGL_REP} || error_exit "access problem to ${LIBIGL_REP}"
+    git clone --depth 1 --branch ${LIBIGL_TAG} https://github.com/libigl/libigl.git ${LIBIGL_REP}/libigl || error_exit "libigl sources cannot be cloned"
+    cmake -S ${LIBIGL_REP}/libigl -B ${LIBIGL_REP}/build \
+        -DCMAKE_BUILD_TYPE:STRING="Release" \
+        -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/cc \
+        -DCMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++ \
+        -DCMAKE_INSTALL_PREFIX:PATH="${LIBIGL_REP}/install" \
+        -DLIBIGL_BUILD_TESTS:BOOL="0" \
+        -DLIBIGL_BUILD_TUTORIALS:BOOL="0" \
+        -DLIBIGL_USE_STATIC_LIBRARY:BOOL="1" \
+        -DLIBIGL_INSTALL:BOOL="1" \
+        -DLIBIGL_CYCODEBASE:BOOL="0" \
+        -DLIBIGL_EMBREE:BOOL="0" \
+        -DLIBIGL_GLFW:BOOL="0" \
+        -DLIBIGL_IMGUI:BOOL="0" \
+        -DLIBIGL_OPENGL:BOOL="0" \
+        -DLIBIGL_PREDICATES:BOOL="0" \
+        -DLIBIGL_SPECTRA:BOOL="0" \
+        -DLIBIGL_STB:BOOL="0" \
+        -DLIBIGL_XML:BOOL="0" \
+        -DLIBIGL_COPYLEFT_CORE:BOOL="0" \
+        -DLIBIGL_COPYLEFT_CGAL:BOOL="0" \
+        -DLIBIGL_COPYLEFT_TETGEN:BOOL="0" \
+        -DLIBIGL_RESTRICTED_MATLAB:BOOL="0" \
+        -DLIBIGL_RESTRICTED_MOSEK:BOOL="0" \
+        -DLIBIGL_RESTRICTED_TRIANGLE:BOOL="0" \
+        || error_exit "libigl cannot be configured"
+    cmake --build ${LIBIGL_REP}/build --parallel ${NBTHREADS} || error_exit "libigl cannot be built"
+    cmake --install ${LIBIGL_REP}/build || error_exit "libigl cannot be installed"
+}
+
 # --- CloudComPy build
 
 cloudcompy_setenv()
@@ -92,10 +172,10 @@ cloudcompy_setenv()
 cloudcompy_configure()
 {
     echo "# --- configure CloudComPy ---"
-    # --- plugins with external dependencies stay disabled in the docker flow
-    # (J2d minimal): FBX SDK, cork, libigl are not provided in the image and their
-    # paths are no longer passed (would trip the J2a guard); parity with the
-    # legacy prod plugin panel is deferred (J3).
+    # --- plugins with external dependencies: since J3b, cork and libigl are
+    # built inside the image and Step uses the OpenCascade of the conda
+    # environment, like the legacy flow; the only remaining disabled plugin is
+    # FBX (SDK under a proprietary licence, not shippable in the image, DJ3-3).
     cmake --preset legacy-linux \
     -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
     -S"${CLOUDCOMPY_SRC}" \
@@ -107,20 +187,23 @@ cloudcompy_configure()
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
     -DCONDA_PATH:PATH="${CONDA_PATH}" \
     -DCONDA_LIST_PREFIX:STRING="${CONDA_LIST_LABEL}" \
+    -DCORK_INCLUDE_DIR:PATH="${CORK_REP}/src" \
+    -DCORK_RELEASE_LIBRARY_FILE:FILEPATH="${CORK_REP}/lib/libcork.a" \
     -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
     -DGDAL_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGDAL_LIBRARY:FILEPATH="${CONDA_PATH}/lib/libgdal.so" \
     -DGMP_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DGMP_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
+    -DLIBIGL_INCLUDE_DIR:PATH="${LIBIGL_REP}/libigl/include" \
+    -DLIBIGL_RELEASE_LIBRARY_FILE:FILEPATH="${LIBIGL_REP}/install/lib/libigl.a" \
     -DMPFR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPFR_LIBRARIES:FILEPATH="${CONDA_PATH}/lib/libmpfr.so" \
     -DMPIR_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DMPIR_RELEASE_LIBRARY_FILE:FILEPATH="${CONDA_PATH}/lib/libgmp.so" \
+    -DOPENCASCADE_INC_DIR:PATH="${CONDA_PATH}/include/opencascade" \
+    -DOPENCASCADE_LIB_DIR:PATH="${CONDA_PATH}/lib" \
     -DPLUGIN_IO_QFBX:BOOL="0" \
-    -DPLUGIN_IO_QSTEP:BOOL="0" \
-    -DPLUGIN_STANDARD_QCORK:BOOL="0" \
-    -DPLUGIN_STANDARD_QMESH_BOOLEAN:BOOL="0" \
     -DPYTHON_PREFERED_VERSION:STRING="3.${PYMINVER}" \
     -DPYTHONVENV_DIR:PATH="${PYTHONVENV}" \
     -DXercesC_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
@@ -162,6 +245,8 @@ cloudcompy_test()
 
 conda_buildenv && \
 python_buildenv && \
+cork_buildenv && \
+libigl_buildenv && \
 cloudcompy_setenv && \
 cloudcompy_configure && \
 cloudcompy_build && \

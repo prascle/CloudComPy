@@ -189,7 +189,7 @@
     {
       "name": "legacy-linux",
       "inherits": [ "prod-common", "prod-plugin-panel" ],
-      "description": "J2d : famille production Linux legacy, scripts unifies (genCloudComPy_Conda_Ubuntu.sh + genCloudComPy_Conda_docker.sh, parametres par version de Python) : binaries Conda legacy, sans BUILD_PYPI. Compilateurs (cc/g++/gfortran), chemins conda/SDK externes et pre-allocations restent cote script ; pas de binaryDir ni generator (les scripts gardent -S/-B/-G). Le script docker surcharge QFBX/QSTEP/QCORK/QMESH_BOOLEAN=0 (docker minimal J2d, parite complete reportee J3). CCVIEWER=1 = comportement actuel de la famille (defaut amont, jamais passe par les scripts) ; HIDAPI=1 = tentative Paul 28/11/2026, validee par les builds legacy 313/315 et docker 315.",
+      "description": "J2d : famille production Linux legacy, scripts unifies (genCloudComPy_Conda_Ubuntu.sh + genCloudComPy_Conda_docker.sh, parametres par version de Python) : binaries Conda legacy, sans BUILD_PYPI. Compilateurs (cc/g++/gfortran), chemins conda/SDK externes et pre-allocations restent cote script ; pas de binaryDir ni generator (les scripts gardent -S/-B/-G). Depuis J3b, le script docker ne surcharge plus que QFBX=0 (SDK FBX sous licence, DJ3-3) : cork et libigl sont construits dans le conteneur, QSTEP utilise OCCT fourni par conda. CCVIEWER=1 = comportement actuel de la famille (defaut amont, jamais passe par les scripts) ; HIDAPI=1 = tentative Paul 28/11/2026, validee par les builds legacy 313/315 et docker 315.",
       "cacheVariables": {
         "OPTION_BUILD_CCVIEWER": true,
         "OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI": true

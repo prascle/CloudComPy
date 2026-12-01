@@ -30,10 +30,14 @@ Use `--progress=plain` to see the full build, test and ctest logs (otherwise
 the ctest summary is only available inside the image, in
 `/opt/installConda/CloudComPy3xx/cloudComPy/doc/PythonAPI_test/Testing/Temporary/LastTest.log`).
 
-The optional plugins (FBX, Cork, MeshBoolean, Step) are not available in this
-flow: they are disabled in the unified script (docker minimal). The other
-prod plugins (RDB, Photoscan, Examples, Animation, PCL, PCV, Colorimetric,
-JsonRPC, 3DMASC) are active.
+The FBX plugin is the only optional plugin not available in this flow: the
+FBX SDK is under a proprietary licence and cannot be shipped in the image, so
+the plugin stays disabled in the unified script. Since J3b, the other plugins
+with external dependencies are active like in the legacy flow: cork and
+libigl (MeshBoolean) are built inside the image from pinned upstream sources,
+and Step uses the OpenCascade of the conda environment. The remaining prod
+plugins (RDB, Photoscan, Examples, Animation, PCL, PCV, Colorimetric,
+JsonRPC, 3DMASC) are active as before.
 
 The tests run under xvfb with a software OpenGL context (GLX + swrast), which
 is required by the PCV/ShaderVis test. The Sphinx documentation is generated
