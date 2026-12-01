@@ -36,6 +36,8 @@ export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                               
 . /etc/os-release
 export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                              # number of threads for parallel make
+export PYBASE=${CONDA_PATH}                                                                         # python used to create the doc venv
+export PYTHONVENV=/root/venv3${PYMINVER}doc                                                         # doc venv (used at install time by genSphinxDocConda.sh)
 
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                             # required to have access to conda commands in a shell script
 
@@ -58,6 +60,19 @@ conda_buildenv()
         mamba env create -y -n ${CONDA_ENV} -f ${CLOUDCOMPY_SRC}/building/CloudComPy3${PYMINVER}Qt6_Ubuntu.yml && \
         conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
     fi
+}
+
+# --- python venv for the Sphinx documentation (J3a): same package list as the
+# legacy flow; used only by genSphinxDocConda.sh at install time (make install),
+# NOT activated here (build and tests keep running on the conda environment).
+
+python_buildenv()
+{
+    echo "# --- build doc venv ---"
+    rm -rf ${PYTHONVENV}
+    ${PYBASE}/bin/python3.${PYMINVER} -m venv ${PYTHONVENV}
+    ${PYTHONVENV}/bin/python3 -m pip install --upgrade pip
+    ${PYTHONVENV}/bin/pip install numpy scipy requests psutil matplotlib numpy-quaternion pybind11 sphinx-rtd-theme
 }
 
 # --- CloudComPy build
@@ -107,6 +122,7 @@ cloudcompy_configure()
     -DPLUGIN_STANDARD_QCORK:BOOL="0" \
     -DPLUGIN_STANDARD_QMESH_BOOLEAN:BOOL="0" \
     -DPYTHON_PREFERED_VERSION:STRING="3.${PYMINVER}" \
+    -DPYTHONVENV_DIR:PATH="${PYTHONVENV}" \
     -DXercesC_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \
     -DXercesC_LIBRARY_DEBUG:FILEPATH="XercesC_LIBRARY_DEBUG-NOTFOUND" \
     -DXercesC_LIBRARY_RELEASE:FILEPATH="${CONDA_PATH}/lib/libxerces-c.so" \
@@ -117,6 +133,10 @@ cloudcompy_configure()
 cloudcompy_build()
 {
     echo "# --- build and install CloudComPy ---"
+    # headless Qt platform for the Sphinx autodoc at make install
+    # (genSphinxDocConda.sh imports the installed module; offscreen is enough,
+    # as proven by the CI smoke test; the ctest phase overrides with xcb).
+    export QT_QPA_PLATFORM=offscreen
     cd ${CLOUDCOMPY_BUILD} && make -j${NBTHREADS} && make install
 }
 
@@ -141,6 +161,7 @@ cloudcompy_test()
 }
 
 conda_buildenv && \
+python_buildenv && \
 cloudcompy_setenv && \
 cloudcompy_configure && \
 cloudcompy_build && \

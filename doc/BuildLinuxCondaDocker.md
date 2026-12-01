@@ -31,8 +31,10 @@ prod plugins (RDB, Photoscan, Examples, Animation, PCL, PCV, Colorimetric,
 JsonRPC, 3DMASC) are active.
 
 The tests run under xvfb with a software OpenGL context (GLX + swrast), which
-is required by the PCV/ShaderVis test. The Sphinx documentation is not
-generated in the container (no doc venv).
+is required by the PCV/ShaderVis test. The Sphinx documentation is generated
+at install time from a doc venv created in the image (same package list as
+the legacy flow, `sphinx-rtd-theme` included), with a headless `offscreen`
+Qt platform for the autodoc import.
 
 The build fails if a test fails (ctest non-zero exit). To extract the binary
 tarfile from the image:
