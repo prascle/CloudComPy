@@ -66,7 +66,7 @@ Have a look [here](doc/ReleaseNotes.md).
 One of the easiest ways to install a Python module is to use the `pip` command that comes with your Python environment.
 For example, `pip install numpy`.
 
-We are currently working on setting up this service for cloudComPy. Since cloudComPy is not a pure Python module but relies primarily on CloudCompare’s C++ code, we need to create wheels (binary packages that can be downloaded and installed via pip). Each combination of operating system (Windows, Linux, macOS) and Python version (3.10 through 3.14) requires a specific wheel, for a total of 15 wheels.
+We are currently working on setting up this service for cloudComPy. Since cloudComPy is not a pure Python module but relies primarily on CloudCompare’s C++ code, we need to create wheels (binary packages that can be downloaded and installed via pip). Each combination of operating system (Windows, Linux, macOS) and Python version (3.11 through 3.15) requires a specific wheel, for a total of 15 wheels.
 
 The Windows wheels run on Windows 11; the Linux wheels are compiled on Ubuntu 20.04 and should work on any Linux distribution with GLIBC >= 2.39 (Ubuntu 24.04); and the macOS version must be 13.0 or higher (Apple processor).
 
