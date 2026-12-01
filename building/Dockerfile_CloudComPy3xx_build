@@ -10,8 +10,8 @@
 # The optional plugins (FBX, Cork, MeshBoolean, Step) are not available in this flow:
 # they are disabled in the unified script.
 #
-# Build (no build context files are needed, run from the building directory):
-#   docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
+# Build (no build context files are needed, run from the repository root):
+#   docker build -f building/Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
 #       --build-arg PYMINOR=15 --build-arg CLOUDCOMPY_TAG=master \
 #       --build-arg CLONE_REFRESH=$(git rev-parse --short HEAD) .
 #

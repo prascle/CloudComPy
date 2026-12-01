@@ -10,10 +10,11 @@ builds, installs, runs the tests (ctest) and generates the binary tarfile.
 The conda-list traceability reference embedded in the install is named from
 the container host, auto-detected from `/etc/os-release` (e.g.
 `conda-list_Debian13_315`).
-No build context files are needed; run from the `building` directory:
+No build context files are needed (the build does not read the context);
+run from the repository root:
 
 ```
-docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
+docker build -f building/Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
     --build-arg PYMINOR=15 --build-arg CLOUDCOMPY_TAG=master \
     --build-arg CLONE_REFRESH=$(git rev-parse --short HEAD) .
 ```
@@ -21,6 +22,10 @@ docker build -f Dockerfile_CloudComPy3xx_build -t cloudcompy315 \
 `CLONE_REFRESH` invalidates the cached clone layer when the branch has moved
 on the remote: passing the short SHA of the pushed commit keeps the clone
 always fresh (docker only looks at the command text, never at the remote).
+To test an unmerged branch, pass it in `CLOUDCOMPY_TAG` (the clone inside the
+image is taken from the remote, so the branch must be pushed), e.g.
+`--build-arg CLOUDCOMPY_TAG=ci/j3a-scripts` with the short SHA of its pushed
+commit in `CLONE_REFRESH`.
 Use `--progress=plain` to see the full build, test and ctest logs (otherwise
 the ctest summary is only available inside the image, in
 `/opt/installConda/CloudComPy3xx/cloudComPy/doc/PythonAPI_test/Testing/Temporary/LastTest.log`).
