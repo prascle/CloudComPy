@@ -2,6 +2,12 @@ echo "# --- build conda environment ---"
 
 . "$HOME/miniconda3/etc/profile.d/conda.sh"
 
+error_exit()
+{
+  echo "Error $1" 1>&2
+  exit 1
+}
+
 cd $HOME/projets/CloudComPy/CloudComPy/building
 
 conda install -y -n base mamba -c conda-forge
