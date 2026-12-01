@@ -228,6 +228,10 @@ function Invoke-Package {
 
     # Nettoyage
     if (Test-Path dist) { Remove-Item dist -Recurse -Force }
+    # Menage du dossier build/ fantome (artefacts setuptools laisses a la
+    # racine du depot par setup.py bdist ; le namespace package masque
+    # pypa/build pour python -m build, incident du 29/11/2026, jalon J3a).
+    if (Test-Path "$SourceDir\build") { Remove-Item "$SourceDir\build" -Recurse -Force }
 
     # Construction du wheel
     $venvActivate = Join-Path $PythonVenv "Scripts/Activate.ps1"
