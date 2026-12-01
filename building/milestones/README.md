@@ -13,6 +13,7 @@ is not tracked by git until Paul commits it.
 | `J2b.md` | J2b - guards, presets, dead flags, class C experiment | done, merged (PR #9, merge commit `07b1ece`) |
 | `J2c.md` | J2c - prod preset families + consumption by all build scripts | done, merged |
 | `J2d.md` | J2d - unified Linux build scripts (legacy + docker) | done, merged (PR #11) |
+| `J3a.md` | J3a - conda-list naming, docker doc venv, build.ps1 hardening | done on `ci/j3a-scripts`, PR pending |
 
 ## J2b summary (as of 28/11/2026)
 
