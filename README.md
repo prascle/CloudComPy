@@ -91,7 +91,7 @@ This is a **lightweight Linux build** (milestone J1a), for early detection of bu
  - CloudComPy and CloudCompare built with CMake via `building/ci_linux_lean.sh`;
  - plugins requiring external non-Conda dependencies (cork, FBX SDK, libigl, RDB SDK) are disabled in this CI build;
  - Python traces (`PYTHONAPI_TRACES`) are enabled, as required by the patched CloudCompare;
- - the `conda-list_Ubuntu20.04_312` file embedded in the install is regenerated from the build environment, to reflect the packages actually used (for user-side diagnostics);
+ - the conda-list file embedded in the install is regenerated from the build environment, to reflect the packages actually used (for user-side diagnostics); its name follows the unified scheme `conda-list_<host>_3xx`, with the host label auto-detected from `/etc/os-release`;
  - a smoke test runs after install: the `cloudComPy` Python module is imported (which performs initialization and plugin loading);
  - execution time: about 13 minutes.
 

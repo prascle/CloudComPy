@@ -45,6 +45,11 @@ BUILD="${ROOT}/build-ci"
 INSTALL="${ROOT}/install-ci"
 CONDA_PATH="${CONDA_PREFIX}"
 
+# J3a: conda-list reference label, auto-detected from the runner
+# (/etc/os-release), overridable via the environment.
+. /etc/os-release
+CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
+
 echo "# --- J1a build leger CloudComPy (CI Linux) ---"
 echo "sources : ${ROOT}"
 echo "build   : ${BUILD}"
@@ -53,7 +58,7 @@ echo "conda   : ${CONDA_PATH} (${CONDA_ENV_NAME})"
 
 # maj de la liste conda-list depuis l'environnement reellement utilise au build,
 # pour les diagnostics cote utilisateur (comportement de la procedure de production)
-micromamba list > "${ROOT}/building/conda-list_Ubuntu20.04_3${PYMINOR}"
+micromamba list > "${ROOT}/building/conda-list_${CONDA_LIST_LABEL}_3${PYMINOR}"
 
 rm -rf "${BUILD}" "${INSTALL}"
 mkdir -p "${BUILD}"
@@ -75,6 +80,7 @@ cmake --preset ci-linux-lean \
     -DCMAKE_INSTALL_PREFIX:PATH="${INSTALL}" \
     -DCONDA_ENV="${CONDA_ENV_NAME}" \
     -DCONDA_PATH:PATH="${CONDA_PATH}" \
+    -DCONDA_LIST_PREFIX:STRING="${CONDA_LIST_LABEL}" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
     -DOPENCASCADE_INC_DIR:PATH="${CONDA_PATH}/include/opencascade" \
     -DOPENCASCADE_LIB_DIR:PATH="${CONDA_PATH}/lib" \

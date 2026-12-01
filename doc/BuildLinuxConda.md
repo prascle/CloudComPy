@@ -16,14 +16,16 @@ executes the following:
 Usage (from the `building` directory):
 
 ```
-./genCloudComPy_Conda_Ubuntu.sh PYMINOR [UBUNTU]
+./genCloudComPy_Conda_Ubuntu.sh PYMINOR
 ```
 
-with `PYMINOR` in 11..15 (mandatory) and `UBUNTU` in 2004|2604 (default 2604;
-only used for the generated conda-list traceability file name). The conda
+with `PYMINOR` in 11..15 (mandatory). The conda
 environment is always built from the yml; `PYBASE` (python used to create the
 doc/tests venv) defaults to the conda environment python and can be overridden
 through the environment (see the script header).
+The conda-list traceability reference is named from the build host,
+auto-detected from `/etc/os-release` (e.g. `conda-list_Ubuntu26.04_315`),
+overridable via `CONDA_LIST_LABEL`.
 
 The install directory and the tarfile follow the previous conventions
 (`installConda/CloudComPy3xx`, `CloudComPy_Conda3xx_Linux64_<date>.tar.xz`).

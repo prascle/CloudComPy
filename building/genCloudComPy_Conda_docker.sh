@@ -29,6 +29,12 @@ export CLOUDCOMPY_TARFILE=CloudComPy_Conda3${PYMINVER}_Linux64_"$(date +"%Y%m%d-
 export CONDA_ROOT=/opt/conda                                                       # root directory of conda installation
 export CONDA_ENV=CloudComPy3${PYMINVER}                                           # conda environment name
 export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                                  # conda environment directory
+
+# J3a: conda-list reference label, auto-detected from the container host
+# (/etc/os-release), overridable via the environment; feeds the unified
+# naming conda-list_${CONDA_LIST_LABEL}_3${PYMINOR} and -DCONDA_LIST_PREFIX.
+. /etc/os-release
+export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 export NBTHREADS="$(grep -c processor /proc/cpuinfo)"                              # number of threads for parallel make
 
 . ${CONDA_ROOT}/etc/profile.d/conda.sh                                             # required to have access to conda commands in a shell script
@@ -60,6 +66,7 @@ cloudcompy_setenv()
 {
     echo "# --- set CloudComPy build environment ---"
     conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
+    conda list > ${CLOUDCOMPY_SRC}/building/conda-list_${CONDA_LIST_LABEL}_3${PYMINVER} || error_exit "access problem to ${CLOUDCOMPY_SRC}"
     echo ${CLOUDCOMPY_BUILD}
     echo ${CLOUDCOMPY_INSTALL}
     rm -rf ${CLOUDCOMPY_BUILD}
@@ -84,6 +91,7 @@ cloudcompy_configure()
     -DCMAKE_Fortran_COMPILER:FILEPATH=/usr/bin/gfortran \
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
     -DCONDA_PATH:PATH="${CONDA_PATH}" \
+    -DCONDA_LIST_PREFIX:STRING="${CONDA_LIST_LABEL}" \
     -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
     -DGDAL_INCLUDE_DIR:PATH="${CONDA_PATH}/include" \

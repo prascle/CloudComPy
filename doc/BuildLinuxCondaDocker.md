@@ -7,6 +7,9 @@ branch/tag given by `CLOUDCOMPY_TAG`), then the conda environment is created
 from the yml of that clone, and the unified script
 [genCloudComPy_Conda_docker.sh](../building/genCloudComPy_Conda_docker.sh)
 builds, installs, runs the tests (ctest) and generates the binary tarfile.
+The conda-list traceability reference embedded in the install is named from
+the container host, auto-detected from `/etc/os-release` (e.g.
+`conda-list_Debian13_315`).
 No build context files are needed; run from the `building` directory:
 
 ```

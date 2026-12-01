@@ -141,7 +141,7 @@ function Invoke-Configure {
 
     Write-Step "🔧 CMake configure for Python 3.$PyMinor..." "Green"
 
-    conda list > "$SourceDir\building\conda-list_Windows11_conda3$PyMinor"
+    conda list > "$SourceDir\building\conda-list_Windows11_$PyMinor"
 
     $cmakeArgs = @(
         "-S$SourceDir",

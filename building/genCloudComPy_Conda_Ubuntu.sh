@@ -4,32 +4,33 @@
 # for all supported Python minor versions and target Ubuntu versions.
 # It replaces genCloudComPy_Conda31x_Ubuntu20xx.sh (milestone J2d).
 #
-# Usage: ./genCloudComPy_Conda_Ubuntu.sh PYMINOR [UBUNTU]
+# Usage: ./genCloudComPy_Conda_Ubuntu.sh PYMINOR
 #   PYMINOR : 11 | 12 | 13 | 14 | 15     Python minor version (mandatory)
-#   UBUNTU  : 2004 | 2604                target Ubuntu version (default 2604;
-#                                        only used for the conda-list traceability file name)
 #
 # The conda environment is always built from building/CloudComPy3xxQt6_Ubuntu.yml
 # (created if missing, reused otherwise).
 # PYBASE (python used to create the doc/tests venv) defaults to the conda environment python;
 # override it via an environment variable, e.g.:
-#   PYBASE=${HOME}/projets/CloudComPy/install/3.12.13 ./genCloudComPy_Conda_Ubuntu.sh 12 2604
+#   PYBASE=${HOME}/projets/CloudComPy/install/3.12.13 ./genCloudComPy_Conda_Ubuntu.sh 12
+#
+# The conda-list traceability reference (building/conda-list_<label>_3xx) is
+# named from the build host, auto-detected from /etc/os-release (e.g.
+# conda-list_Ubuntu26.04_315); override the label via CONDA_LIST_LABEL.
 
 if [ $# -lt 1 ]; then
-  echo "Usage: $0 PYMINOR(11..15) [UBUNTU(2004|2604)]"
+  echo "Usage: $0 PYMINOR(11..15)"
   exit 1
 fi
 export PYMINVER="$1"                                                                            # Python minor version
-export UBUNTU="${2:-2604}"                                                                      # target Ubuntu version
 case ${PYMINVER} in
   11|12|13|14|15) ;;
   *) echo "Error: PYMINOR must be one of 11 12 13 14 15" ; exit 1 ;;
 esac
-case ${UBUNTU} in
-  2004) export UBUNTU_LIST=Ubuntu20.04 ;;
-  2604) export UBUNTU_LIST=Ubuntu26.04 ;;
-  *) echo "Error: UBUNTU must be 2004 or 2604" ; exit 1 ;;
-esac
+# J3a: conda-list reference label, auto-detected from the build host
+# (/etc/os-release), overridable via the environment; feeds the unified
+# naming conda-list_${CONDA_LIST_LABEL}_3${PYMINOR} and -DCONDA_LIST_PREFIX.
+. /etc/os-release
+export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 
 export CLOUDCOMPY_SRC=${HOME}/projets/CloudComPy/CloudComPy                                    # CloudComPy source directory
 export CLOUDCOMPY_BUILD=${HOME}/projets/CloudComPy/buildConda3${PYMINVER}                      # CloudComPy build directory
@@ -98,7 +99,7 @@ cloudcompy_setenv()
 {
     echo "# --- set CloudComPy build environment ---"
     conda activate ${CONDA_ENV} || error_exit "${CONDA_ENV} is not a conda environment"
-    conda list > ${CLOUDCOMPY_SRC}/building/conda-list_${UBUNTU_LIST} || error_exit "access problem to ${CLOUDCOMPY_SRC}"
+    conda list > ${CLOUDCOMPY_SRC}/building/conda-list_${CONDA_LIST_LABEL}_3${PYMINVER} || error_exit "access problem to ${CLOUDCOMPY_SRC}"
     echo ${CLOUDCOMPY_BUILD}
     echo ${CLOUDCOMPY_INSTALL}
     rm -rf ${CLOUDCOMPY_BUILD}
@@ -121,6 +122,7 @@ cloudcompy_configure()
     -DCMAKE_INSTALL_PREFIX:PATH="${CLOUDCOMPY_INSTALL}" \
     -DCONDA_ENV=${CONDA_ENV} \
     -DCONDA_PATH:PATH="${CONDA_PATH}" \
+    -DCONDA_LIST_PREFIX:STRING="${CONDA_LIST_LABEL}" \
     -DCORK_INCLUDE_DIR:PATH="${CORK_REP}/src" \
     -DCORK_RELEASE_LIBRARY_FILE:FILEPATH="${CORK_REP}/lib/libcork.a" \
     -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
