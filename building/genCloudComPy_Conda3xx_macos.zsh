@@ -1,7 +1,7 @@
 #!/bin/zsh
 pyindex=$1
-export PYMINVERS=("11" "12" "13" "14" "15")                                                    # Python minor versions to build
-export PYFULLVERS=("3.11.15" "3.12.13" "3.13.13" "3.14.4" "3.15.0")                           # Python full versions to build
+export PYMINVERS=("11" "12" "13" "14")                                                    # Python minor versions to build
+export PYFULLVERS=("3.11.15" "3.12.13" "3.13.13" "3.14.4")                           # Python full versions to build
 export PYMINOR=${PYMINVERS[$pyindex+1]}                                                          # Python minor version
 export PYBASE=${HOME}/projets/CloudComPy/install/${PYFULLVERS[$pyindex+1]}                       # Python used to build venv for doc and tests
 export CLOUDCOMPY_SRC=${HOME}/projets/CloudComPy/CloudComPy                                    # CloudComPy source directory
