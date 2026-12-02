@@ -26,5 +26,9 @@ dependencies:
  - pybind11=3.0
  - qhull=2020.2
  - qt6-main=6.10
+ - libgl-devel
+ - libglx-devel
+ - libopengl-devel
+ - xorg-xorgproto
  - libudev
  - xerces-c=3.3
