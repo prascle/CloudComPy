@@ -26,6 +26,7 @@ fi
 export CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 
 conda install -y -n base mamba -c conda-forge
+conda update -y -n base -c conda-forge mamba                                                         # upgrade when already installed (conda install is a no-op then; J3c2: solver 2.6.1 stalls)
 conda update -y -n base -c defaults conda
 conda config --set solver libmamba
 conda config --set channel_priority strict
