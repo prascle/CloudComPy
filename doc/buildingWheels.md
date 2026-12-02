@@ -21,7 +21,7 @@ conda activate CloudComPy3xx
 
 # Building the cloudComPy wheel file on Linux
 
-We use a virtual machine running Ubuntu 20.04 for the entire compilation process in order to use a minimal version of GLIBC. Due to the recent versions of the many prerequisite packages used, it is difficult to compile with an older distribution. Furthermore, the procedure for creating and repairing wheel packages limits GLIBC compatibility to newer distributions.
+We use a virtual machine running Ubuntu 20.04 for the entire compilation process in order to use a minimal version of GLIBC. Due to the recent versions of the many prerequisite packages used, it is difficult to compile with an older distribution. The repair step bundles libstdc++ and libgcc_s into the wheel, like the other prerequisite libraries, and tags it manylinux_2_28: the wheel installs and runs on any distribution with GLIBC 2.28 or more, without a Conda environment.
 
 The various Conda environments are created using the genCondaEnvs_Ubuntu.sh script.
 

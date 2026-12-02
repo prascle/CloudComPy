@@ -111,13 +111,54 @@ repairWheel() {
     #conda activate ${CONDA_ENV}
     export pyindex=$1
     export PYTVER=${pyvers[$pyindex]}
+    export PYMINOR=${pyminvers[$pyindex]}
+    export CONDA_ENV=CloudComPy3${PYMINOR}                              # conda environment name
+    export CONDA_PATH=${CONDA_ROOT}/envs/${CONDA_ENV}                   # conda environment directory
     export VENV_PYTHON="${genbase}/.venv${PYTVER}"
 
     cd ${genbase}
     source ${VENV_PYTHON}/bin/activate
     cd "${HOME}/projets/CloudComPy"
     pip install auditwheel
+
+    # J3c2, chantier C8 : construit avec le gcc conda, le wheel requiert des symboles
+    # GLIBCXX_3.4.32/CXXABI_1.3.15 (libstdc++ GCC 13) et GCC_12.0.0 (libgcc_s) que les
+    # policies manylinux inferieures ne couvrent pas : auditwheel le taggue manylinux_2_39,
+    # refuse par pip sur les distributions glibc < 2.39, alors que le besoin glibc reel
+    # est 2.28 (sysroot conda 2.28). Adaptation de la policy d auditwheel : libstdc++
+    # et libgcc_s quittent la whitelist (elles sont donc embarquees dans le wheel,
+    # comme les autres bibliotheques), et les versions de symboles GLIBCXX/CXXABI/GCC
+    # sont etendues par union de toutes les policies. Le repair produit un wheel
+    # autonome, taggue manylinux_2_28, installable et utilisable sur toute
+    # distribution glibc >= 2.28.
+    python - <<'PYEOF'
+import json, pathlib, auditwheel.policy
+pf = pathlib.Path(auditwheel.policy.__file__).parent / "manylinux-policy.json"
+policies = json.loads(pf.read_text())
+prefixes = ("GLIBCXX", "CXXABI", "GCC")
+union = {}
+for p in policies:
+    for arch, nss in p.get("symbol_versions", {}).items():
+        for ns in prefixes:
+            union.setdefault(arch, {}).setdefault(ns, set()).update(nss.get(ns, []))
+for p in policies:
+    lw = p.get("lib_whitelist", [])
+    for soname in ("libstdc++.so.6", "libgcc_s.so.1"):
+        if soname in lw:
+            lw.remove(soname)
+    for arch, nss in p.get("symbol_versions", {}).items():
+        for ns in prefixes:
+            nss[ns] = sorted(union[arch][ns])
+pf.write_text(json.dumps(policies, indent=2))
+print("auditwheel policy: libstdc++/libgcc_s bundled, GLIBCXX/CXXABI/GCC extended")
+PYEOF
+
+    # AUDITWHEEL_LD_LIBRARY_PATH est consulte APRES le RUNPATH du wheel : les
+    # bibliotheques deja embarquees dans le wheel restent prioritaires ; libstdc++
+    # et libgcc_s sont resolvees dans l env conda (recentes, avec les symboles requis).
+    AUDITWHEEL_LD_LIBRARY_PATH="${CONDA_PATH}/lib" \
     auditwheel repair CloudComPy/dist/cloudcompy-${CLOUDCOMPY_VERSION}-cp${PYTVER}-cp${PYTVER}-linux_x86_64.whl \
+    --plat manylinux_2_28_x86_64 \
     --disable-isa-ext-check \
     --exclude 'libX*' \
     --exclude 'libxcb*' \
