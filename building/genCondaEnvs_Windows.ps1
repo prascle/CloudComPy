@@ -1,6 +1,6 @@
-# Build or update the conda environments for the Windows builds, from the .yml files.
+# Build the conda environments for the Windows builds, from the .yml files.
 # Windows analogue of genCondaEnvs_Ubuntu.sh (milestone J2d for the Linux loop,
-# J3a for the conda-list reference): same create-then-update fallback, same
+# J3a for the conda-list reference): same full-recreation policy, same
 # solver/channel settings, and the committed reference conda-list_Windows11_3xx
 # is refreshed from the environment actually built.
 #
@@ -52,13 +52,11 @@ foreach ($py in $PyMinors) {
         Error-Exit "missing $YmlFile, environment $CondaEnv cannot be built"
     }
     conda activate
+    # full recreation (J3c2): remove any previous environment, ignore errors
+    $null = conda env remove -y -n $CondaEnv 2>&1
     mamba env create -y -n $CondaEnv -f $YmlFile
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "env create failed (existing environment?), fallback to env update"
-        mamba env update -y -n $CondaEnv -f $YmlFile
-        if ($LASTEXITCODE -ne 0) {
-            Error-Exit "conda environment $CondaEnv cannot be built"
-        }
+        Error-Exit "conda environment $CondaEnv cannot be built"
     }
     conda activate $CondaEnv
     conda list > "conda-list_Windows11_3$py"

@@ -1,8 +1,11 @@
 #!/bin/bash
 
-# Build or update the conda environments for the Linux builds, from the .yml files.
+# Build the conda environments for the Linux builds, from the .yml files.
 # Rewritten as a parameterized loop (milestone J2d): it replaces the duplicated
 # per-version blocks of the previous version.
+# Each environment is fully recreated at each run (milestone J3c2): any previous
+# environment is removed first, so the committed conda-list references always
+# reflect a fresh environment built from the .yml file.
 #
 # Usage: ./genCondaEnvs_Ubuntu.sh [PYMINOR ...]     (default: all supported versions 11 12 13 14 15)
 
@@ -42,8 +45,8 @@ for PYMINVER in ${PYMINORS}; do
     export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
     echo "# --- conda environment ${CONDA_ENV} ---"
     conda activate && \
+    conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
     mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml || \
-    mamba env update -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_Ubuntu.yml || \
     error_exit "conda environment ${CONDA_ENV} cannot be built"
     conda activate ${CONDA_ENV}
     conda list > conda-list_${CONDA_LIST_LABEL}_3${PYMINVER}

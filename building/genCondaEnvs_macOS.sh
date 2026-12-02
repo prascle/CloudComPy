@@ -18,33 +18,37 @@ conda config --set channel_priority strict
 export PYMINVER="11"                                                                           # Python minor version
 export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
 conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
+mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml || \
+error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
 conda list > conda-list_macOS_3${PYMINVER}
 
 export PYMINVER="12"                                                                           # Python minor version
 export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
 conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
+mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml || \
+error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
 conda list > conda-list_macOS_3${PYMINVER}
 
 export PYMINVER="13"                                                                           # Python minor version
 export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
 conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
+mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml || \
+error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
 conda list > conda-list_macOS_3${PYMINVER}
 
 export PYMINVER="14"                                                                           # Python minor version
 export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
 conda activate && \
-mamba create -n CloudComPy3${PYMINVER} -y && \
-mamba env update -y -n CloudComPy3${PYMINVER} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml && \
-conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
+mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml || \
+error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
 conda list > conda-list_macOS_3${PYMINVER}
 
 
