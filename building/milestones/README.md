@@ -15,7 +15,7 @@ is not tracked by git until Paul commits it.
 | `J2d.md` | J2d - unified Linux build scripts (legacy + docker) | done, merged (PR #11) |
 | `J3a.md` | J3a - conda-list naming, docker doc venv, build.ps1 hardening | done, merged (PR #12) |
 | `J3b.md` | J3b - docker plugin parity (Cork, MeshBoolean, Step), frozen mac scripts removed | done, merged (PR #13) |
-| `J3c1.md` | J3c1 - upstream candidates (PCV exceptions, extern template, OCCT 7.8+ DLLs, oneTBB) | done on `ci/j3c1-upstream`, PR pending |
+| `J3c1.md` | J3c1 - upstream candidates (PCV exceptions, extern template, OCCT 7.8+ DLLs, oneTBB) | done, merged (PR #14) |
 
 ## J2b summary (as of 28/11/2026)
 
