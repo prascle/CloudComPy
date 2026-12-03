@@ -155,20 +155,22 @@ Remove-Item (Join-Path $INSTALL "doc") -Recurse -Force -ErrorAction Ignore
 #   est affichée ;
 # - QT_QPA_PLATFORM=offscreen pour éviter toute dépendance à un plugin plateforme
 #   si un QApplication est créé à l'init.
+# J3c3 : le smoke test passe UNIQUEMENT par le package : son __init__ importe le
+# module natif en relatif (from ._cloudComPy) et appelle lui-meme initCC/initCloudCompare.
+# Un import absolu prealable de _cloudComPy chargerait le pyd une seconde fois dans le
+# meme processus (double initialisation native : segfault 0xC0000005).
 $env:PYTHONPATH = Join-Path $INSTALL "CloudCompare"
 $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
 Set-Content -Path $smoke -Value @(
-    "print('etape 1 : import du module natif _cloudComPy', flush=True)",
-    "import _cloudComPy as m",
-    "print('etape 2 : initCC()', flush=True)",
-    "m.initCC()",
-    "print('etape 3 : initCloudCompare()', flush=True)",
-    "m.initCloudCompare()",
-    "print('etape 4 : import du package cloudComPy', flush=True)",
+    "print('etape 1 : import du package cloudComPy', flush=True)",
     "import cloudComPy as cc",
+    "print('etape 2 : module natif charge en relatif', flush=True)",
+    "print(cc._cloudComPy.__file__, flush=True)",
+    "print('etape 3 : appel API', flush=True)",
+    "print(cc.getScalarType(), flush=True)",
     "print('cloudComPy import et init OK:', cc.__file__, flush=True)"
 )
 Write-Host "# --- smoke test : import cloudComPy (instrumenté, watchdog 10 min) ---"
