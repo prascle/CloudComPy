@@ -160,8 +160,9 @@ $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
 # J3c3 : instrumentation du gel CI : faulthandler dumpe la pile d appels tous
-# les 60 s (vers stderr, affichee par le watchdog au timeout), et chaque dll du
-# package est prechargee une a une avec son nom affiche avant le chargement.
+# les 60 s (vers stderr, affichee par le watchdog au timeout). Le gel est dans
+# initCloudCompare (ligne 93 de __init__) : chaque dll du package puis chaque
+# plugin de plugins\ est charge un a un, nom affiche avant chaque chargement.
 Set-Content -Path $smoke -Value @(
     "import ctypes",
     "import glob",
@@ -173,7 +174,10 @@ Set-Content -Path $smoke -Value @(
     "for _dll in sorted(glob.glob(os.path.join(_ccpkg, '*.dll'))):",
     "    print('dll : ' + os.path.basename(_dll), flush=True)",
     "    ctypes.WinDLL(_dll)",
-    "print('etape 2 : dll chargees, import du package', flush=True)",
+    "for _dll in sorted(glob.glob(os.path.join(_ccpkg, 'plugins', '*.dll'))):",
+    "    print('plugin : ' + os.path.basename(_dll), flush=True)",
+    "    ctypes.WinDLL(_dll)",
+    "print('etape 2 : dll et plugins precharges, import du package', flush=True)",
     "import cloudComPy as cc",
     "faulthandler.cancel_dump_traceback_later()",
     "print('etape 3 : module natif charge en relatif', flush=True)",
