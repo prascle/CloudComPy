@@ -5,6 +5,8 @@
 #    les plugins qui les exigent sont desactives (QFBX, QRDB, QCORK, QMESH_BOOLEAN)
 #  - PYTHONAPI_TRACES=1 obligatoire (cf. ci_linux_lean.sh)
 #  - BUILD_REFERENCE_DOC=0 : pas de generation de documentation
+#  - BUILD_PYPI=1 comme build.ps1 (preset wheel-windows) : le CMake installe le pyd,
+#    envCloudComPy.bat et les wrappers de plugins directement dans le package
 #  - pas de packaging wheel/7z ni de batterie CTest : pris en charge par le workflow
 #  - smoke test d'import a la place des tests complets
 #  - INSTALL_PREREQUISITE_LIBRARIES=0 comme build.ps1 (prerequis fournis par l'environnement Conda)
@@ -86,6 +88,10 @@ $cmakeArgs = @(
     "-DCONDA_ROOT_DIRECTORY=$CondaRoot",
     "-DCMAKE_PREFIX_PATH=$Library",
     "-DCMAKE_INSTALL_PREFIX=$INSTALL",
+    # J3c3 : meme mode de build que build.ps1 -All (preset wheel-windows) : le CMake
+    # installe le pyd directement dans le package cloudComPy\ (BUILD_REFERENCE_DOC=0
+    # garde les scripts d install postInstallPyPI - genBundle/genSphinxDoc - hors jeu).
+    "-DBUILD_PYPI=1",
     # classe B depuis le run #65 : sans DRACO_LIBRARIES explicite, le plugin
     # qDracoIO compile mais ne lie pas draco.lib (LNK2019). Cf. audit 8.4 :
     # un *_DIR utilise ne prouve pas que l autodetection suffit.
@@ -119,33 +125,24 @@ Write-Host "# --- smoke test : import cloudComPy ---"
 # 5 dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
 # son propre dossier (plus les add_dll_directory de __init__) : une copie
 # partielle limitee au pyd echoue avec l erreur 126 (DLL load failed).
-# En non-BUILD_PYPI le CMake legacy installe le runtime dans CloudCompare\ : on
-# deplace TOUT son contenu dans le package, l arbre CI suit ainsi le layout
-# wheel des livrables (meme arbre que le zip legacy et le wheel).
+# En BUILD_PYPI le CMake installe pyd, scripts et wrappers directement dans le
+# package, mais le runtime CloudCompare (exe, dll, plugins) reste dans
+# CloudCompare\ (le merge complet n arrive que par genBundle/WinBundle.py,
+# sous BUILD_REFERENCE_DOC) : on deplace TOUT son contenu dans le package,
+# l arbre CI suit ainsi le layout wheel des livrables.
 $ccDir = Join-Path $INSTALL "CloudCompare"
-$pkg = Join-Path $ccDir "cloudComPy"
-Get-ChildItem -Path $ccDir -Exclude "cloudComPy" -Force | Move-Item -Destination $pkg -Force
-if (-not (Test-Path (Join-Path $pkg "_cloudComPy*.pyd"))) { throw "pyd absent du package apres deplacement" }
+$pkg = Join-Path $INSTALL "cloudComPy"
+if (-not (Test-Path (Join-Path $pkg "_cloudComPy*.pyd"))) { throw "pyd absent du package a l install" }
+Get-ChildItem -Path $ccDir -Force | Move-Item -Destination $pkg -Force
 # dll Qt absentes de l arbre installe (windeployqt neutralise en CI) : les prendre
 # dans l environnement Conda et les deposer dans le package.
 $qtDlls = @("Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6OpenGLWidgets")
 foreach ($d in $qtDlls) {
     Copy-Item (Join-Path $Library ("bin\" + $d + ".dll")) $pkg -Force
 }
-# consolidation du layout (cf. fusion avec le layout wheel) : le CMake legacy
-# non-PyPI installe aussi des docs dans $INSTALL\cloudComPy\doc (dossier cloudComPy
-# fantome a la racine, sans __init__.py, qui capte l'import cloudComPy et n'importe
-# rien si la racine est dans PYTHONPATH) et dans $INSTALL\doc. On fusionne tout dans
-# le doc du package, et on supprime les deux dossiers fantomes.
-$pkgDoc = Join-Path $pkg "doc"
-New-Item -ItemType Directory -Force $pkgDoc | Out-Null
-foreach ($docSrc in @((Join-Path $INSTALL "cloudComPy\doc"), (Join-Path $INSTALL "doc"))) {
-    if (Test-Path $docSrc) {
-        Copy-Item (Join-Path $docSrc "*") $pkgDoc -Recurse -Force
-    }
-}
-Remove-Item (Join-Path $INSTALL "cloudComPy") -Recurse -Force -ErrorAction Ignore
-Remove-Item (Join-Path $INSTALL "doc") -Recurse -Force -ErrorAction Ignore
+# J3c3 : en BUILD_PYPI, $INSTALL\cloudComPy EST le package (plus un dossier
+# fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
+# doc : rien a consolider ici.
 
 # smoke test instrumente : le run precedent a gelé sans aucune sortie (tué après 3 h).
 # - sortie non bufferisée + jalons d'impression pour localiser l'étape bloquante ;
@@ -157,7 +154,7 @@ Remove-Item (Join-Path $INSTALL "doc") -Recurse -Force -ErrorAction Ignore
 # module natif en relatif (from ._cloudComPy) et appelle lui-meme initCC/initCloudCompare.
 # Un import absolu prealable de _cloudComPy chargerait le pyd une seconde fois dans le
 # meme processus (double initialisation native : segfault 0xC0000005).
-$env:PYTHONPATH = Join-Path $INSTALL "CloudCompare"
+$env:PYTHONPATH = $INSTALL
 $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
