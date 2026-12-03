@@ -269,6 +269,12 @@ function Invoke-ZipLegacy {
     Get-ChildItem -Path $InstallRoot -Recurse -Directory -Filter "__pycache__" -ErrorAction Ignore |
         Remove-Item -Recurse -Force -ErrorAction Ignore
 
+    # menage de l egg-info : metadonnees setuptools ecrites dans l arbre
+    # d install par le step wheel (package-dir de pyproject pointe dans
+    # install/), inutiles dans le livrable (J3c3)
+    $eggInfo = Join-Path $InstallRoot "cloudComPy.egg-info"
+    if (Test-Path $eggInfo) { Remove-Item -Recurse -Force $eggInfo }
+
     $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
     $zipName = "CloudComPy_${CondaEnvName}_Windows64_$timestamp.zip"
     $zipPath = Join-Path "$WorkRoot/install" $zipName
