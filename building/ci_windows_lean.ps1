@@ -114,26 +114,24 @@ Write-Host "# --- installation ---"
 if ($LASTEXITCODE -ne 0) { throw "echec de l'installation" }
 
 Write-Host "# --- smoke test : import cloudComPy ---"
-# __init__-Windows.py est concu pour le layout wheel : il exige que les dossier et fichiers
-# suivants existent DANS le package cloudComPy (sinon os.add_dll_directory leve FileNotFoundError
-# et ctypes.WinDLL echoue) : plugins\, et les 5 dll Qt6Core/Gui/Widgets/OpenGL/OpenGLWidgets.
-# En non-BUILD_PYPI, le pyd et les dll restent dans CloudCompare\ : on complete le package
-# apres install (copie partielle, pas de windeployqt complet, headless D11 inchange).
+# __init__-Windows.py est concu pour le layout wheel : le package cloudComPy doit
+# contenir le runtime complet (pyd, CloudCompare.exe, dll CloudCompare, plugins\,
+# 5 dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
+# son propre dossier (plus les add_dll_directory de __init__) : une copie
+# partielle limitee au pyd echoue avec l erreur 126 (DLL load failed).
+# En non-BUILD_PYPI le CMake legacy installe le runtime dans CloudCompare\ : on
+# deplace TOUT son contenu dans le package, l arbre CI suit ainsi le layout
+# wheel des livrables (meme arbre que le zip legacy et le wheel).
 $ccDir = Join-Path $INSTALL "CloudCompare"
 $pkg = Join-Path $ccDir "cloudComPy"
-New-Item -ItemType Directory -Force (Join-Path $pkg "plugins") | Out-Null
+Get-ChildItem -Path $ccDir -Exclude "cloudComPy" -Force | Move-Item -Destination $pkg -Force
+if (-not (Test-Path (Join-Path $pkg "_cloudComPy*.pyd"))) { throw "pyd absent du package apres deplacement" }
+# dll Qt absentes de l arbre installe (windeployqt neutralise en CI) : les prendre
+# dans l environnement Conda et les deposer dans le package.
 $qtDlls = @("Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6OpenGLWidgets")
 foreach ($d in $qtDlls) {
     Copy-Item (Join-Path $Library ("bin\" + $d + ".dll")) $pkg -Force
 }
-# plugins natifs CloudCompare installes dans CloudCompare\plugins : les recopier dans le package
-$ccPlugins = Join-Path $ccDir "plugins"
-if (Test-Path $ccPlugins) {
-    Copy-Item (Join-Path $ccPlugins "*") (Join-Path $pkg "plugins") -Recurse -Force
-}
-# J3c3 : __init__-Windows importe le module natif en relatif (from ._cloudComPy),
-# le pyd doit donc vivre dans le package : le recopier depuis CloudCompare\.
-Copy-Item (Join-Path $ccDir "_cloudComPy*.pyd") $pkg -Force
 # consolidation du layout (cf. fusion avec le layout wheel) : le CMake legacy
 # non-PyPI installe aussi des docs dans $INSTALL\cloudComPy\doc (dossier cloudComPy
 # fantome a la racine, sans __init__.py, qui capte l'import cloudComPy et n'importe
