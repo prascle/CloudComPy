@@ -1,8 +1,12 @@
 #!/bin/bash
 
-# Unified legacy Linux build script (CloudComPy Conda binaries, non-PyPI),
+# Unified legacy Linux build script (CloudComPy Conda binaries),
 # for all supported Python minor versions and target Ubuntu versions.
 # It replaces genCloudComPy_Conda31x_Ubuntu20xx.sh (milestone J2d).
+# Since J3c3 (DJ3c3-1), the script builds with BUILD_PYPI=1: the install tree
+# and the tarfile follow the wheel layout (the cloudComPy module, CloudCompare
+# and the documentation are installed under cloudComPy/, the same content as
+# the PyPI wheel), see doc/BuildLinuxConda.md.
 #
 # Usage: ./genCloudComPy_Conda_Ubuntu.sh PYMINOR
 #   PYMINOR : 11 | 12 | 13 | 14 | 15     Python minor version (mandatory)
@@ -110,7 +114,11 @@ cloudcompy_setenv()
 cloudcompy_configure()
 {
     echo "# --- configure CloudComPy ---"
+    # J3c3 (DJ3c3-1): the legacy deliverable is the BUILD_PYPI tree (wheel
+    # layout). Note: BUILD_PYPI=1 applies -march=x86-64 to the CloudComPy
+    # sources (manylinux compatibility, same as the wheel builds).
     cmake --preset legacy-linux \
+    -DBUILD_PYPI=1 \
     -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
     -S"${CLOUDCOMPY_SRC}" \
     -B"${CLOUDCOMPY_BUILD}" \
@@ -161,7 +169,10 @@ cloudcompy_build()
 cloudcompy_tarfile()
 {
     echo "# --- generate CloudComPy binaries tarfile ---"
-    cd ${CLOUDCOMPY_INSTNAME} && find . -type d -name __pycache__ -exec rm -rf {} \;
+    # J3c3: absolute cd (the CWD here is the build directory; the relative
+    # ${CLOUDCOMPY_INSTNAME} failed since J2d and the __pycache__ cleanup
+    # never ran before the tar).
+    cd ${CLOUDCOMPY_INSTALL} && find . -type d -name __pycache__ -exec rm -rf {} \;
     cd ${CLOUDCOMPY_INSTDIR} && rm -f ${CLOUDCOMPY_TARFILE} &&\
     tar -I 'xz -9e' -cvf ${CLOUDCOMPY_TARFILE} ${CLOUDCOMPY_INSTNAME}
 }

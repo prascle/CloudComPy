@@ -69,6 +69,13 @@ if( BUILD_PYPI )
     # doc the git version string when the build tree differs from the source
     # tree (wheel builds driven from an install/prefix tree). The wheel
     # families must keep it set (audit J2a, section 5.7).
+    # J3c3: plain BUILD_PYPI builds (tar deliverable, same tree as the wheel:
+    # genCloudComPy_Conda_Ubuntu.sh, or a bare "cmake --preset wheel-linux"
+    # without the environment) do not define REPO_DIR: fall back to the
+    # source directory, as in the non-PyPI branch.
+    if(NOT REPO_DIR)
+        set(REPO_DIR "${CMAKE_SOURCE_DIR}")
+    endif()
     set(REPO_GIT_DIR "${REPO_DIR}")
 else()
     set(IS_PYPI_BUILD "false")
@@ -161,6 +168,10 @@ if ( BUILD_REFERENCE_DOC )
     install(CODE "set(CMAKE_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")")
     if( BUILD_PYPI )
         install(CODE "set(WHEEL_TAG \"${WHEEL_TAG}\")")
+        # J3c3: capture the configured sphinxDoc binary directory; it is valid
+        # for the scikit wheel builds AND the plain BUILD_PYPI builds (same
+        # layout), postInstallPyPI.cmake no longer rebuilds the path.
+        install(CODE "set(SPHINXDOC_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
         install( SCRIPT postInstallPyPI.cmake )
     else()
         install( SCRIPT postInstall.cmake )

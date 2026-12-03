@@ -16,6 +16,7 @@ is not tracked by git until Paul commits it.
 | `J3a.md` | J3a - conda-list naming, docker doc venv, build.ps1 hardening | done, merged (PR #12) |
 | `J3b.md` | J3b - docker plugin parity (Cork, MeshBoolean, Step), frozen mac scripts removed | done, merged (PR #13) |
 | `J3c1.md` | J3c1 - upstream candidates (PCV exceptions, extern template, OCCT 7.8+ DLLs, oneTBB) | done, merged (PR #14) |
+| `J3c2.md` | J3c2 - wheels matrix 3.11-3.15, manylinux_2_28 (C8) | done, merged (PR #15) |
 
 ## J2b summary (as of 28/11/2026)
 

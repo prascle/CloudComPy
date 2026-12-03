@@ -8,8 +8,9 @@ param(
     [switch]$FromScratch, # Clean + Configure + Build
     [switch]$BuildOnly,   # Build uniquement
     [switch]$InstallOnly, # Install uniquement
-    [switch]$Package,     # Packaging .7z
-    [switch]$Tests        # Tests CTest
+    [switch]$Package,     # Packaging (wheel)
+    [switch]$Tests,       # Tests CTest
+    [switch]$ZipLegacy    # Zip of the install tree (legacy binary deliverable, J3c3)
 )
 
 Set-StrictMode -Version Latest
@@ -260,6 +261,33 @@ function Invoke-Package {
     End-Step "Package"
 }
 
+function Invoke-ZipLegacy {
+    Start-Step "ZipLegacy"
+    Write-Step "📦 Zipping the install tree (legacy binary deliverable, J3c3)..." "Cyan"
+
+    # nettoyage des __pycache__ (parite avec le tar Linux)
+    Get-ChildItem -Path $InstallRoot -Recurse -Directory -Filter "__pycache__" -ErrorAction Ignore |
+        Remove-Item -Recurse -Force -ErrorAction Ignore
+
+    # menage de l egg-info : metadonnees setuptools ecrites dans l arbre
+    # d install par le step wheel (package-dir de pyproject pointe dans
+    # install/), inutiles dans le livrable (J3c3)
+    $eggInfo = Join-Path $InstallRoot "cloudComPy.egg-info"
+    if (Test-Path $eggInfo) { Remove-Item -Recurse -Force $eggInfo }
+
+    $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $zipName = "CloudComPy_${CondaEnvName}_Windows64_$timestamp.zip"
+    $zipPath = Join-Path "$WorkRoot/install" $zipName
+
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    Compress-Archive -Path $InstallRoot -DestinationPath $zipPath -Force
+
+    Write-Host "🎉 Legacy zip generated : $zipPath" -ForegroundColor Green
+    Write-Log "Legacy zip generated : $zipPath"
+
+    End-Step "ZipLegacy"
+}
+
 function Invoke-Tests {
     Start-Step "Tests"
     Write-Step "🧪 Launching PythonAPI tests..." "Cyan"
@@ -334,10 +362,16 @@ if ($Package) {
     exit
 }
 
+if ($ZipLegacy) {
+    Invoke-ZipLegacy
+    Show-Summary
+    exit
+}
+
 if ($Tests) {
     Invoke-Tests
     Show-Summary
     exit
 }
 
-Write-Host "ℹ️ No switch provided. Use -All, -FromScratch, -BuildOnly, -InstallOnly, -Package or -Tests. Add also-PyMinor=10|11|12|13|14 to specify the Python version." -ForegroundColor Yellow
+Write-Host "ℹ️ No switch provided. Use -All, -FromScratch, -BuildOnly, -InstallOnly, -Package, -ZipLegacy or -Tests. Add also -PyMinor=10|11|12|13|14 to specify the Python version." -ForegroundColor Yellow

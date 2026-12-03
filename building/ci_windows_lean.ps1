@@ -131,6 +131,9 @@ $ccPlugins = Join-Path $ccDir "plugins"
 if (Test-Path $ccPlugins) {
     Copy-Item (Join-Path $ccPlugins "*") (Join-Path $pkg "plugins") -Recurse -Force
 }
+# J3c3 : __init__-Windows importe le module natif en relatif (from ._cloudComPy),
+# le pyd doit donc vivre dans le package : le recopier depuis CloudCompare\.
+Copy-Item (Join-Path $ccDir "_cloudComPy*.pyd") $pkg -Force
 # consolidation du layout (cf. fusion avec le layout wheel) : le CMake legacy
 # non-PyPI installe aussi des docs dans $INSTALL\cloudComPy\doc (dossier cloudComPy
 # fantome a la racine, sans __init__.py, qui capte l'import cloudComPy et n'importe
