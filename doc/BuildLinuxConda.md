@@ -30,6 +30,12 @@ overridable via `CONDA_LIST_LABEL`.
 The install directory and the tarfile follow the previous conventions
 (`installConda/CloudComPy3xx`, `CloudComPy_Conda3xx_Linux64_<date>.tar.xz`).
 
+Since J3c3, the script builds with `BUILD_PYPI=1`: the install tree follows the
+wheel layout (the `cloudComPy` Python module, CloudCompare and the documentation
+are installed under `cloudComPy/`, the same content as the PyPI wheel, see
+[UseLinuxCondaBinary.md](UseLinuxCondaBinary.md)); the environment helper is
+`cloudComPy/envCloudComPy.sh`.
+
 Validated on Ubuntu 26.04 (30/11/2026): Python 3.13 and 3.15, 61/61 tests
 passed, documentation generated and installed. The installed documentation
 carries the conda-list of the environment really used at build time.

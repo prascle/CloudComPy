@@ -2,6 +2,20 @@
 
 These release notes start with the October 18, 2021 CloudComPy release.
 
+## december 2026 CloudComPy release (in preparation):
+
+ - Experimental PyPI wheels for Python 3.11 through 3.15 on Linux
+   (`manylinux_2_28`, GLIBC 2.28 or more, the C++ runtime is embedded in the
+   wheel), Python 3.11 through 3.14 on Windows and macOS; the Python 3.15
+   wheels for Windows and macOS are deferred, waiting for conda-forge package
+   migrations.
+ - The binary packages (Linux tar, Windows zip) now follow the wheel layout:
+   the `cloudComPy` Python module, CloudCompare and the documentation are
+   installed under `cloudComPy/`, the same content as the PyPI wheel (breaking
+   change for scripts referencing the old paths: `envCloudComPy.sh`, `.bat` and
+   `.zsh` moved to `cloudComPy/`, and on Windows `CloudCompare.exe` and the DLLs
+   moved from `CloudCompare\` to `cloudComPy\`).
+
 ## september 27, 2026 CloudComPy release:
 
  - Experimental PyPI wheel files for Python 3.10 through 3.14, macOS, Windows, Linux availables for test and download at https://www.simulation.openfields.fr/index.php/cloudcompy-downloads
