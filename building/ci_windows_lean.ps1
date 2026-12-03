@@ -162,12 +162,26 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
+# J3c3 : instrumentation du gel CI : faulthandler dumpe la pile d appels tous
+# les 60 s (vers stderr, affichee par le watchdog au timeout), et chaque dll du
+# package est prechargee une a une avec son nom affiche avant le chargement.
 Set-Content -Path $smoke -Value @(
+    "import ctypes",
+    "import glob",
+    "import os",
+    "import faulthandler",
+    "faulthandler.dump_traceback_later(60, repeat=True)",
+    "_ccpkg = os.path.normpath(r'$pkg')",
     "print('etape 1 : import du package cloudComPy', flush=True)",
+    "for _dll in sorted(glob.glob(os.path.join(_ccpkg, '*.dll'))):",
+    "    print('dll : ' + os.path.basename(_dll), flush=True)",
+    "    ctypes.WinDLL(_dll)",
+    "print('etape 2 : dll chargees, import du package', flush=True)",
     "import cloudComPy as cc",
-    "print('etape 2 : module natif charge en relatif', flush=True)",
+    "faulthandler.cancel_dump_traceback_later()",
+    "print('etape 3 : module natif charge en relatif', flush=True)",
     "print(cc._cloudComPy.__file__, flush=True)",
-    "print('etape 3 : appel API', flush=True)",
+    "print('etape 4 : appel API', flush=True)",
     "print(cc.getScalarType(), flush=True)",
     "print('cloudComPy import et init OK:', cc.__file__, flush=True)"
 )
