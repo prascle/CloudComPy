@@ -125,15 +125,20 @@ Write-Host "# --- smoke test : import cloudComPy ---"
 # 5 dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
 # son propre dossier (plus les add_dll_directory de __init__) : une copie
 # partielle limitee au pyd echoue avec l erreur 126 (DLL load failed).
-# En BUILD_PYPI le CMake installe pyd, scripts et wrappers directement dans le
-# package, mais le runtime CloudCompare (exe, dll, plugins) reste dans
-# CloudCompare\ (le merge complet n arrive que par genBundle/WinBundle.py,
-# sous BUILD_REFERENCE_DOC) : on deplace TOUT son contenu dans le package,
-# l arbre CI suit ainsi le layout wheel des livrables.
-$ccDir = Join-Path $INSTALL "CloudCompare"
+# J3c3 : en BUILD_PYPI le sous-module CloudCompare installe son runtime
+# (exe, dll, plugins) DIRECTEMENT dans $INSTALL\cloudComPy
+# (CLOUDCOMPARE_DEST_FOLDER du fork) : le dossier CloudCompare\ n existe pas,
+# aucun deplacement n est necessaire, l arbre installe suit deja le layout
+# wheel des livrables. Garde defensive : si un CloudCompare\ existait
+# (layout non-PyPI), on deplace son contenu dans le package.
 $pkg = Join-Path $INSTALL "cloudComPy"
 if (-not (Test-Path (Join-Path $pkg "_cloudComPy*.pyd"))) { throw "pyd absent du package a l install" }
-Get-ChildItem -Path $ccDir -Force | Move-Item -Destination $pkg -Force
+$ccDir = Join-Path $INSTALL "CloudCompare"
+if (Test-Path $ccDir) {
+    Get-ChildItem -Path $ccDir -Force | Move-Item -Destination $pkg -Force
+}
+if (-not (Test-Path (Join-Path $pkg "CCCoreLib.dll"))) { throw "runtime CloudCompare absent du package (CCCoreLib.dll introuvable)" }
+if (-not (Test-Path (Join-Path $pkg "plugins"))) { throw "dossier plugins absent du package" }
 # dll Qt absentes de l arbre installe (windeployqt neutralise en CI) : les prendre
 # dans l environnement Conda et les deposer dans le package.
 $qtDlls = @("Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6OpenGLWidgets")
