@@ -69,6 +69,13 @@ if( BUILD_PYPI )
     # doc the git version string when the build tree differs from the source
     # tree (wheel builds driven from an install/prefix tree). The wheel
     # families must keep it set (audit J2a, section 5.7).
+    # J3c3: plain BUILD_PYPI builds (tar deliverable, same tree as the wheel:
+    # genCloudComPy_Conda_Ubuntu.sh, or a bare "cmake --preset wheel-linux"
+    # without the environment) do not define REPO_DIR: fall back to the
+    # source directory, as in the non-PyPI branch.
+    if(NOT REPO_DIR)
+        set(REPO_DIR "${CMAKE_SOURCE_DIR}")
+    endif()
     set(REPO_GIT_DIR "${REPO_DIR}")
 else()
     set(IS_PYPI_BUILD "false")
