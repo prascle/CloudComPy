@@ -169,7 +169,10 @@ cloudcompy_build()
 cloudcompy_tarfile()
 {
     echo "# --- generate CloudComPy binaries tarfile ---"
-    cd ${CLOUDCOMPY_INSTNAME} && find . -type d -name __pycache__ -exec rm -rf {} \;
+    # J3c3: absolute cd (the CWD here is the build directory; the relative
+    # ${CLOUDCOMPY_INSTNAME} failed since J2d and the __pycache__ cleanup
+    # never ran before the tar).
+    cd ${CLOUDCOMPY_INSTALL} && find . -type d -name __pycache__ -exec rm -rf {} \;
     cd ${CLOUDCOMPY_INSTDIR} && rm -f ${CLOUDCOMPY_TARFILE} &&\
     tar -I 'xz -9e' -cvf ${CLOUDCOMPY_TARFILE} ${CLOUDCOMPY_INSTNAME}
 }
