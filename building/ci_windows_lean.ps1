@@ -149,12 +149,12 @@ foreach ($d in $qtDlls) {
 # fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
 # doc : rien a consolider ici.
 
-# smoke test instrumente : le run precedent a gelé sans aucune sortie (tué après 3 h).
-# - sortie non bufferisée + jalons d'impression pour localiser l'étape bloquante ;
-# - chien de garde : au bout de 10 minutes le processus est tué et la sortie partielle
-#   est affichée ;
-# - QT_QPA_PLATFORM=offscreen pour éviter toute dépendance à un plugin plateforme
-#   si un QApplication est créé à l'init.
+# smoke test : import complet du package avec chien de garde (10 min) et pile
+# dumpee toutes les 60 s via faulthandler si un gel revient.
+# - QT_QPA_PLATFORM=offscreen : le QApplication cree par initCloudCompare
+#   (viewerPyApplication) charge le plugin plateforme Qt qoffscreen, embarque
+#   dans le package (cf. copie platforms\ ci-dessous).
+
 # J3c3 : le smoke test passe UNIQUEMENT par le package : son __init__ importe le
 # module natif en relatif (from ._cloudComPy) et appelle lui-meme initCC/initCloudCompare.
 # Un import absolu prealable de _cloudComPy chargerait le pyd une seconde fois dans le
@@ -164,21 +164,21 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
-# J3c3 : verdict du run precedent (j3c3-20) : DEClicage. La sortie de B
-# (QT_DEBUG_PLUGINS, enfin visible grace a QT_ASSUME_STDERR_HAS_CONSOLE) montre
-# que le mecanisme du gel etait bien le plugin plateforme Qt :
-# "Could not find the Qt platform plugin offscreen" puis qFatal (boite de
-# dialogue native sur runner headless = gel silencieux). Mais les plugins
-# copies dans le package etaient des plugins Qt 5.15 : le conda CI contient
-# DEUX Qt (qt-main 5.15 -> Library\plugins, qt6-main 6.10 ->
-# Library\lib\qt6\plugins, cf. build.bat du qt-main-feedstock :
-# INSTALL_ARCHDATADIR=lib/qt6). Tous refuses par le Qt6 du package
-# ("Plugin uses incompatible Qt library (5.15.0)").
-# Experience en un seul run : copier les plugins plateforme QT6 du conda
-# dans <package>\platforms (layout attendu par le __init__ du package), puis :
-#  - essai A : import complet SANS variable supplementaire : si l import
-#    passe, le fix CI est acquis (embarquer platforms\ Qt6 dans le package) ;
-#  - essai B (si A echoue) : QT_DEBUG_PLUGINS=1 + QT_ASSUME_STDERR_HAS_CONSOLE=1.
+# J3c3 : RESOLU (runs j3c3-19 a 21). Le gel du smoke etait le plugin
+# plateforme Qt introuvable : initCloudCompare (pyCC.cpp) construit un
+# viewerPyApplication (QApplication) qui charge qoffscreen.dll, attendu par
+# le __init__ du package dans <package>\platforms (QT_QPA_PLATFORM_PLUGIN_PATH).
+# Le package CI ne l embarquait pas (windeployqt neutralise en CI, WinBundle
+# ne copie que des dll a la racine) : qFatal -> boite de dialogue native sur
+# runner headless = gel silencieux. Fix CI : copier les plugins plateforme Qt6
+# du conda dans <package>\platforms. ATTENTION : le conda contient deux Qt
+# (qt-main 5.15 -> Library\plugins, qt6-main -> Library\lib\qt6\plugins,
+# layout du qt-main-feedstock : INSTALL_ARCHDATADIR=lib/qt6) : la source est
+# Library\lib\qt6\plugins\platforms, PAS Library\plugins (plugins Qt5
+# refuses par le Qt6 du package). Le fix produit propre (embarquer
+# platforms\ dans le livrable via le bundle) sera traite dans le chantier
+# decouplage bundle/doc ; le shim des 5 dll Qt sera alors a revoir aussi.
+
 # j3c3-21 : les plugins plateforme Qt6 du conda vivent sous
 # Library\lib\qt6\plugins\platforms (qt-main-feedstock : INSTALL_ARCHDATADIR=lib/qt6).
 # Library\plugins est occupe par qt-main 5.15 : ne PAS y toucher.
@@ -201,67 +201,18 @@ if (Test-Path $qt6Platforms) {
     Write-Host "package platforms\ : aucun plugin plateforme Qt6 trouve dans le conda"
 }
 Set-Content -Path $smoke -Value @(
-    "import os",
-    "import subprocess",
-    "import sys",
-    "import time",
-    "_builddir = os.path.normpath(r'$BUILD')",
-    "_child = os.path.join(_builddir, 'smoke_child_ci.py')",
-    "# enfant : import complet du package, pile dumpee toutes les 60 s si gel",
-    "_src = [",
-    "    'import faulthandler',",
-    "    'faulthandler.dump_traceback_later(60, repeat=True)',",
-    "    'import cloudComPy as cc',",
-    "    'faulthandler.cancel_dump_traceback_later()',",
-    "    'print(cc._cloudComPy.__file__, flush=True)',",
-    "    'print(cc.getScalarType(), flush=True)',",
-    "    'print(' + chr(39) + 'IMPORT OK' + chr(39) + ', flush=True)',",
-    "]",
-    "with open(_child, 'w') as _f:",
-    "    _f.write(chr(10).join(_src) + chr(10))",
-    "_TIMEOUT = 150",
-    "_deadline = time.time() + 20 * 60",
-    "def _run(label, extra_env):",
-    "    if time.time() > _deadline:",
-    "        print('>>> %s : essai non joue (budget temps epuise)' % label, flush=True)",
-    "        return None",
-    "    print('=== essai %s ===' % label, flush=True)",
-    "    _env = dict(os.environ)",
-    "    _env.update(extra_env)",
-    "    try:",
-    "        _r = subprocess.run([sys.executable, '-u', _child], capture_output=True, text=True, timeout=_TIMEOUT, env=_env)",
-    "        print(_r.stdout, flush=True)",
-    "        if _r.stderr:",
-    "            print(_r.stderr, flush=True)",
-    "        _ok = (_r.returncode == 0) and ('IMPORT OK' in _r.stdout)",
-    "    except subprocess.TimeoutExpired as _e:",
-    "        _out = _e.stdout if isinstance(_e.stdout, str) else (_e.stdout or b'').decode('utf-8', 'replace')",
-    "        _err = _e.stderr if isinstance(_e.stderr, str) else (_e.stderr or b'').decode('utf-8', 'replace')",
-    "        print(_out, flush=True)",
-    "        if _err:",
-    "            print(_err, flush=True)",
-    "        _ok = False",
-    "    print('>>> %s : %s' % (label, 'PASS' if _ok else 'GEL'), flush=True)",
-    "    return _ok",
-    "_okA = _run('A : import avec le dossier platforms du package complete (plugins Qt6)', {})",
-    "if _okA:",
-    "    print('VERDICT : le gel etait bien le plugin plateforme Qt ; il manquait le dossier platforms dans le package ; fix CI acquis', flush=True)",
-    "    sys.exit(0)",
-    "if _okA is None:",
-    "    print('VERDICT : budget temps epuise', flush=True)",
-    "    sys.exit(1)",
-    "_b_extra = {'QT_DEBUG_PLUGINS': '1', 'QT_ASSUME_STDERR_HAS_CONSOLE': '1'}",
-    "_okB = _run('B : diagnostic QT_DEBUG_PLUGINS avec sortie Qt forcee vers stderr', _b_extra)",
-    "if _okB:",
-    "    print('VERDICT : import OK avec QT_DEBUG_PLUGINS : inattendu, a analyser', flush=True)",
-    "    sys.exit(0)",
-    "print('VERDICT : gel persistant meme avec le dossier platforms dans le package : lire la sortie de B (chemins Qt), hypothese a revoir', flush=True)",
-    "sys.exit(1)"
+    "import faulthandler",
+    "faulthandler.dump_traceback_later(60, repeat=True)",
+    "import cloudComPy as cc",
+    "faulthandler.cancel_dump_traceback_later()",
+    "print(cc._cloudComPy.__file__, flush=True)",
+    "print(cc.getScalarType(), flush=True)",
+    "print('IMPORT OK', flush=True)"
 )
-Write-Host "# --- smoke test : import cloudComPy (package platforms Qt6, watchdog 45 min) ---"
+Write-Host "# --- smoke test : import cloudComPy (watchdog 10 min) ---"
 $proc = Start-Process -FilePath "python" -ArgumentList "-u", "`"$smoke`"" -NoNewWindow -PassThru `
     -RedirectStandardOutput $smokeOut -RedirectStandardError $smokeErr
-if (-not $proc.WaitForExit(2700000)) {
+if (-not $proc.WaitForExit(600000)) {
     try { $proc.Kill() } catch { Stop-Process -Id $proc.Id -Force -ErrorAction Ignore }
     Write-Host "### SMOKE TEST : TIMEOUT (ETAPE BLOQUANTE VOIR CI-DESSOUS) ###"
     Write-Host "--- stdout partiel ---"
