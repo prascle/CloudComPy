@@ -164,23 +164,24 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
-# J3c3 : verdict de la bisection precedente (j3c3-18) : initCloudCompare gele
-# MEME SANS AUCUN plugin CloudCompare. Cause identifiee au code :
-# initCloudCompare (pyCC.cpp) construit un viewerPyApplication, sous-classe de
-# ccApplicationBase (donc de QApplication), AVANT le chargement des plugins :
-# le constructeur de QApplication charge le plugin plateforme Qt
-# (QT_QPA_PLATFORM=offscreen -> qoffscreen.dll). Or le package CI ne contient
-# AUCUN dossier platforms\ (windeployqt neutralise en CI, WinBundle ne copie
-# que des dll a la racine) : Qt ne trouve pas son plugin plateforme, qFatal
-# "no Qt platform plugin could be initialized" affiche une boite de dialogue
-# native sur le runner headless et le processus reste bloque (gel silencieux
-# a la ligne 93 de __init__). Experience TEMPORAIRE en un seul run :
-#  - essai A : localiser le plugin plateforme Qt dans l env Conda et pointer
-#    QT_QPA_PLATFORM_PLUGIN_PATH dessus (racine des plugins Qt : le chargeur
-#    cherche <racine>\platforms) : si l import passe, l hypothese est
-#    confirmee et le fix CI est acquis ;
-#  - essai B (si A echoue) : meme configuration avec QT_DEBUG_PLUGINS=1 pour
-#    lister les chemins reellement explores par Qt avant le gel.
+# J3c3 : verdict du run precedent (j3c3-19) : qoffscreen.dll EST present dans
+# le conda (Library\plugins), mais l essai A a gele quand meme. EXPLIQUE AU
+# CODE (pybind11/__init__-Windows.py.in, section 4) : le __init__ du package
+# ECRASE QT_QPA_PLATFORM_PLUGIN_PATH avec <package>\platforms (dossier
+# inexistant en CI) : la variable d env positionnee avant l import etait
+# neutralisee par l import lui-meme. Le layout wheel ATTEND donc un dossier
+# platforms\ dans le package. Autre lecon du run : l essai B (QT_DEBUG_PLUGINS)
+# est reste muet car sans console Windows, Qt route ses messages vers
+# OutputDebugString, invisibles dans le pipe stderr ; il faut
+# QT_ASSUME_STDERR_HAS_CONSOLE=1 pour les capturer.
+# Experience TEMPORAIRE en un seul run :
+#  - copier les plugins plateforme Qt du conda dans <package>\platforms
+#    (le test du layout vise, pas un contournement) ;
+#  - essai A : import complet SANS variable d env supplementaire (le
+#    __init__ configure lui-meme les chemins) : si l import passe, le
+#    diagnostic est clos et le fix CI = embarquer platforms\ dans le package ;
+#  - essai B (si A echoue) : QT_DEBUG_PLUGINS=1 + QT_ASSUME_STDERR_HAS_CONSOLE=1
+#    pour lister les chemins reellement explores par Qt, cette fois visibles.
 # recherche du plugin plateforme Qt dans l environnement Conda (layout variable
 # selon le paquet qt6 : plugins\, lib\qt6\plugins\, ...)
 $qtPlugRoot = ""
@@ -201,15 +202,22 @@ if ($qtPlugRoot) {
 } else {
     Write-Host "plugin plateforme Qt conda : INTROUVABLE (ni qoffscreen.dll ni qwindows.dll sous $Library)"
 }
+# j3c3-20 : le layout wheel attend <package>\platforms : on y copie les plugins
+# plateforme Qt du conda (qoffscreen.dll, qwindows.dll, ...) avant le smoke.
+$pkgPlatforms = Join-Path $pkg "platforms"
+if ($qtPlugRoot -and (Test-Path (Join-Path $qtPlugRoot "platforms"))) {
+    New-Item -ItemType Directory -Force $pkgPlatforms | Out-Null
+    Copy-Item -Path (Join-Path $qtPlugRoot "platforms\*.dll") -Destination $pkgPlatforms -Force
+    Write-Host "package platforms\ : $((Get-ChildItem $pkgPlatforms | Select-Object -ExpandProperty Name) -join ', ') (copies depuis $qtPlugRoot\platforms)"
+} else {
+    Write-Host "package platforms\ : aucune copie possible (plugins Qt du conda introuvables)"
+}
 Set-Content -Path $smoke -Value @(
     "import os",
     "import subprocess",
     "import sys",
     "import time",
-    "_ccpkg = os.path.normpath(r'$pkg')",
     "_builddir = os.path.normpath(r'$BUILD')",
-    "_qtroot = r'$qtPlugRoot'",
-    "_qtplat = r'$qtPlatform'",
     "_child = os.path.join(_builddir, 'smoke_child_ci.py')",
     "# enfant : import complet du package, pile dumpee toutes les 60 s si gel",
     "_src = [",
@@ -247,28 +255,22 @@ Set-Content -Path $smoke -Value @(
     "        _ok = False",
     "    print('>>> %s : %s' % (label, 'PASS' if _ok else 'GEL'), flush=True)",
     "    return _ok",
-    "_a_extra = {}",
-    "if _qtroot:",
-    "    _a_extra['QT_QPA_PLATFORM_PLUGIN_PATH'] = _qtroot",
-    "if _qtplat:",
-    "    _a_extra['QT_QPA_PLATFORM'] = _qtplat",
-    "_okA = _run('A : plugin plateforme Qt du conda (plateforme %s, chemin %s)' % (_qtplat or '?', _qtroot or 'INTROUVABLE'), _a_extra)",
+    "_okA = _run('A : import avec le dossier platforms du package complete', {})",
     "if _okA:",
-    "    print('VERDICT : gel = plugin plateforme Qt absent du package ; le pointer via QT_QPA_PLATFORM_PLUGIN_PATH suffit', flush=True)",
+    "    print('VERDICT : le gel etait bien le plugin plateforme Qt ; il manquait le dossier platforms dans le package ; fix CI acquis', flush=True)",
     "    sys.exit(0)",
     "if _okA is None:",
     "    print('VERDICT : budget temps epuise', flush=True)",
     "    sys.exit(1)",
-    "_b_extra = dict(_a_extra)",
-    "_b_extra['QT_DEBUG_PLUGINS'] = '1'",
-    "_okB = _run('B : diagnostic QT_DEBUG_PLUGINS', _b_extra)",
+    "_b_extra = {'QT_DEBUG_PLUGINS': '1', 'QT_ASSUME_STDERR_HAS_CONSOLE': '1'}",
+    "_okB = _run('B : diagnostic QT_DEBUG_PLUGINS avec sortie Qt forcee vers stderr', _b_extra)",
     "if _okB:",
     "    print('VERDICT : import OK avec QT_DEBUG_PLUGINS : inattendu, a analyser', flush=True)",
     "    sys.exit(0)",
-    "print('VERDICT : echec des essais A et B : voir la sortie de B (chemins explores par Qt), l hypothese plugin plateforme ne suffit pas', flush=True)",
+    "print('VERDICT : gel persistant meme avec le dossier platforms dans le package : lire la sortie de B (chemins Qt), hypothese a revoir', flush=True)",
     "sys.exit(1)"
 )
-Write-Host "# --- smoke test : import cloudComPy (hypothese plugin plateforme Qt, watchdog 45 min) ---"
+Write-Host "# --- smoke test : import cloudComPy (package platforms complete, watchdog 45 min) ---"
 $proc = Start-Process -FilePath "python" -ArgumentList "-u", "`"$smoke`"" -NoNewWindow -PassThru `
     -RedirectStandardOutput $smokeOut -RedirectStandardError $smokeErr
 if (-not $proc.WaitForExit(2700000)) {
