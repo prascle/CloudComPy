@@ -164,27 +164,53 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
-# J3c3 : gel confirme dans initCloudCompare (ligne 93 de __init__) alors que
-# TOUTES les dll du package et des plugins se chargent une a une (log j3c3-16) :
-# le blocage est donc a la CREATION D INSTANCE des plugins (ccPlugin_init /
-# constructeur, apres chargement des dll ; chemin jamais exerce par l ancien
-# smoke qui s arretait a initCC). Bisection TEMPORAIRE en un seul run : le
-# script lance des processus enfants qui importent le package avec un
-# sous-ensemble des plugins (les autres deplaces hors de plugins\), timeout
-# par essai, et isole le ou les plugins coupables. Verdict en fin de log.
+# J3c3 : verdict de la bisection precedente (j3c3-18) : initCloudCompare gele
+# MEME SANS AUCUN plugin CloudCompare. Cause identifiee au code :
+# initCloudCompare (pyCC.cpp) construit un viewerPyApplication, sous-classe de
+# ccApplicationBase (donc de QApplication), AVANT le chargement des plugins :
+# le constructeur de QApplication charge le plugin plateforme Qt
+# (QT_QPA_PLATFORM=offscreen -> qoffscreen.dll). Or le package CI ne contient
+# AUCUN dossier platforms\ (windeployqt neutralise en CI, WinBundle ne copie
+# que des dll a la racine) : Qt ne trouve pas son plugin plateforme, qFatal
+# "no Qt platform plugin could be initialized" affiche une boite de dialogue
+# native sur le runner headless et le processus reste bloque (gel silencieux
+# a la ligne 93 de __init__). Experience TEMPORAIRE en un seul run :
+#  - essai A : localiser le plugin plateforme Qt dans l env Conda et pointer
+#    QT_QPA_PLATFORM_PLUGIN_PATH dessus (racine des plugins Qt : le chargeur
+#    cherche <racine>\platforms) : si l import passe, l hypothese est
+#    confirmee et le fix CI est acquis ;
+#  - essai B (si A echoue) : meme configuration avec QT_DEBUG_PLUGINS=1 pour
+#    lister les chemins reellement explores par Qt avant le gel.
+# recherche du plugin plateforme Qt dans l environnement Conda (layout variable
+# selon le paquet qt6 : plugins\, lib\qt6\plugins\, ...)
+$qtPlugRoot = ""
+$qtPlatform = "offscreen"
+foreach ($cand in @((Join-Path $Library "plugins"), (Join-Path $Library "lib\qt6\plugins"))) {
+    if (Test-Path (Join-Path $cand "platforms\qoffscreen.dll")) { $qtPlugRoot = $cand; break }
+}
+if (-not $qtPlugRoot) {
+    $hit = Get-ChildItem -Path $Library -Recurse -Filter "qoffscreen.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $qtPlugRoot = Split-Path -Parent (Split-Path -Parent $hit.FullName) }
+}
+if (-not $qtPlugRoot) {
+    $hit = Get-ChildItem -Path $Library -Recurse -Filter "qwindows.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $qtPlugRoot = Split-Path -Parent (Split-Path -Parent $hit.FullName); $qtPlatform = "windows" }
+}
+if ($qtPlugRoot) {
+    Write-Host "plugin plateforme Qt conda : $qtPlugRoot (plateforme $qtPlatform)"
+} else {
+    Write-Host "plugin plateforme Qt conda : INTROUVABLE (ni qoffscreen.dll ni qwindows.dll sous $Library)"
+}
 Set-Content -Path $smoke -Value @(
-    "import glob",
     "import os",
-    "import shutil",
     "import subprocess",
     "import sys",
     "import time",
     "_ccpkg = os.path.normpath(r'$pkg')",
-    "_plugdir = os.path.join(_ccpkg, 'plugins')",
     "_builddir = os.path.normpath(r'$BUILD')",
-    "_quar = os.path.join(_builddir, 'plugins_quarantine')",
+    "_qtroot = r'$qtPlugRoot'",
+    "_qtplat = r'$qtPlatform'",
     "_child = os.path.join(_builddir, 'smoke_child_ci.py')",
-    "os.makedirs(_quar, exist_ok=True)",
     "# enfant : import complet du package, pile dumpee toutes les 60 s si gel",
     "_src = [",
     "    'import faulthandler',",
@@ -197,28 +223,17 @@ Set-Content -Path $smoke -Value @(
     "]",
     "with open(_child, 'w') as _f:",
     "    _f.write(chr(10).join(_src) + chr(10))",
-    "_names = [os.path.basename(_p) for _p in sorted(glob.glob(os.path.join(_plugdir, '*.dll')))]",
-    "print('bisection : %d plugins dans le package' % len(_names), flush=True)",
     "_TIMEOUT = 150",
-    "_deadline = time.time() + 40 * 60",
-    "def _set(keep):",
-    "    for _n in _names:",
-    "        _p = os.path.join(_plugdir, _n)",
-    "        _q = os.path.join(_quar, _n)",
-    "        if _n in keep:",
-    "            if not os.path.exists(_p) and os.path.exists(_q):",
-    "                shutil.move(_q, _p)",
-    "        elif os.path.exists(_p):",
-    "            shutil.move(_p, _q)",
-    "def _run(label, keep):",
+    "_deadline = time.time() + 20 * 60",
+    "def _run(label, extra_env):",
     "    if time.time() > _deadline:",
     "        print('>>> %s : essai non joue (budget temps epuise)' % label, flush=True)",
     "        return None",
-    "    _set(keep)",
-    "    _extra = ' [' + ', '.join(sorted(keep)) + ']' if len(keep) <= 12 else ''",
-    "    print('=== essai %s : %d plugin(s)%s ===' % (label, len(keep), _extra), flush=True)",
+    "    print('=== essai %s ===' % label, flush=True)",
+    "    _env = dict(os.environ)",
+    "    _env.update(extra_env)",
     "    try:",
-    "        _r = subprocess.run([sys.executable, '-u', _child], capture_output=True, text=True, timeout=_TIMEOUT)",
+    "        _r = subprocess.run([sys.executable, '-u', _child], capture_output=True, text=True, timeout=_TIMEOUT, env=_env)",
     "        print(_r.stdout, flush=True)",
     "        if _r.stderr:",
     "            print(_r.stderr, flush=True)",
@@ -232,55 +247,28 @@ Set-Content -Path $smoke -Value @(
     "        _ok = False",
     "    print('>>> %s : %s' % (label, 'PASS' if _ok else 'GEL'), flush=True)",
     "    return _ok",
-    "_all = set(_names)",
-    "_ok0 = _run('sans aucun plugin', set())",
-    "if _ok0 is None:",
-    "    print('VERDICT : budget temps epuise avant le premier essai', flush=True)",
-    "    sys.exit(1)",
-    "if not _ok0:",
-    "    print('VERDICT : initCloudCompare gele meme SANS plugin : la cause n est pas un plugin', flush=True)",
-    "    sys.exit(1)",
-    "_okall = _run('tous les plugins', _all)",
-    "if _okall is None:",
+    "_a_extra = {}",
+    "if _qtroot:",
+    "    _a_extra['QT_QPA_PLATFORM_PLUGIN_PATH'] = _qtroot",
+    "if _qtplat:",
+    "    _a_extra['QT_QPA_PLATFORM'] = _qtplat",
+    "_okA = _run('A : plugin plateforme Qt du conda (plateforme %s, chemin %s)' % (_qtplat or '?', _qtroot or 'INTROUVABLE'), _a_extra)",
+    "if _okA:",
+    "    print('VERDICT : gel = plugin plateforme Qt absent du package ; le pointer via QT_QPA_PLATFORM_PLUGIN_PATH suffit', flush=True)",
+    "    sys.exit(0)",
+    "if _okA is None:",
     "    print('VERDICT : budget temps epuise', flush=True)",
     "    sys.exit(1)",
-    "if _okall:",
-    "    print('VERDICT : aucun gel ce run, import OK avec tous les plugins', flush=True)",
+    "_b_extra = dict(_a_extra)",
+    "_b_extra['QT_DEBUG_PLUGINS'] = '1'",
+    "_okB = _run('B : diagnostic QT_DEBUG_PLUGINS', _b_extra)",
+    "if _okB:",
+    "    print('VERDICT : import OK avec QT_DEBUG_PLUGINS : inattendu, a analyser', flush=True)",
     "    sys.exit(0)",
-    "def _find(group):",
-    "    if time.time() > _deadline:",
-    "        return []",
-    "    if len(group) == 1:",
-    "        _ok = _run('plugin seul : ' + group[0], {group[0]})",
-    "        return [group[0]] if _ok is False else []",
-    "    _mid = len(group) // 2",
-    "    _left = group[:_mid]",
-    "    _right = group[_mid:]",
-    "    _cl = []",
-    "    _okl = _run('moitie basse (%d)' % len(_left), set(_left))",
-    "    if _okl is False:",
-    "        _c = _find(_left)",
-    "        if _c:",
-    "            _cl += _c",
-    "    _okr = _run('moitie haute (%d)' % len(_right), set(_right))",
-    "    if _okr is False:",
-    "        _c = _find(_right)",
-    "        if _c:",
-    "            _cl += _c",
-    "    return _cl",
-    "_culprits = _find(_names)",
-    "print('coupables identifies : %s' % (', '.join(_culprits) if _culprits else 'aucun'), flush=True)",
-    "if _culprits:",
-    "    _okf = _run('tous sauf les coupables', _all - set(_culprits))",
-    "    if _okf:",
-    "        print('VERDICT : plugin(s) coupable(s) : %s' % ', '.join(_culprits), flush=True)",
-    "    else:",
-    "        print('VERDICT : %s gele(nt) seul(s), et il y a AUSSI un autre coupable' % ', '.join(_culprits), flush=True)",
-    "else:",
-    "    print('VERDICT : pas de coupable isole (gel de combinaison ou intermittent)', flush=True)",
+    "print('VERDICT : echec des essais A et B : voir la sortie de B (chemins explores par Qt), l hypothese plugin plateforme ne suffit pas', flush=True)",
     "sys.exit(1)"
 )
-Write-Host "# --- smoke test : import cloudComPy (bisection plugins, watchdog 45 min) ---"
+Write-Host "# --- smoke test : import cloudComPy (hypothese plugin plateforme Qt, watchdog 45 min) ---"
 $proc = Start-Process -FilePath "python" -ArgumentList "-u", "`"$smoke`"" -NoNewWindow -PassThru `
     -RedirectStandardOutput $smokeOut -RedirectStandardError $smokeErr
 if (-not $proc.WaitForExit(2700000)) {
