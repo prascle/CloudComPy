@@ -4,7 +4,8 @@
 #  - pas de dependances externes non-Conda (cork, FBX SDK, libigl, RDB SDK) :
 #    les plugins qui les exigent sont desactives (QFBX, QRDB, QCORK, QMESH_BOOLEAN)
 #  - PYTHONAPI_TRACES=1 obligatoire (cf. ci_linux_lean.sh)
-#  - BUILD_REFERENCE_DOC=0 : pas de generation de documentation
+#  - BUILD_REFERENCE_DOC=0 : pas de documentation ; le bundle post-install
+#    tourne (porte par BUILD_PYPI depuis j3c3-23)
 #  - BUILD_PYPI=1 comme build.ps1 (preset wheel-windows) : le CMake installe le pyd,
 #    envCloudComPy.bat et les wrappers de plugins directement dans le package
 #  - pas de packaging wheel/7z ni de batterie CTest : pris en charge par le workflow
@@ -89,8 +90,9 @@ $cmakeArgs = @(
     "-DCMAKE_PREFIX_PATH=$Library",
     "-DCMAKE_INSTALL_PREFIX=$INSTALL",
     # J3c3 : meme mode de build que build.ps1 -All (preset wheel-windows) : le CMake
-    # installe le pyd directement dans le package cloudComPy\ (BUILD_REFERENCE_DOC=0
-    # garde les scripts d install postInstallPyPI - genBundle/genSphinxDoc - hors jeu).
+    # installe le pyd directement dans le package cloudComPy\. J3c3-23 : le
+    # post-install PyPI (bundle) tourne en CI (porte par BUILD_PYPI) ;
+    # BUILD_REFERENCE_DOC=0 ne garde que la documentation hors jeu.
     "-DBUILD_PYPI=1",
     # classe B depuis le run #65 : sans DRACO_LIBRARIES explicite, le plugin
     # qDracoIO compile mais ne lie pas draco.lib (LNK2019). Cf. audit 8.4 :
@@ -122,7 +124,7 @@ if ($LASTEXITCODE -ne 0) { throw "echec de l'installation" }
 Write-Host "# --- smoke test : import cloudComPy ---"
 # __init__-Windows.py est concu pour le layout wheel : le package cloudComPy doit
 # contenir le runtime complet (pyd, CloudCompare.exe, dll CloudCompare, plugins\,
-# 5 dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
+# dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
 # son propre dossier (plus les add_dll_directory de __init__) : une copie
 # partielle limitee au pyd echoue avec l erreur 126 (DLL load failed).
 # J3c3 : en BUILD_PYPI le sous-module CloudCompare installe son runtime
@@ -139,12 +141,12 @@ if (Test-Path $ccDir) {
 }
 if (-not (Test-Path (Join-Path $pkg "CCCoreLib.dll"))) { throw "runtime CloudCompare absent du package (CCCoreLib.dll introuvable)" }
 if (-not (Test-Path (Join-Path $pkg "plugins"))) { throw "dossier plugins absent du package" }
-# dll Qt absentes de l arbre installe (windeployqt neutralise en CI) : les prendre
-# dans l environnement Conda et les deposer dans le package.
-$qtDlls = @("Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6OpenGL", "Qt6OpenGLWidgets")
-foreach ($d in $qtDlls) {
-    Copy-Item (Join-Path $Library ("bin\" + $d + ".dll")) $pkg -Force
-}
+# J3c3-23 : le bundle post-install depose au package les dll manquantes (Qt
+# compris) et platforms\ (plugins plateforme Qt6) : le shim des 5 dll Qt est
+# retire. Garde defensive : le smoke gelerait 10 min sur un plugin plateforme
+# absent, un echec explicite ici est immediat et diagnostique.
+if (-not (Test-Path (Join-Path $pkg "platforms\qoffscreen.dll"))) { throw "platforms\qoffscreen.dll absent du package : le bundle post-install a-t-il tourne ?" }
+if (-not (Test-Path (Join-Path $pkg "Qt6Core.dll"))) { throw "Qt6Core.dll absent du package : le bundle post-install a-t-il tourne ?" }
 # J3c3 : en BUILD_PYPI, $INSTALL\cloudComPy EST le package (plus un dossier
 # fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
 # doc : rien a consolider ici.
@@ -153,7 +155,7 @@ foreach ($d in $qtDlls) {
 # dumpee toutes les 60 s via faulthandler si un gel revient.
 # - QT_QPA_PLATFORM=offscreen : le QApplication cree par initCloudCompare
 #   (viewerPyApplication) charge le plugin plateforme Qt qoffscreen, embarque
-#   dans le package (cf. copie platforms\ ci-dessous).
+#   dans le package par le bundle (WinBundle.copy_qt_platform_plugins, j3c3-23).
 
 # J3c3 : le smoke test passe UNIQUEMENT par le package : son __init__ importe le
 # module natif en relatif (from ._cloudComPy) et appelle lui-meme initCC/initCloudCompare.
@@ -164,42 +166,18 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
-# J3c3 : RESOLU (runs j3c3-19 a 21). Le gel du smoke etait le plugin
-# plateforme Qt introuvable : initCloudCompare (pyCC.cpp) construit un
-# viewerPyApplication (QApplication) qui charge qoffscreen.dll, attendu par
-# le __init__ du package dans <package>\platforms (QT_QPA_PLATFORM_PLUGIN_PATH).
-# Le package CI ne l embarquait pas (windeployqt neutralise en CI, WinBundle
-# ne copie que des dll a la racine) : qFatal -> boite de dialogue native sur
-# runner headless = gel silencieux. Fix CI : copier les plugins plateforme Qt6
-# du conda dans <package>\platforms. ATTENTION : le conda contient deux Qt
-# (qt-main 5.15 -> Library\plugins, qt6-main -> Library\lib\qt6\plugins,
-# layout du qt-main-feedstock : INSTALL_ARCHDATADIR=lib/qt6) : la source est
-# Library\lib\qt6\plugins\platforms, PAS Library\plugins (plugins Qt5
-# refuses par le Qt6 du package). Le fix produit propre (embarquer
-# platforms\ dans le livrable via le bundle) sera traite dans le chantier
-# decouplage bundle/doc ; le shim des 5 dll Qt sera alors a revoir aussi.
-
-# j3c3-21 : les plugins plateforme Qt6 du conda vivent sous
-# Library\lib\qt6\plugins\platforms (qt-main-feedstock : INSTALL_ARCHDATADIR=lib/qt6).
-# Library\plugins est occupe par qt-main 5.15 : ne PAS y toucher.
-$qt6Platforms = Join-Path $Library "lib\qt6\plugins\platforms"
-if (-not (Test-Path (Join-Path $qt6Platforms "qoffscreen.dll"))){
-    Write-Host "qoffscreen Qt6 introuvable a l emplacement prevu, recherche recursive"
-    $cands = Get-ChildItem -Path $Library -Recurse -Filter "qoffscreen.dll" -ErrorAction SilentlyContinue
-    foreach ($c in $cands) {
-        Write-Host ("candidat qoffscreen : {0} (FileVersion {1})" -f $c.FullName, $c.VersionInfo.FileVersion)
-    }
-    $qt6cand = $cands | Where-Object { $_.VersionInfo.FileVersion -like "6.*" } | Select-Object -First 1
-    if ($qt6cand) { $qt6Platforms = $qt6cand.DirectoryName }
-}
-$pkgPlatforms = Join-Path $pkg "platforms"
-if (Test-Path $qt6Platforms) {
-    New-Item -ItemType Directory -Force $pkgPlatforms | Out-Null
-    Copy-Item -Path (Join-Path $qt6Platforms "*.dll") -Destination $pkgPlatforms -Force
-    Write-Host "package platforms\ : $((Get-ChildItem $pkgPlatforms | Select-Object -ExpandProperty Name) -join ', ') (copies depuis $qt6Platforms)"
-} else {
-    Write-Host "package platforms\ : aucun plugin plateforme Qt6 trouve dans le conda"
-}
+# J3c3 : RESOLU (runs j3c3-19 a 21), fix produit en j3c3-23. Le gel du smoke
+# etait le plugin plateforme Qt introuvable : initCloudCompare (pyCC.cpp)
+# construit un viewerPyApplication (QApplication) qui charge qoffscreen.dll,
+# attendu par le __init__ du package dans <package>\platforms
+# (QT_QPA_PLATFORM_PLUGIN_PATH). Le package CI ne l embarquait pas
+# (windeployqt neutralise en CI) : qFatal -> boite de dialogue native sur
+# runner headless = gel silencieux. Depuis j3c3-23, le bundle post-install
+# (WinBundle.copy_qt_platform_plugins, derive du Qt6Core.dll resolu) embarque
+# platforms\ dans le package : la copie CI est retiree. Pour memoire, le conda
+# contient deux Qt (qt-main 5.15 -> Library\plugins, qt6-main ->
+# Library\lib\qt6\plugins) : deriver la source depuis le Qt6Core.dll du build
+# evite de copier les plugins Qt5, refuses par le Qt6 du package.
 Set-Content -Path $smoke -Value @(
     "import faulthandler",
     "faulthandler.dump_traceback_later(60, repeat=True)",
