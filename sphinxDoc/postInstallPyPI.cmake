@@ -26,10 +26,15 @@ message( STATUS "post install process ...")
 # sphinxDoc/CMakeLists.txt.
 if (WIN32)
     message( STATUS "generate bundle (a few minutes, silent mode)...")
-    execute_process( COMMAND sphinxDoc/genBundle.bat )
+    # J3c3: the install script runs with the working directory of the
+    # cmake caller : "cmake --install <build>" from the repo root in CI,
+    # when the generated scripts live in <build>/sphinxDoc. The historical
+    # relative paths worked only when the install was launched from the
+    # build directory (build.ps1: Set-Location <build>; cmake --install .).
+    execute_process( COMMAND ${SPHINXDOC_BINARY_DIR}/genBundle.bat )
     if (BUILD_REFERENCE_DOC)
         message( STATUS "generate documentation (a few minutes, silent mode)...")
-        execute_process( COMMAND sphinxDoc/genSphinxDoc.bat )
+        execute_process( COMMAND ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.bat )
     endif()
 elseif( APPLE )
     execute_process( COMMAND pwd )
@@ -48,8 +53,8 @@ elseif( APPLE )
     endif()
     if (BUILD_REFERENCE_DOC)
         message( STATUS "generate documentation ...")
-        execute_process( COMMAND chmod +x sphinxDoc/genSphinxDoc.zsh )
-        execute_process( COMMAND zsh sphinxDoc/genSphinxDoc.zsh ERROR_QUIET )
+        execute_process( COMMAND chmod +x ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.zsh )
+        execute_process( COMMAND zsh ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.zsh ERROR_QUIET )
     endif()
 else()
     execute_process( COMMAND pwd )
