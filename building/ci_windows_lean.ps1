@@ -164,53 +164,41 @@ $env:QT_QPA_PLATFORM = "offscreen"
 $smoke = Join-Path $BUILD "smoke_test_ci.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
-# J3c3 : verdict du run precedent (j3c3-19) : qoffscreen.dll EST present dans
-# le conda (Library\plugins), mais l essai A a gele quand meme. EXPLIQUE AU
-# CODE (pybind11/__init__-Windows.py.in, section 4) : le __init__ du package
-# ECRASE QT_QPA_PLATFORM_PLUGIN_PATH avec <package>\platforms (dossier
-# inexistant en CI) : la variable d env positionnee avant l import etait
-# neutralisee par l import lui-meme. Le layout wheel ATTEND donc un dossier
-# platforms\ dans le package. Autre lecon du run : l essai B (QT_DEBUG_PLUGINS)
-# est reste muet car sans console Windows, Qt route ses messages vers
-# OutputDebugString, invisibles dans le pipe stderr ; il faut
-# QT_ASSUME_STDERR_HAS_CONSOLE=1 pour les capturer.
-# Experience TEMPORAIRE en un seul run :
-#  - copier les plugins plateforme Qt du conda dans <package>\platforms
-#    (le test du layout vise, pas un contournement) ;
-#  - essai A : import complet SANS variable d env supplementaire (le
-#    __init__ configure lui-meme les chemins) : si l import passe, le
-#    diagnostic est clos et le fix CI = embarquer platforms\ dans le package ;
-#  - essai B (si A echoue) : QT_DEBUG_PLUGINS=1 + QT_ASSUME_STDERR_HAS_CONSOLE=1
-#    pour lister les chemins reellement explores par Qt, cette fois visibles.
-# recherche du plugin plateforme Qt dans l environnement Conda (layout variable
-# selon le paquet qt6 : plugins\, lib\qt6\plugins\, ...)
-$qtPlugRoot = ""
-$qtPlatform = "offscreen"
-foreach ($cand in @((Join-Path $Library "plugins"), (Join-Path $Library "lib\qt6\plugins"))) {
-    if (Test-Path (Join-Path $cand "platforms\qoffscreen.dll")) { $qtPlugRoot = $cand; break }
+# J3c3 : verdict du run precedent (j3c3-20) : DEClicage. La sortie de B
+# (QT_DEBUG_PLUGINS, enfin visible grace a QT_ASSUME_STDERR_HAS_CONSOLE) montre
+# que le mecanisme du gel etait bien le plugin plateforme Qt :
+# "Could not find the Qt platform plugin offscreen" puis qFatal (boite de
+# dialogue native sur runner headless = gel silencieux). Mais les plugins
+# copies dans le package etaient des plugins Qt 5.15 : le conda CI contient
+# DEUX Qt (qt-main 5.15 -> Library\plugins, qt6-main 6.10 ->
+# Library\lib\qt6\plugins, cf. build.bat du qt-main-feedstock :
+# INSTALL_ARCHDATADIR=lib/qt6). Tous refuses par le Qt6 du package
+# ("Plugin uses incompatible Qt library (5.15.0)").
+# Experience en un seul run : copier les plugins plateforme QT6 du conda
+# dans <package>\platforms (layout attendu par le __init__ du package), puis :
+#  - essai A : import complet SANS variable supplementaire : si l import
+#    passe, le fix CI est acquis (embarquer platforms\ Qt6 dans le package) ;
+#  - essai B (si A echoue) : QT_DEBUG_PLUGINS=1 + QT_ASSUME_STDERR_HAS_CONSOLE=1.
+# j3c3-21 : les plugins plateforme Qt6 du conda vivent sous
+# Library\lib\qt6\plugins\platforms (qt-main-feedstock : INSTALL_ARCHDATADIR=lib/qt6).
+# Library\plugins est occupe par qt-main 5.15 : ne PAS y toucher.
+$qt6Platforms = Join-Path $Library "lib\qt6\plugins\platforms"
+if (-not (Test-Path (Join-Path $qt6Platforms "qoffscreen.dll"))){
+    Write-Host "qoffscreen Qt6 introuvable a l emplacement prevu, recherche recursive"
+    $cands = Get-ChildItem -Path $Library -Recurse -Filter "qoffscreen.dll" -ErrorAction SilentlyContinue
+    foreach ($c in $cands) {
+        Write-Host ("candidat qoffscreen : {0} (FileVersion {1})" -f $c.FullName, $c.VersionInfo.FileVersion)
+    }
+    $qt6cand = $cands | Where-Object { $_.VersionInfo.FileVersion -like "6.*" } | Select-Object -First 1
+    if ($qt6cand) { $qt6Platforms = $qt6cand.DirectoryName }
 }
-if (-not $qtPlugRoot) {
-    $hit = Get-ChildItem -Path $Library -Recurse -Filter "qoffscreen.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($hit) { $qtPlugRoot = Split-Path -Parent (Split-Path -Parent $hit.FullName) }
-}
-if (-not $qtPlugRoot) {
-    $hit = Get-ChildItem -Path $Library -Recurse -Filter "qwindows.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($hit) { $qtPlugRoot = Split-Path -Parent (Split-Path -Parent $hit.FullName); $qtPlatform = "windows" }
-}
-if ($qtPlugRoot) {
-    Write-Host "plugin plateforme Qt conda : $qtPlugRoot (plateforme $qtPlatform)"
-} else {
-    Write-Host "plugin plateforme Qt conda : INTROUVABLE (ni qoffscreen.dll ni qwindows.dll sous $Library)"
-}
-# j3c3-20 : le layout wheel attend <package>\platforms : on y copie les plugins
-# plateforme Qt du conda (qoffscreen.dll, qwindows.dll, ...) avant le smoke.
 $pkgPlatforms = Join-Path $pkg "platforms"
-if ($qtPlugRoot -and (Test-Path (Join-Path $qtPlugRoot "platforms"))) {
+if (Test-Path $qt6Platforms) {
     New-Item -ItemType Directory -Force $pkgPlatforms | Out-Null
-    Copy-Item -Path (Join-Path $qtPlugRoot "platforms\*.dll") -Destination $pkgPlatforms -Force
-    Write-Host "package platforms\ : $((Get-ChildItem $pkgPlatforms | Select-Object -ExpandProperty Name) -join ', ') (copies depuis $qtPlugRoot\platforms)"
+    Copy-Item -Path (Join-Path $qt6Platforms "*.dll") -Destination $pkgPlatforms -Force
+    Write-Host "package platforms\ : $((Get-ChildItem $pkgPlatforms | Select-Object -ExpandProperty Name) -join ', ') (copies depuis $qt6Platforms)"
 } else {
-    Write-Host "package platforms\ : aucune copie possible (plugins Qt du conda introuvables)"
+    Write-Host "package platforms\ : aucun plugin plateforme Qt6 trouve dans le conda"
 }
 Set-Content -Path $smoke -Value @(
     "import os",
@@ -255,7 +243,7 @@ Set-Content -Path $smoke -Value @(
     "        _ok = False",
     "    print('>>> %s : %s' % (label, 'PASS' if _ok else 'GEL'), flush=True)",
     "    return _ok",
-    "_okA = _run('A : import avec le dossier platforms du package complete', {})",
+    "_okA = _run('A : import avec le dossier platforms du package complete (plugins Qt6)', {})",
     "if _okA:",
     "    print('VERDICT : le gel etait bien le plugin plateforme Qt ; il manquait le dossier platforms dans le package ; fix CI acquis', flush=True)",
     "    sys.exit(0)",
@@ -270,7 +258,7 @@ Set-Content -Path $smoke -Value @(
     "print('VERDICT : gel persistant meme avec le dossier platforms dans le package : lire la sortie de B (chemins Qt), hypothese a revoir', flush=True)",
     "sys.exit(1)"
 )
-Write-Host "# --- smoke test : import cloudComPy (package platforms complete, watchdog 45 min) ---"
+Write-Host "# --- smoke test : import cloudComPy (package platforms Qt6, watchdog 45 min) ---"
 $proc = Start-Process -FilePath "python" -ArgumentList "-u", "`"$smoke`"" -NoNewWindow -PassThru `
     -RedirectStandardOutput $smokeOut -RedirectStandardError $smokeErr
 if (-not $proc.WaitForExit(2700000)) {
