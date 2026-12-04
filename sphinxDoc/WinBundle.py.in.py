@@ -146,6 +146,49 @@ class winBundle:
             print(d)
             shutil.copy2(d, self.appDir)
 
+    def copy_qt_platform_plugins(self):
+        """
+        Copy the Qt platform plugins (offscreen, windows...) to the bundle.
+        Qt loads the platform plugin dynamically at QApplication creation:
+        it never appears in the dumpbin /DEPENDENTS output, so the recursive
+        dependency walk cannot collect it. The cloudComPy package points
+        QT_QPA_PLATFORM_PLUGIN_PATH to the "platforms" subdirectory of the
+        package: the plugins must be part of the bundle.
+        Source: the Qt6 installation of the build environment, derived from
+        the resolved Qt6Core.dll. Beware: a conda environment may host two
+        Qt trees (Library/plugins = Qt5, Library/lib/qt6/plugins = Qt6):
+        only the Qt6 tree matches the Qt6Core.dll of the bundle.
+        """
+        print("=== copy Qt platform plugins ===")
+        app_dir_str = str(self.appDir).lower()
+        qtcore = None
+        for b in self.analyzed:
+            if b.name.lower() == "qt6core.dll" and str(b.parent).lower() != app_dir_str:
+                qtcore = b
+                break
+        if qtcore is None:
+            print("Qt platform plugins not copied: no Qt6Core.dll in the analyzed binaries outside the package")
+            return
+        qt_bin = qtcore.parent
+        candidates = [
+            qt_bin.parent / "lib" / "qt6" / "plugins" / "platforms",  # conda-forge qt6 layout
+            qt_bin.parent / "plugins" / "platforms",  # standard Qt layout: bin next to plugins
+        ]
+        platforms_dir = None
+        for c in candidates:
+            if (c / "qoffscreen.dll").exists() or (c / "qwindows.dll").exists():
+                platforms_dir = c
+                break
+        if platforms_dir is None:
+            print("Qt platform plugins not found near " + str(qt_bin) + ": checked " + ", ".join(str(c) for c in candidates))
+            return
+        dest = self.appDir / "platforms"
+        dest.mkdir(exist_ok=True)
+        for dll in sorted(platforms_dir.glob("*.dll")):
+            print(str(dll))
+            shutil.copy2(dll, dest)
+        print("Qt platform plugins copied from " + str(platforms_dir))
+
 
 if __name__ == "__main__":
 
@@ -155,6 +198,7 @@ if __name__ == "__main__":
     bundle.collect_initial_binaries()
     bundle.find_all_dependencies()
     bundle.copy_dll()
+    bundle.copy_qt_platform_plugins()
     print(" === Bundle done ===")
 
     

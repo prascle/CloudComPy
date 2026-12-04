@@ -160,21 +160,35 @@ add_custom_target(BUILD_HTML ALL
 
 option( BUILD_REFERENCE_DOC "Build reference documentation for CloudComPy" ON )
 
-# --- Sphinx Documentation at install time
+# --- Post-install: bundle (packaging) and reference documentation
+# J3c3: the post-install script does two independent things, now gated by
+# independent options: the bundle of prerequisite libraries is part of the
+# PyPI packaging and follows BUILD_PYPI; the reference documentation follows
+# BUILD_REFERENCE_DOC. Historically both were gated by BUILD_REFERENCE_DOC:
+# with the option off (lean CI presets), the PyPI packages were built without
+# the bundle, which was the root cause of the Windows import hang (the Qt
+# platform plugins were missing from the package). The single entry point
+# postInstallPyPI.cmake is kept on purpose (project decision: manage the
+# post-install scripts from one place).
 
-if ( BUILD_REFERENCE_DOC )
+if ( BUILD_PYPI )
+    message( STATUS "post-install bundle will be generated at install" )
+    install(CODE "set(CMAKE_SOURCE_DIR \"${CMAKE_SOURCE_DIR}\")")
+    install(CODE "set(CMAKE_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")")
+    install(CODE "set(WHEEL_TAG \"${WHEEL_TAG}\")")
+    # J3c3: capture the configured sphinxDoc binary directory; it is valid
+    # for the scikit wheel builds AND the plain BUILD_PYPI builds (same
+    # layout), postInstallPyPI.cmake no longer rebuilds the path.
+    install(CODE "set(SPHINXDOC_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
+    # J3c3: the documentation part of the post-install stays gated by
+    # BUILD_REFERENCE_DOC, transmitted to the install script.
+    install(CODE "set(BUILD_REFERENCE_DOC \"${BUILD_REFERENCE_DOC}\")")
+    install( SCRIPT postInstallPyPI.cmake )
+elseif ( BUILD_REFERENCE_DOC )
     message( STATUS "Sphinx documentation will be generated at install" )
     install(CODE "set(CMAKE_SOURCE_DIR \"${CMAKE_SOURCE_DIR}\")")
     install(CODE "set(CMAKE_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")")
-    if( BUILD_PYPI )
-        install(CODE "set(WHEEL_TAG \"${WHEEL_TAG}\")")
-        # J3c3: capture the configured sphinxDoc binary directory; it is valid
-        # for the scikit wheel builds AND the plain BUILD_PYPI builds (same
-        # layout), postInstallPyPI.cmake no longer rebuilds the path.
-        install(CODE "set(SPHINXDOC_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
-        install( SCRIPT postInstallPyPI.cmake )
-    else()
-        install( SCRIPT postInstall.cmake )
-    endif()
+    install( SCRIPT postInstall.cmake )
 endif()
+
 

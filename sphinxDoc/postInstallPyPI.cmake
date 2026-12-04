@@ -20,27 +20,47 @@
 ##########################################################################
 
 message( STATUS "post install process ...")
+# J3c3: the bundle of prerequisite libraries is part of the PyPI packaging:
+# it always runs here, whatever BUILD_REFERENCE_DOC. The reference
+# documentation follows BUILD_REFERENCE_DOC, captured at configure time by
+# sphinxDoc/CMakeLists.txt.
 if (WIN32)
-    message( STATUS "generate bundle and documentation (a few minutes, silent mode)...")
+    message( STATUS "generate bundle (a few minutes, silent mode)...")
     execute_process( COMMAND sphinxDoc/genBundle.bat )
-    execute_process( COMMAND sphinxDoc/genSphinxDoc.bat )
+    if (BUILD_REFERENCE_DOC)
+        message( STATUS "generate documentation (a few minutes, silent mode)...")
+        execute_process( COMMAND sphinxDoc/genSphinxDoc.bat )
+    endif()
 elseif( APPLE )
     execute_process( COMMAND pwd )
     message( STATUS "add libraries to bundle ...")
     execute_process( COMMAND python ${CMAKE_SOURCE_DIR}/CloudCompare/scripts/mac/bundle/libBundleCloudCompare.py ${CMAKE_INSTALL_PREFIX}/cloudComPy )
-    message( STATUS "signature ...")
-    # --- developper signature (CC_BUNDLE_SIGN) is set in .zshrc 
-    execute_process( COMMAND python ${CMAKE_SOURCE_DIR}/CloudCompare/scripts/mac/bundle/signatureCloudCompare.py ${CMAKE_INSTALL_PREFIX}/cloudComPy )
-    message( STATUS "generate documentation ...")
-    execute_process( COMMAND chmod +x sphinxDoc/genSphinxDoc.zsh )
-    execute_process( COMMAND zsh sphinxDoc/genSphinxDoc.zsh ERROR_QUIET )
+    # J3c3: the developer signature needs the CC_BUNDLE_SIGN environment
+    # variable (certificate, set in the developer .zshrc). CI runners have no
+    # certificate: skip the signature with an explicit message instead of
+    # running signatureCloudCompare.py to failure (its exit code is ignored
+    # by execute_process).
+    if (DEFINED ENV{CC_BUNDLE_SIGN})
+        message( STATUS "signature ...")
+        execute_process( COMMAND python ${CMAKE_SOURCE_DIR}/CloudCompare/scripts/mac/bundle/signatureCloudCompare.py ${CMAKE_INSTALL_PREFIX}/cloudComPy )
+    else()
+        message( STATUS "signature skipped: CC_BUNDLE_SIGN not defined")
+    endif()
+    if (BUILD_REFERENCE_DOC)
+        message( STATUS "generate documentation ...")
+        execute_process( COMMAND chmod +x sphinxDoc/genSphinxDoc.zsh )
+        execute_process( COMMAND zsh sphinxDoc/genSphinxDoc.zsh ERROR_QUIET )
+    endif()
 else()
     execute_process( COMMAND pwd )
     # J3c3: SPHINXDOC_BINARY_DIR is captured at configure time by
     # sphinxDoc/CMakeLists.txt (install(CODE set(...))), valid for the scikit
     # wheel builds AND the plain BUILD_PYPI builds of the same layout.
-    message( STATUS "generate documentation ... ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh")
+    message( STATUS "generate bundle ... ${SPHINXDOC_BINARY_DIR}/genLinuxBundle.sh")
     execute_process( COMMAND bash ${SPHINXDOC_BINARY_DIR}/genLinuxBundle.sh )
-    execute_process( COMMAND bash ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh )
+    if (BUILD_REFERENCE_DOC)
+        message( STATUS "generate documentation ... ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh")
+        execute_process( COMMAND bash ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh )
+    endif()
 endif()
 message( STATUS "... Done")
