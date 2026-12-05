@@ -13,11 +13,11 @@ if [ $isPypiBuild = "true" ] ; then
     export PATH=@CMAKE_INSTALL_PREFIX@/cloudComPy:${PATH}
 
     rm @SPHINXDOCTREES@/*.doctree
-    @SPHINXBUILD@ -c @CMAKE_BINARY_DIR@/sphinxDoc -b html -d @SPHINXDOCTREES@ @ALLSPHINXOPTS@ @CMAKE_INSTALL_PREFIX@/cloudComPy/doc/html 
+    @SPHINXBUILD@ -c @CMAKE_BINARY_DIR@/postInstall -b html -d @SPHINXDOCTREES@ @ALLSPHINXOPTS@ @CMAKE_INSTALL_PREFIX@/cloudComPy/doc/html 
 else
     source @PYTHONVENV_DIR@/bin/activate
     . @CMAKE_INSTALL_PREFIX@/cloudComPy/envCloudComPy.sh activate
     echo "Generating Sphinx documentation for conda build"
     rm @SPHINXDOCTREES@/*.doctree
-    @SPHINXBUILD@ -c @CMAKE_BINARY_DIR@/sphinxDoc -b html -d @SPHINXDOCTREES@ @ALLSPHINXOPTS@ @CMAKE_INSTALL_PREFIX@/cloudComPy/doc/html 
+    @SPHINXBUILD@ -c @CMAKE_BINARY_DIR@/postInstall -b html -d @SPHINXDOCTREES@ @ALLSPHINXOPTS@ @CMAKE_INSTALL_PREFIX@/cloudComPy/doc/html 
 fi

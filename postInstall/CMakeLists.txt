@@ -19,48 +19,48 @@
 #                                                                        #
 ##########################################################################
 
-message(STATUS "cloudComPy Sphinx doc generation")
+message(STATUS "cloudComPy postInstall (bundle and Sphinx doc generation)")
 
 # --- Sphinx Documentation
 
 set(RSTFILES
-    Canupo.rst
-    ccFacet.rst
-    ccMesh.rst
-    ccOctree.rst
-    ccPointCloud.rst
-    ccPolyline.rst
-    ccPrimitives.rst
-    ccSensor.rst
-    cloudComPy.rst
-    cloudSamplingTools.rst
-    colors.rst
-    CSF.rst
-    DistanceComputationTools.rst
-    GeometricalAnalysisTools.rst
-    HoughNormals.rst
-    HPR.rst
-    index.rst
-    introduction.rst
-    license.rst
-    M3C2.rst
-    MeshBoolean.rst
-    MinimalBoundingBox.rst
-    Neighbourhood.rst
-    PCL.rst
-    PCV.rst
-    PoissonRecon.rst
-    RANSAC_SD.rst
-    ScalarField.rst
-    SRA.rst
-    tables.rst
-    userEntities.rst
-    userIntro.rst
-    userLoad.rst
-    userNumpy.rst
-    userSave.rst
-    userUseCases.rst
-    version.rst
+    sphinxDoc/Canupo.rst
+    sphinxDoc/ccFacet.rst
+    sphinxDoc/ccMesh.rst
+    sphinxDoc/ccOctree.rst
+    sphinxDoc/ccPointCloud.rst
+    sphinxDoc/ccPolyline.rst
+    sphinxDoc/ccPrimitives.rst
+    sphinxDoc/ccSensor.rst
+    sphinxDoc/cloudComPy.rst
+    sphinxDoc/cloudSamplingTools.rst
+    sphinxDoc/colors.rst
+    sphinxDoc/CSF.rst
+    sphinxDoc/DistanceComputationTools.rst
+    sphinxDoc/GeometricalAnalysisTools.rst
+    sphinxDoc/HoughNormals.rst
+    sphinxDoc/HPR.rst
+    sphinxDoc/index.rst
+    sphinxDoc/introduction.rst
+    sphinxDoc/license.rst
+    sphinxDoc/M3C2.rst
+    sphinxDoc/MeshBoolean.rst
+    sphinxDoc/MinimalBoundingBox.rst
+    sphinxDoc/Neighbourhood.rst
+    sphinxDoc/PCL.rst
+    sphinxDoc/PCV.rst
+    sphinxDoc/PoissonRecon.rst
+    sphinxDoc/RANSAC_SD.rst
+    sphinxDoc/ScalarField.rst
+    sphinxDoc/SRA.rst
+    sphinxDoc/tables.rst
+    sphinxDoc/userEntities.rst
+    sphinxDoc/userIntro.rst
+    sphinxDoc/userLoad.rst
+    sphinxDoc/userNumpy.rst
+    sphinxDoc/userSave.rst
+    sphinxDoc/userUseCases.rst
+    sphinxDoc/version.rst
     )
 
 if( BUILD_PYPI )
@@ -84,7 +84,7 @@ endif()
 message(STATUS "REPO_GIT_DIR: ${REPO_GIT_DIR}")
 
 set(SPHINXOPTS )
-set(SOURCEDIR ${CMAKE_CURRENT_SOURCE_DIR})
+set(SOURCEDIR ${CMAKE_CURRENT_SOURCE_DIR}/sphinxDoc)
 set(SPHINXDOCTREES "${CMAKE_CURRENT_BINARY_DIR}/doctrees")
 set(ALLSPHINXOPTS "${SPHINXOPTS} ${SOURCEDIR}")
 set(SPHINXBUILD sphinx-build)
@@ -123,33 +123,33 @@ execute_process(
 )
 message(STATUS "CLOUDCOMPARE_COMMIT_DATE: ${CLOUDCOMPARE_COMMIT_DATE}")
 
-configure_file(conf.py.in conf.py @ONLY)
-configure_file(getDependency.py.in getDependency.py)
+configure_file(sphinxDoc/conf.py.in conf.py @ONLY)
+configure_file(sphinxDoc/getDependency.py.in getDependency.py)
 
 if(WIN32)
     if (INSTALL_PREREQUISITE_LIBRARIES)
-        configure_file(genSphinxDocWindowsDeployQt.bat.in genSphinxDoc.bat @ONLY)
-        configure_file(genBundleDeployQt.bat.in genBundle.bat @ONLY)
+        configure_file(sphinxDoc/genSphinxDocWindowsDeployQt.bat.in genSphinxDoc.bat @ONLY)
+        configure_file(winBundle/genBundleDeployQt.bat.in genBundle.bat @ONLY)
     else()
-        configure_file(genSphinxDocWindows.bat.in genSphinxDoc.bat @ONLY)
-        configure_file(genBundle.bat.in genBundle.bat @ONLY)
-        configure_file(WinBundle.py.in.py WinBundle.py @ONLY)
+        configure_file(sphinxDoc/genSphinxDocWindows.bat.in genSphinxDoc.bat @ONLY)
+        configure_file(winBundle/genBundle.bat.in genBundle.bat @ONLY)
+        configure_file(winBundle/WinBundle.py.in.py WinBundle.py @ONLY)
     endif()
 elseif (USE_CONDA_PACKAGES)
     if(APPLE)
-	    configure_file(genSphinxDocMacOSConda.zsh.in genSphinxDoc.zsh @ONLY )
-	    #configure_file(libBundleCloudComPy.py.in libBundleCloudComPy.py)
-	    #configure_file(signatureCloudComPy.sh.in signatureCloudComPy.sh @ONLY )
+	    configure_file(sphinxDoc/genSphinxDocMacOSConda.zsh.in genSphinxDoc.zsh @ONLY )
+	    #configure_file(macBundle/libBundleCloudComPy.py.in libBundleCloudComPy.py)
+	    #configure_file(macBundle/signatureCloudComPy.sh.in signatureCloudComPy.sh @ONLY )
     else()
-	    configure_file(genSphinxDocConda.sh.in genSphinxDoc.sh @ONLY)
-        configure_file(getDependency.py.in getDependency.py @ONLY)
-        configure_file(genLinuxBundle.sh.in genLinuxBundle.sh)
+	    configure_file(sphinxDoc/genSphinxDocConda.sh.in genSphinxDoc.sh @ONLY)
+        configure_file(sphinxDoc/getDependency.py.in getDependency.py @ONLY)
+        configure_file(linuxBundle/genLinuxBundle.sh.in genLinuxBundle.sh)
     endif()
 else()
     message( STATUS "Sphinx doc will be generated without conda dependencies (native build)" )
-    configure_file(genSphinxDoc.sh.in genSphinxDoc.sh @ONLY)
-    configure_file(getDependency.py.in getDependency.py @ONLY)
-    configure_file(genLinuxBundle_native.sh.in genLinuxBundle.sh @ONLY)
+    configure_file(sphinxDoc/genSphinxDoc.sh.in genSphinxDoc.sh @ONLY)
+    configure_file(sphinxDoc/getDependency.py.in getDependency.py @ONLY)
+    configure_file(linuxBundle/genLinuxBundle_native.sh.in genLinuxBundle.sh @ONLY)
 endif()
 
 add_custom_target(BUILD_HTML ALL
@@ -176,10 +176,10 @@ if ( BUILD_PYPI )
     install(CODE "set(CMAKE_SOURCE_DIR \"${CMAKE_SOURCE_DIR}\")")
     install(CODE "set(CMAKE_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")")
     install(CODE "set(WHEEL_TAG \"${WHEEL_TAG}\")")
-    # J3c3: capture the configured sphinxDoc binary directory; it is valid
+    # J3c3: capture the configured postInstall binary directory; it is valid
     # for the scikit wheel builds AND the plain BUILD_PYPI builds (same
     # layout), postInstallPyPI.cmake no longer rebuilds the path.
-    install(CODE "set(SPHINXDOC_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
+    install(CODE "set(POSTINSTALL_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
     # J3c3: the documentation part of the post-install stays gated by
     # BUILD_REFERENCE_DOC, transmitted to the install script.
     install(CODE "set(BUILD_REFERENCE_DOC \"${BUILD_REFERENCE_DOC}\")")

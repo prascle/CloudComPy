@@ -23,18 +23,18 @@ message( STATUS "post install process ...")
 # J3c3: the bundle of prerequisite libraries is part of the PyPI packaging:
 # it always runs here, whatever BUILD_REFERENCE_DOC. The reference
 # documentation follows BUILD_REFERENCE_DOC, captured at configure time by
-# sphinxDoc/CMakeLists.txt.
+# postInstall/CMakeLists.txt.
 if (WIN32)
     message( STATUS "generate bundle (a few minutes, silent mode)...")
     # J3c3: the install script runs with the working directory of the
     # cmake caller : "cmake --install <build>" from the repo root in CI,
-    # when the generated scripts live in <build>/sphinxDoc. The historical
+    # when the generated scripts live in <build>/postInstall. The historical
     # relative paths worked only when the install was launched from the
     # build directory (build.ps1: Set-Location <build>; cmake --install .).
-    execute_process( COMMAND ${SPHINXDOC_BINARY_DIR}/genBundle.bat )
+    execute_process( COMMAND ${POSTINSTALL_BINARY_DIR}/genBundle.bat )
     if (BUILD_REFERENCE_DOC)
         message( STATUS "generate documentation (a few minutes, silent mode)...")
-        execute_process( COMMAND ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.bat )
+        execute_process( COMMAND ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.bat )
     endif()
 elseif( APPLE )
     execute_process( COMMAND pwd )
@@ -53,19 +53,19 @@ elseif( APPLE )
     endif()
     if (BUILD_REFERENCE_DOC)
         message( STATUS "generate documentation ...")
-        execute_process( COMMAND chmod +x ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.zsh )
-        execute_process( COMMAND zsh ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.zsh ERROR_QUIET )
+        execute_process( COMMAND chmod +x ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.zsh )
+        execute_process( COMMAND zsh ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.zsh ERROR_QUIET )
     endif()
 else()
     execute_process( COMMAND pwd )
-    # J3c3: SPHINXDOC_BINARY_DIR is captured at configure time by
-    # sphinxDoc/CMakeLists.txt (install(CODE set(...))), valid for the scikit
+    # J3c3: POSTINSTALL_BINARY_DIR is captured at configure time by
+    # postInstall/CMakeLists.txt (install(CODE set(...))), valid for the scikit
     # wheel builds AND the plain BUILD_PYPI builds of the same layout.
-    message( STATUS "generate bundle ... ${SPHINXDOC_BINARY_DIR}/genLinuxBundle.sh")
-    execute_process( COMMAND bash ${SPHINXDOC_BINARY_DIR}/genLinuxBundle.sh )
+    message( STATUS "generate bundle ... ${POSTINSTALL_BINARY_DIR}/genLinuxBundle.sh")
+    execute_process( COMMAND bash ${POSTINSTALL_BINARY_DIR}/genLinuxBundle.sh )
     if (BUILD_REFERENCE_DOC)
-        message( STATUS "generate documentation ... ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh")
-        execute_process( COMMAND bash ${SPHINXDOC_BINARY_DIR}/genSphinxDoc.sh )
+        message( STATUS "generate documentation ... ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.sh")
+        execute_process( COMMAND bash ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.sh )
     endif()
 endif()
 message( STATUS "... Done")
