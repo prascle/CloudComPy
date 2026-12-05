@@ -20,10 +20,14 @@
 ##########################################################################
 
 message( STATUS "post install process ...")
+# J3c3: the install script runs with the working directory of the cmake
+# caller ("cmake --install <build>" from anywhere): the generated scripts
+# are called with absolute paths (POSTINSTALL_BINARY_DIR is captured at
+# configure time by postInstall/CMakeLists.txt).
 if (WIN32)
     message( STATUS "generate bundle and documentation (a few minutes, silent mode)...")
-    execute_process( COMMAND postInstall/genBundle.bat )
-    execute_process( COMMAND postInstall/genSphinxDoc.bat )
+    execute_process( COMMAND ${POSTINSTALL_BINARY_DIR}/genBundle.bat )
+    execute_process( COMMAND ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.bat )
 elseif( APPLE )
     execute_process( COMMAND pwd )
     message( STATUS "add libraries to bundle ...")
@@ -32,14 +36,14 @@ elseif( APPLE )
     # --- developper signature (CC_BUNDLE_SIGN) is set in .zshrc 
     execute_process( COMMAND python ${CMAKE_SOURCE_DIR}/CloudCompare/scripts/mac/bundle/signatureCloudCompare.py ${CMAKE_INSTALL_PREFIX})
     message( STATUS "generate documentation ...")
-    execute_process( COMMAND chmod +x postInstall/genSphinxDoc.zsh )
-    execute_process( COMMAND zsh postInstall/genSphinxDoc.zsh ERROR_QUIET )
+    execute_process( COMMAND chmod +x ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.zsh )
+    execute_process( COMMAND zsh ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.zsh ERROR_QUIET )
 else()
     execute_process( COMMAND pwd )
     message( STATUS "generate bundle and documentation ...")
-    execute_process( COMMAND chmod +x postInstall/genLinuxBundle.sh )
-    execute_process( COMMAND postInstall/genLinuxBundle.sh )
-    execute_process( COMMAND bash postInstall/genSphinxDoc.sh )
+    execute_process( COMMAND chmod +x ${POSTINSTALL_BINARY_DIR}/genLinuxBundle.sh )
+    execute_process( COMMAND ${POSTINSTALL_BINARY_DIR}/genLinuxBundle.sh )
+    execute_process( COMMAND bash ${POSTINSTALL_BINARY_DIR}/genSphinxDoc.sh )
 endif()
 message( STATUS "... Done")
 

@@ -188,6 +188,10 @@ elseif ( BUILD_REFERENCE_DOC )
     message( STATUS "Sphinx documentation will be generated at install" )
     install(CODE "set(CMAKE_SOURCE_DIR \"${CMAKE_SOURCE_DIR}\")")
     install(CODE "set(CMAKE_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")")
+    # J3c3: same capture as the BUILD_PYPI branch: the install script runs
+    # with the working directory of the cmake caller, postInstall.cmake
+    # needs the absolute location of the generated scripts.
+    install(CODE "set(POSTINSTALL_BINARY_DIR \"${CMAKE_CURRENT_BINARY_DIR}\")")
     install( SCRIPT postInstall.cmake )
 endif()
 
