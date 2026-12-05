@@ -25,7 +25,7 @@ For meshes:
 For polylines:
 ``.dxf`` ``.poly`` ``.sx`` ``.shp``
 
-See :download:`test020.py <../tests/test020.py>` for an example.
+See :download:`test020.py <../../tests/test020.py>` for an example.
 
 Load without explicit shift parameters
 --------------------------------------
@@ -86,7 +86,7 @@ as a child of the first, even if it has been saved explicitely with :py:func:`cl
 
 Lets save several entities: 2 clouds, a polyline, 4 facets and the the 4 clouds (vertices) associated to the facets.
 
-.. include:: ../tests/test021.py
+.. include:: ../../tests/test021.py
    :start-after: #---saveEntities01-begin
    :end-before:  #---saveEntities01-end
    :literal:
@@ -94,7 +94,7 @@ Lets save several entities: 2 clouds, a polyline, 4 facets and the the 4 clouds 
    
 Then load the file:
 
-.. include:: ../tests/test021.py
+.. include:: ../../tests/test021.py
    :start-after: #---loadEntities01-begin
    :end-before:  #---loadEntities01-end
    :literal:
@@ -103,7 +103,7 @@ Then load the file:
 The 4 clouds associated to the facets are not listed in the clouds, they can be retrieved as children of the facets,
 as indicated in the file structure (see :ref:`loadStructure-label` below).
 
-The above code snippets are from :download:`test021.py <../tests/test021.py>`.
+The above code snippets are from :download:`test021.py <../../tests/test021.py>`.
 
 Select the scans to load in a ``.E57`` file
 -------------------------------------------
@@ -115,7 +115,7 @@ In the example below, the file contains 5 scans named 'sp2_1', 'sp2_2', 'sp26_1'
 The regular expression ``sp2.*_1`` allows to select 'sp2_1' and 'sp26_1'
 (``.`` means any character, ``*`` means 0 occurence or more of the previous).
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---E57filter-begin
    :end-before:  #---E57filter-end
    :literal:
@@ -137,7 +137,7 @@ The file structure is given here as an array of strings, the first item of the s
 For the test, we need a data file  
 `available here <http://sourceforge.net/projects/e57-3d-imgfmt/files/E57Example-data/manitouNoInvalidPoints.e57/download>`_.
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---sensor001-begin
    :end-before:  #---sensor001-end
    :literal:
@@ -146,13 +146,13 @@ For the test, we need a data file
 In this example, there are several point clouds in the example, with one sensor per cloud.
 To get the structure as a list of strings:
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---sensor003-begin
    :end-before:  #---sensor003-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test041.py <../tests/test041.py>`.
+The above code snippets are from :download:`test041.py <../../tests/test041.py>`.
 
 .. _shiftValue-label:
 

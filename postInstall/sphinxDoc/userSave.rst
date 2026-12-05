@@ -21,7 +21,7 @@ For meshes:
 For polylines:
 ``.dxf`` ``.poly`` ``.sx`` ``.shp``
 
-See :download:`test020.py <../tests/test020.py>` for an example.
+See :download:`test020.py <../../tests/test020.py>` for an example.
 
 Saving a Point Cloud
 --------------------

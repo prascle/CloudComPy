@@ -8,25 +8,25 @@ and the method to create scalar fields from Numpy arrays have been exposed in :r
 A first example generates a kind of spherical cloud with sinusoidal altitude fluctuations. One scalar field is defined 
 with the local altitude. Nodes are randomly generated.
 
-.. include:: ../tests/test017.py
+.. include:: ../../tests/test017.py
    :start-after: #---createCloudNumpy01-begin
    :end-before:  #---createCloudNumpy01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test017.py <../tests/test017.py>`.
+The above code snippet is from :download:`test017.py <../../tests/test017.py>`.
 
 Another similar example in which we create a kind of 2.5D wavelet and add the altitude scalar field
 after the cloud creation with :py:meth:`~.cloudComPy.ccPointCloud.exportCoordToSF`.
 Nodes are randomly generated.
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---createCloudNumpy02-begin
    :end-before:  #---createCloudNumpy02-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test025.py <../tests/test025.py>`.
+The above code snippet is from :download:`test025.py <../../tests/test025.py>`.
 
 A third example draw a polyline from a bounding box obtained, for instance, 
 with :py:meth:`~.cloudComPy.ccPointCloud.getOwnBB`.
@@ -34,7 +34,7 @@ with :py:meth:`~.cloudComPy.ccPointCloud.getOwnBB`.
 Firstly, we create a Numpy array from the corner coordinates of the bounding box.
 The nodes are ordered to build a polyline:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---coordsBoundinGBox-begin
    :end-before:  #---coordsBoundinGBox-end
    :literal:
@@ -42,13 +42,13 @@ The nodes are ordered to build a polyline:
 
 Then, we create the cloud from the Numpy array, apply a transformation, and build the polyline.
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---polyFromCloud01-begin
    :end-before:  #---polyFromCloud01-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test026.py <../tests/test026.py>`.
+The above code snippets are from :download:`test026.py <../../tests/test026.py>`.
 
 .. _crop_cloud:
 
@@ -67,7 +67,7 @@ The original cloud is not modified, a new cloud is created with either the nodes
 
 First step, get a cloud and the polyline tool:
 
-.. include:: ../tests/test007.py
+.. include:: ../../tests/test007.py
    :start-after: #---cloudCrop2D01-begin
    :end-before:  #---cloudCrop2D01-end
    :literal:
@@ -75,7 +75,7 @@ First step, get a cloud and the polyline tool:
 
 Second step, close the polyline:
 
-.. include:: ../tests/test007.py
+.. include:: ../../tests/test007.py
    :start-after: #---cloudCrop2D02-begin
    :end-before:  #---cloudCrop2D02-end
    :literal:
@@ -83,13 +83,13 @@ Second step, close the polyline:
 
 Third step, cut:
 
-.. include:: ../tests/test007.py
+.. include:: ../../tests/test007.py
    :start-after: #---cloudCrop2D03-begin
    :end-before:  #---cloudCrop2D03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test007.py <../tests/test007.py>`.
+The above code snippets are from :download:`test007.py <../../tests/test007.py>`.
 
 Cut a mesh with a polyline
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,13 +100,13 @@ The original mesh is not modified, a new mesh is created with either the triangl
 
 In this example, scalar fields and normals are defined, to check they are kept in the result.
 
-.. include:: ../tests/test039.py
+.. include:: ../../tests/test039.py
    :start-after: #---crop2Dmesh01-begin
    :end-before:  #---crop2Dmesh01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test039.py <../tests/test039.py>`.
+The above code snippet is from :download:`test039.py <../../tests/test039.py>`.
 
 Compute distances between clouds and meshes
 -------------------------------------------
@@ -128,7 +128,7 @@ The method :py:meth:`cloudComPy.DistanceComputationTools.computeApproxCloud2Mesh
 gives an approximate solution, without too much cpu time. You get an approximate distance scalar field named ``Approx. distances``,
 and statistics (min, max, mean, variance, error max).
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---C2M01-begin
    :end-before:  #---C2M01-end
    :literal:
@@ -144,13 +144,13 @@ with accurate distances to the mesh. It's name begins with ``C2M absolute distan
 following the boolean parameter ``signedDistances`` value. If the parameter ``maxSearchDist`` is used, the scalar field name is suffixed
 with ``[val]`` where ``val`` is the ``maxSearchDist`` value.
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---C2M02-begin
    :end-before:  #---C2M02-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test009.py <../tests/test009.py>`.
+The above code snippet is from :download:`test009.py <../../tests/test009.py>`.
 
 .. _compute_C2C:
 
@@ -161,7 +161,7 @@ The method :py:meth:`cloudComPy.DistanceComputationTools.computeApproxCloud2Clou
 gives an approximate solution, without too much cpu time. You get an approximate distance scalar field,
 and statistics (min, max, mean, variance, error max).
 
-.. include:: ../tests/test010.py
+.. include:: ../../tests/test010.py
    :start-after: #---C2C01-begin
    :end-before:  #---C2C01-end
    :literal:
@@ -177,13 +177,13 @@ with accurate distances to the cloud. It's name begins with ``C2C absolute dista
 If the parameter ``maxSearchDist`` is used, the scalar field name is suffixed
 with ``[val]`` where ``val`` is the ``maxSearchDist`` value.
 
-.. include:: ../tests/test010.py
+.. include:: ../../tests/test010.py
    :start-after: #---C2C02-begin
    :end-before:  #---C2C02-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test010.py <../tests/test010.py>`.
+The above code snippet is from :download:`test010.py <../../tests/test010.py>`.
 
 Compute split distances between two clouds (C2C)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -193,7 +193,7 @@ but we need to split the distance components according to the cardinal direction
 Here, we set the parameter ``setSplitDistances`` to `cloud.size()` to create 3 scalar fields of the cloud size.
 They are not associated to the cloud, this will be done when the distances are computed.
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---C2C01-begin
    :end-before:  #---C2C01-end
    :literal:
@@ -206,7 +206,7 @@ The cloud contains four new scalar fields:
  - ``C2C absolute distances (Y)``
  - ``C2C absolute distances (Z)``
  
-The above code snippet is from :download:`test009.py <../tests/test009.py>`.
+The above code snippet is from :download:`test009.py <../../tests/test009.py>`.
 
 Cloud registration
 ------------------
@@ -220,7 +220,7 @@ the `alignment and registration process <https://www.cloudcompare.org/doc/wiki/i
 To test the registration with ICP (iterative ClosestPoint) we get two clouds with an exact overlap of 10% and
 we apply a small rotation-translation on one cloud. 
 
-.. include:: ../tests/test010.py
+.. include:: ../../tests/test010.py
    :start-after: #---ICP01-begin
    :end-before:  #---ICP01-end
    :literal:
@@ -231,13 +231,13 @@ to get the precise overlap of the clouds.
 **Note:** the 'aligned' member of the result structure is the same object as the original cloud to align: clone it before applying
 the transformation if you want to keep the original.
 
-.. include:: ../tests/test010.py
+.. include:: ../../tests/test010.py
    :start-after: #---ICP02-begin
    :end-before:  #---ICP02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test010.py <../tests/test010.py>`.
+The above code snippets are from :download:`test010.py <../../tests/test010.py>`.
 
 Cloud registration with the PCL plugin
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,7 +251,7 @@ To test this tool, we start by cloning a cloud and applying a rotation on it.
 The algorithm requires to compute normals on clouds.
 We keep clones of the clouds for testing purposes.
 
-.. include:: ../tests/test038.py
+.. include:: ../../tests/test038.py
    :start-after: #---PCLregistration01-begin
    :end-before:  #---PCLregistration01-end
    :literal:
@@ -259,7 +259,7 @@ We keep clones of the clouds for testing purposes.
 
 We need to import the :py:mod:`~.cloudComPy.PCL` plugin:
 
-.. include:: ../tests/test038.py
+.. include:: ../../tests/test038.py
    :start-after: #---PCLregistration02-begin
    :end-before:  #---PCLregistration02-end
    :literal:
@@ -267,13 +267,13 @@ We need to import the :py:mod:`~.cloudComPy.PCL` plugin:
 
 The :py:mod:`~.cloudComPy.PCL` plugin gives access to the class :py:class:`~.cloudComPy.PCL.FastGlobalRegistrationFilter`
 
-.. include:: ../tests/test038.py
+.. include:: ../../tests/test038.py
    :start-after: #---PCLregistration03-begin
    :end-before:  #---PCLregistration03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test038.py <../tests/test038.py>`.
+The above code snippets are from :download:`test038.py <../../tests/test038.py>`.
 
 Cloud triangulation: create a mesh
 ----------------------------------
@@ -283,7 +283,7 @@ a Delaunay 2.5D mesh from a point cloud that represents a kind of 2.5D elevated 
 
 When the best fitting plane of the cloud is axis aligned (dim=2 means Z axis):
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---triangulate01-begin
    :end-before:  #---triangulate01-end
    :literal:
@@ -291,13 +291,13 @@ When the best fitting plane of the cloud is axis aligned (dim=2 means Z axis):
 
 Otherwise we tell the algorithm to find the best fitting plane:
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---triangulate02-begin
    :end-before:  #---triangulate02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test011.py <../tests/test011.py>`.
+The above code snippets are from :download:`test011.py <../../tests/test011.py>`.
 
 Fitting ccPlane
 ---------------
@@ -305,13 +305,13 @@ Fitting ccPlane
 The method :py:meth:`~.cloudComPy.ccPlane.Fit` allows to adjust a plane primitive on a cloud.
 The method :py:meth:`~.cloudComPy.ccPlane.getEquation` gives the 4 coefficients of the plane ([a, b, c, d] as ax+by+cz=d):
 
-.. include:: ../tests/test012.py
+.. include:: ../../tests/test012.py
    :start-after: #---planeFit01-begin
    :end-before:  #---planeFit01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test012.py <../tests/test012.py>`.
+The above code snippet is from :download:`test012.py <../../tests/test012.py>`.
 
 See :ref:`plane_properties` for the plane methods.
 
@@ -341,7 +341,7 @@ The mandatory parameters are the cloud, the neighbourhood radius and the number 
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---partialClone01-begin
    :end-before:  #---partialClone01-end
    :literal:
@@ -361,7 +361,7 @@ The mandatory parameters are the cloud and the distance.
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---resampleCloudSpatially01-begin
    :end-before:  #---resampleCloudSpatially01-end
    :literal:
@@ -379,7 +379,7 @@ The mandatory parameters are the cloud and the total number of points to keep.
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---SubsampleRandom01-begin
    :end-before:  #---SubsampleRandom01-end
    :literal:
@@ -396,7 +396,7 @@ or by the points gravity center.
 
 The mandatory parameters are the cloud, the octree level and the resampling method.
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---resampleOctreeLevel01-begin
    :end-before:  #---resampleOctreeLevel01-end
    :literal:
@@ -413,7 +413,7 @@ one can specify an approximative number of points for the resulting cloud
 
 The mandatory parameters are the cloud, the approximate number of points and the resampling method.
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---resampleOctree01-begin
    :end-before:  #---resampleOctree01-end
    :literal:
@@ -434,7 +434,7 @@ The only mandatory parameter is the cloud.
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---sorFilter01-begin
    :end-before:  #---sorFilter01-end
    :literal:
@@ -455,7 +455,7 @@ The mandatory parameters are the cloud, the octree level and the subsampling met
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---subsampleOctreeLevel01-begin
    :end-before:  #---subsampleOctreeLevel01-end
    :literal:
@@ -475,13 +475,13 @@ The mandatory parameters are the cloud, the approximate number of points and the
 The result is a selection (:py:class:`~.cloudComPy.ReferenceCloud`)
 that must be transformed in :py:class:`~.cloudComPy.ccPointCloud` with :py:meth:`~.cloudComPy.ccPointCloud.partialClone`
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---subsampleOctree01-begin
    :end-before:  #---subsampleOctree01-end
    :literal:
    :code: python
 
-All the above code snippets are from :download:`test019.py <../tests/test019.py>`.
+All the above code snippets are from :download:`test019.py <../../tests/test019.py>`.
 
 filter by scalar field values
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -493,7 +493,7 @@ It keeps the points whose ScalarField value is between the min and max parameter
 
 Here, we create a scalar field based on curvature:
 
-.. include:: ../tests/test003.py
+.. include:: ../../tests/test003.py
    :start-after: #---curvature01-begin
    :end-before:  #---curvature01-end
    :literal:
@@ -501,13 +501,13 @@ Here, we create a scalar field based on curvature:
 
 Then, we apply the filter:
 
-.. include:: ../tests/test003.py
+.. include:: ../../tests/test003.py
    :start-after: #---filterSFValue01-begin
    :end-before:  #---filterSFValue01-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test003.py <../tests/test003.py>`.
+The above code snippets are from :download:`test003.py <../../tests/test003.py>`.
 
 Generate histograms
 -------------------
@@ -520,7 +520,7 @@ histogram as a figure
 Here, we want to obtain a histogram of distances as a figure from a scalar field.
 We get a numpy array from the scalar field.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram01-begin
    :end-before:  #---histogram01-end
    :literal:
@@ -528,7 +528,7 @@ We get a numpy array from the scalar field.
 
 We need matplotlib and numpy.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram02-begin
    :end-before:  #---histogram02-end
    :literal:
@@ -536,13 +536,13 @@ We need matplotlib and numpy.
 
 Building a png histogram from a Numpy array is a standard use of matplotlib.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram03-begin
    :end-before:  #---histogram03-end
    :literal:
    :code: python
    
-The above code snippets are from :download:`test022.py <../tests/test022.py>`.
+The above code snippets are from :download:`test022.py <../../tests/test022.py>`.
 
 histogram as a csv file
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -550,7 +550,7 @@ histogram as a csv file
 Here, we want to obtain a histogram of distances as a csv file from a scalar field.
 We get a numpy array from the scalar field.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram01-begin
    :end-before:  #---histogram01-end
    :literal:
@@ -558,7 +558,7 @@ We get a numpy array from the scalar field.
 
 We need matplotlib and csv.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram04-begin
    :end-before:  #---histogram04-end
    :literal:
@@ -566,13 +566,13 @@ We need matplotlib and csv.
 
 Building a csv histogram from a Numpy array is a standard use of csv.
 
-.. include:: ../tests/test022.py
+.. include:: ../../tests/test022.py
    :start-after: #---histogram05-begin
    :end-before:  #---histogram05-end
    :literal:
    :code: python
    
-The above code snippets are from :download:`test022.py <../tests/test022.py>`.
+The above code snippets are from :download:`test022.py <../../tests/test022.py>`.
 
 Compute a 2.5D volume
 ---------------------
@@ -609,7 +609,7 @@ The :py:class:`cloudComPy.ReportInfoVol` structure is completed by the calculati
 
 A first example with a flat floor:
 
-.. include:: ../tests/test023.py
+.. include:: ../../tests/test023.py
    :start-after: #---computeVol25D01-begin
    :end-before:  #---computeVol25D01-end
    :literal:
@@ -617,7 +617,7 @@ A first example with a flat floor:
 
 check the results:
 
-.. include:: ../tests/test023.py
+.. include:: ../../tests/test023.py
    :start-after: #---computeVol25D02-begin
    :end-before:  #---computeVol25D02-end
    :literal:
@@ -625,7 +625,7 @@ check the results:
 
 A second example with a cloud floor, translated to obtain non matching parts:
 
-.. include:: ../tests/test023.py
+.. include:: ../../tests/test023.py
    :start-after: #---computeVol25D03-begin
    :end-before:  #---computeVol25D03-end
    :literal:
@@ -633,13 +633,13 @@ A second example with a cloud floor, translated to obtain non matching parts:
 
 check the results:
 
-.. include:: ../tests/test023.py
+.. include:: ../../tests/test023.py
    :start-after: #---computeVol25D04-begin
    :end-before:  #---computeVol25D04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test023.py <../tests/test023.py>`.
+The above code snippets are from :download:`test023.py <../../tests/test023.py>`.
 
 Cloud rasterization
 -------------------
@@ -660,13 +660,13 @@ to fill or not the empty cells, to export statistic scalar fields...
 
 The ``gridStep`` parameter is mandatory in all rasterize methods. 
 
-The code snippets below are from  :download:`test025.py <../tests/test025.py>`.
+The code snippets below are from  :download:`test025.py <../../tests/test025.py>`.
 See the clouds and meshes generated by this test to understand the different options.
 
 We start from a wave cloud created with a random generator,
 to obtain points with random (x,y) coordinates (not on a grid).
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---createCloudNumpy02-begin
    :end-before:  #---createCloudNumpy02-end
    :literal:
@@ -674,7 +674,7 @@ to obtain points with random (x,y) coordinates (not on a grid).
 
 For a simple rasterisation to cloud:
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---resterize01-begin
    :end-before:  #---resterize01-end
    :literal:
@@ -685,7 +685,7 @@ With the default options, empty cells stays empty.
 Below, an example where the empty cells are filled with a forced constant height,
 and with a GeoTiff file With raster altitude.
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---resterize03-begin
    :end-before:  #---resterize03-end
    :literal:
@@ -694,7 +694,7 @@ and with a GeoTiff file With raster altitude.
 Below, an example where the empty cells are filled with an iterpolated height,
 and with a GeoTiff file With raster altitude and scalar fields.
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---resterize04-begin
    :end-before:  #---resterize04-end
    :literal:
@@ -702,7 +702,7 @@ and with a GeoTiff file With raster altitude and scalar fields.
 
 Next, we generate only the GeoTiff file With raster altitude and scalar fields.
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---resterize05-begin
    :end-before:  #---resterize05-end
    :literal:
@@ -710,7 +710,7 @@ Next, we generate only the GeoTiff file With raster altitude and scalar fields.
 
 Finally, a simple rasterization to mesh:
 
-.. include:: ../tests/test025.py
+.. include:: ../../tests/test025.py
    :start-after: #---resterize02-begin
    :end-before:  #---resterize02-end
    :literal:
@@ -728,13 +728,13 @@ The :py:func:`cloudComPy.interpolateScalarFieldsFrom` function computes the inte
  
 Here, the distance between the clouds is locally greater than the radius, so the interpolated scalar fields are filed with NaN in some places.
 
-.. include:: ../tests/test044.py
+.. include:: ../../tests/test044.py
    :start-after: #---interpolSF_01-begin
    :end-before:  #---interpolSF_01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test044.py <../tests/test044.py>`.
+The above code snippet is from :download:`test044.py <../../tests/test044.py>`.
 
 Finding an optimal bounding box
 -------------------------------
@@ -750,7 +750,7 @@ can certainly be improved.
 
 We have to import minimalBoundingBox
 
-.. include:: ../tests/test027.py
+.. include:: ../../tests/test027.py
    :start-after: #---optimalBB00-begin
    :end-before:  #---optimalBB00-end
    :literal:
@@ -759,7 +759,7 @@ We have to import minimalBoundingBox
 
 We create an ellipsoid, and apply a rotation on it, so that its bounding box is far from optimal.
 
-.. include:: ../tests/test027.py
+.. include:: ../../tests/test027.py
    :start-after: #---optimalBB01-begin
    :end-before:  #---optimalBB01-end
    :literal:
@@ -772,7 +772,7 @@ The :py:func:`~.cloudComPy.minimalBoundingBox.findRotation` function returns sev
  - the polyline representing the optimal bounding box, aligned with the original object
  - the cloud associated to this polyline
 
-.. include:: ../tests/test027.py
+.. include:: ../../tests/test027.py
    :start-after: #---optimalBB02-begin
    :end-before:  #---optimalBB02-end
    :literal:
@@ -780,13 +780,13 @@ The :py:func:`~.cloudComPy.minimalBoundingBox.findRotation` function returns sev
 
 To check the results, we apply the rotation (inverse) to a copy of the cloud and polyline.
 
-.. include:: ../tests/test027.py
+.. include:: ../../tests/test027.py
    :start-after: #---optimalBB03-begin
    :end-before:  #---optimalBB03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test027.py <../tests/test027.py>`.
+The above code snippets are from :download:`test027.py <../../tests/test027.py>`.
 
 .. _cloud_comparison_M3C2:
 
@@ -815,7 +815,7 @@ To use the quaternion package, it must be imported:
 
 The following exemple function gives a quaternion with a vector and angle as arguments.
 
-.. include:: ../tests/test058.py
+.. include:: ../../tests/test058.py
    :start-after: #---quaternion02-begin
    :end-before:  #---quaternion02-end
    :literal:
@@ -827,7 +827,7 @@ from :py:class:`~.cloudComPy.ccGLMatrixd` or :py:class:`~.cloudComPy.ccGLMatrix`
 
 The quaternion can also be expressed as a rotation matrix `rot1`.
 
-.. include:: ../tests/test058.py
+.. include:: ../../tests/test058.py
    :start-after: #---quaternion01-begin
    :end-before:  #---quaternion01-end
    :literal:
@@ -837,13 +837,13 @@ A cloudCompy transformation can be built from a quaternion and an optional trans
 with the :py:meth:`~.cloudComPy.ccGLMatrixd.FromQuaternionAndTranslation` method 
 from :py:class:`~.cloudComPy.ccGLMatrixd` or :py:class:`~.cloudComPy.ccGLMatrix`.
 
-.. include:: ../tests/test058.py
+.. include:: ../../tests/test058.py
    :start-after: #---quaternion03-begin
    :end-before:  #---quaternion03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test058.py <../tests/test058.py>`.
+The above code snippets are from :download:`test058.py <../../tests/test058.py>`.
 
  
 Cloud comparison with plugin M3C2
@@ -863,7 +863,7 @@ and a boolean to get a fast guess or not.
 The :py:func:`~.cloudComPy.M3C2.computeM3C2` function requires only the two clouds and the params file,
 and produces a cloud with new scalar field 'M3C2 distance':
 
-.. include:: ../tests/test030.py
+.. include:: ../../tests/test030.py
    :start-after: #---computeM3C2_01-begin
    :end-before:  #---computeM3C2_01-end
    :literal:
@@ -872,7 +872,7 @@ and produces a cloud with new scalar field 'M3C2 distance':
 The params file has a simple syntax and can be created from scratch or edited.
 The M3C2 params file generated below corresponds to the 'guess params' option of the GUI for the clouds of this example:
 
-.. include:: ../tests/test030.py
+.. include:: ../../tests/test030.py
    :start-after: #---M3C2params01-begin
    :end-before:  #---M3C2params01-end
    :literal:
@@ -883,13 +883,13 @@ To use the precision maps, you have to provide the six corresponding scalar fiel
 and also two scales in a list. When these lists are provided, the computation uses the precision maps, 
 and supersedes the corresponding option in the params file.
 
-.. include:: ../tests/test030.py
+.. include:: ../../tests/test030.py
    :start-after: #---computeM3C2_02-begin
    :end-before:  #---computeM3C2_02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test030.py <../tests/test030.py>`.
+The above code snippets are from :download:`test030.py <../../tests/test030.py>`.
 
 ShadeVIS (ambiant occlusion) with Plugin PCV
 --------------------------------------------
@@ -902,7 +902,7 @@ as if the light was coming from a theoretical hemisphere or sphere around the ob
 
 You have to import the The :py:mod:`~.cloudComPy.PCV` plugin.
 
-.. include:: ../tests/test032.py
+.. include:: ../../tests/test032.py
    :start-after: #---PCV01-begin
    :end-before:  #---PCV01-end
    :literal:
@@ -911,7 +911,7 @@ You have to import the The :py:mod:`~.cloudComPy.PCV` plugin.
 We first try to illuminate the cloud with a dish as light source, oriented to create unrealistic sharp shadows.
 The cloud used as light source must have normals.
 
-.. include:: ../tests/test032.py
+.. include:: ../../tests/test032.py
    :start-after: #---PCV02-begin
    :end-before:  #---PCV02-end
    :literal:
@@ -921,7 +921,7 @@ The :py:func:`~.cloudComPy.PCV.computeShadeVIS` function takes a list of objects
 as first parameter, and will add a scalar field `illuminance (PCV)` to these clouds or meshes.
 The second parameter is the optional light source. There are several other optional parameters.
 
-.. include:: ../tests/test032.py
+.. include:: ../../tests/test032.py
    :start-after: #---PCV03-begin
    :end-before:  #---PCV03-end
    :literal:
@@ -929,13 +929,13 @@ The second parameter is the optional light source. There are several other optio
 
 The Scalar field is renamed to keep it and compute the illuminance with the default hemispheric light source.
 
-.. include:: ../tests/test032.py
+.. include:: ../../tests/test032.py
    :start-after: #---PCV04-begin
    :end-before:  #---PCV04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test032.py <../tests/test032.py>`.
+The above code snippets are from :download:`test032.py <../../tests/test032.py>`.
 
 Compute Hidden Point Removal with plugin HPR
 --------------------------------------------
@@ -950,13 +950,13 @@ Therefore it tries to remove the points that should be hidden in the current vie
 Without GUI, in CloudComPy, we have to explicitely provide the coordinates of the viewpoint
 in :py:func:`~.cloudComPy.HPR.computeHPR`.
 
-.. include:: ../tests/test033.py
+.. include:: ../../tests/test033.py
    :start-after: #---HPR01-begin
    :end-before:  #---HPR01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test033.py <../tests/test033.py>`.
+The above code snippet is from :download:`test033.py <../../tests/test033.py>`.
 
 Boolean operations on meshes with plugin MeshBoolean or plugin Cork
 -------------------------------------------------------------------
@@ -973,24 +973,24 @@ The MeshBoolean plugin is slower but supposedly more robust.
 In the first example, we try an intersection of two primitives, a sphere and a cylinder,
  with :py:func:`~.cloudComPy.MeshBoolean.computeMeshBoolean`.
 
-.. include:: ../tests/test034.py
+.. include:: ../../tests/test034.py
    :start-after: #---MeshBoolean01-begin
    :end-before:  #---MeshBoolean01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test034.py <../tests/test034.py>`.
+The above code snippet is from :download:`test034.py <../../tests/test034.py>`.
 
 In the second example, we try an difference of two primitives, a cylinder and a sphere,
  with :py:func:`~.cloudComPy.Cork.Cork.compute`.
 
-.. include:: ../tests/test056.py
+.. include:: ../../tests/test056.py
    :start-after: #---Cork01-begin
    :end-before:  #---Cork01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test056.py <../tests/test056.py>`.
+The above code snippet is from :download:`test056.py <../../tests/test056.py>`.
 
 Finding primitives on a cloud with plugin RANSAC-SD
 ---------------------------------------------------
@@ -1012,7 +1012,7 @@ you can enable or disable a primitive type with  ``setPrimEnabled``.
 
 For the example we regroup 4 clouds (samples from 3 spheres and 1 cylinder) in a single cloud.
 
-.. include:: ../tests/test035.py
+.. include:: ../../tests/test035.py
    :start-after: #---RANSACSD01-begin
    :end-before:  #---RANSACSD01-end
    :literal:
@@ -1020,7 +1020,7 @@ For the example we regroup 4 clouds (samples from 3 spheres and 1 cylinder) in a
 
 The :py:func:`~.cloudComPy.RANSAC_SD.computeRANSAC_SD` function returns a list of meshes and clouds for the shapes found.
 
-.. include:: ../tests/test035.py
+.. include:: ../../tests/test035.py
    :start-after: #---RANSACSD02-begin
    :end-before:  #---RANSACSD02-end
    :literal:
@@ -1034,7 +1034,7 @@ For instance, a plane is identified with
 
 For the plane primitive, the method :py:meth:`~.cloudComPy.ccPlane.getEquation` returns the 4 coefficients of the plane equation: [a, b, c, d] as ax+by+cz=d
 
-The above code snippets are from :download:`test035.py <../tests/test035.py>`.
+The above code snippets are from :download:`test035.py <../../tests/test035.py>`.
 
 Compute Cloth Simulation Filter on a cloud with CSF plugin
 ----------------------------------------------------------
@@ -1049,7 +1049,7 @@ The function produce two clouds: "ground points" and "off-ground points", plus o
 
 A first example with default parameters:
 
-.. include:: ../tests/test043.py
+.. include:: ../../tests/test043.py
    :start-after: #---CSF01-begin
    :end-before:  #---CSF01-end
    :literal:
@@ -1057,13 +1057,13 @@ A first example with default parameters:
 
 And a second example:
 
-.. include:: ../tests/test043.py
+.. include:: ../../tests/test043.py
    :start-after: #---CSF02-begin
    :end-before:  #---CSF02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test043.py <../tests/test043.py>`.
+The above code snippets are from :download:`test043.py <../../tests/test043.py>`.
 
 Classify a point cloud with Canupo plugin and a trained classifier
 ------------------------------------------------------------------
@@ -1075,7 +1075,7 @@ You have to import the The :py:mod:`~.cloudComPy.Canupo` plugin.
 
 For the test, an example of cloud and a classifier are provided:
 
-.. include:: ../tests/test046.py
+.. include:: ../../tests/test046.py
    :start-after: #---Canupo001-begin
    :end-before:  #---Canupo001-end
    :literal:
@@ -1084,13 +1084,13 @@ For the test, an example of cloud and a classifier are provided:
 The :py:func:`~.cloudComPy.Canupo.Classify` function takes in input a ccPointCloud, a classifier file and several optional parameters.
 The function produce two scalar fields in the cloud: 'CANUPO.class' and 'CANUPO.confidence'.
 
-.. include:: ../tests/test046.py
+.. include:: ../../tests/test046.py
    :start-after: #---Canupo002-begin
    :end-before:  #---Canupo002-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test046.py <../tests/test046.py>`.
+The above code snippets are from :download:`test046.py <../../tests/test046.py>`.
 
 Compute distance between a cloud and a surface of revolution, with SRA plugin
 -----------------------------------------------------------------------------
@@ -1111,7 +1111,7 @@ and store the result as a scalar field named 'Radial distance'.
 
 An example:
 
-.. include:: ../tests/test045.py
+.. include:: ../../tests/test045.py
    :start-after: #---SRA01-begin
    :end-before:  #---SRA01-end
    :literal:
@@ -1120,19 +1120,19 @@ An example:
 Distance map can be exported as a cloud or a mesh with the :py:func:`~.cloudComPy.SRA.exportMapAsCloud` 
 and :py:func:`~.cloudComPy.SRA.exportMapAsMesh` functions:
 
-.. include:: ../tests/test045.py
+.. include:: ../../tests/test045.py
    :start-after: #---SRA02-begin
    :end-before:  #---SRA02-end
    :literal:
    :code: python
 
-.. include:: ../tests/test045.py
+.. include:: ../../tests/test045.py
    :start-after: #---SRA03-begin
    :end-before:  #---SRA03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test045.py <../tests/test045.py>`.
+The above code snippets are from :download:`test045.py <../../tests/test045.py>`.
 
 Surface Mesh reconstruction, with Poisson Reconstruction plugin
 ---------------------------------------------------------------
@@ -1147,13 +1147,13 @@ To use this plugin, you have to provide a cloud with normals.
 The :py:meth:`~.cloudComPy.PoissonRecon.PR.PoissonReconstruction` static method of :py:class:`~.cloudComPy.PoissonRecon.PR` class
 computes the triangular mesh on the given cloud.
 
-.. include:: ../tests/test053.py
+.. include:: ../../tests/test053.py
    :start-after: #---PoissonRecon02-begin
    :end-before:  #---PoissonRecon02-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test053.py <../tests/test053.py>`.
+The above code snippet is from :download:`test053.py <../../tests/test053.py>`.
 
 Compute normals on a cloud with plugin HoughNormals
 ---------------------------------------------------
@@ -1163,13 +1163,13 @@ The concepts are presented in the
 You have to import the The :py:mod:`~.cloudComPy.HoughNormals` plugin.
 The :py:func:`~.cloudComPy.HoughNormals.computeHoughNormals` function takes in input a ccPointCloud and several optional parameters.
 
-.. include:: ../tests/test061.py
+.. include:: ../../tests/test061.py
    :start-after: #---HoughNormals01-begin
    :end-before:  #---HoughNormals01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test061.py <../tests/test061.py>`.
+The above code snippet is from :download:`test061.py <../../tests/test061.py>`.
 
 Sclices and contours
 --------------------
@@ -1188,7 +1188,7 @@ the :py:func:`~.cloudComPy.ExtractSlicesAndContours` function allows to:
 
 For the example, we create a list of objects to slice, one cloud and two meshes.
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slicemat-begin
    :end-before:  #---slicemat-end
    :literal:
@@ -1196,7 +1196,7 @@ For the example, we create a list of objects to slice, one cloud and two meshes.
 
 We define a bounding box as a cutting tool:
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slicebbox-begin
    :end-before:  #---slicebbox-end
    :literal:
@@ -1204,7 +1204,7 @@ We define a bounding box as a cutting tool:
 
 First, generate a single slice: the function returns a list containing a single slice
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slice00-begin
    :end-before:  #---slice00-end
    :literal:
@@ -1212,7 +1212,7 @@ First, generate a single slice: the function returns a list containing a single 
 
 then, repeat the slices along Z with a gap: the function returns a list containing several slices
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slice01-begin
    :end-before:  #---slice01-end
    :literal:
@@ -1221,7 +1221,7 @@ then, repeat the slices along Z with a gap: the function returns a list containi
 next, the same as above, plus envelopes:
 the function returns a tuple(list of slices, list of envelopes)
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slice02-begin
    :end-before:  #---slice02-end
    :literal:
@@ -1230,7 +1230,7 @@ the function returns a tuple(list of slices, list of envelopes)
 after, the same as above, with a rotation of the bounding box:
 the function returns a tuple(list of slices, list of envelopes)
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slice03-begin
    :end-before:  #---slice03-end
    :literal:
@@ -1239,13 +1239,13 @@ the function returns a tuple(list of slices, list of envelopes)
 finally, the same as above, plus contours: 
 the function returns a tuple(list of slices, list of envelopes, list of contours)
 
-.. include:: ../tests/test036.py
+.. include:: ../../tests/test036.py
    :start-after: #---slice04-begin
    :end-before:  #---slice04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test036.py <../tests/test036.py>`.
+The above code snippets are from :download:`test036.py <../../tests/test036.py>`.
 
 Extract Sections (generate cloud slices and profiles)
 -----------------------------------------------------
@@ -1258,7 +1258,7 @@ This set of tools allows the user to import poylines on top of a point cloud so 
 For the test, we use a cloud representing the altimetry around a river, and a 2D polyline giving the river axis.
 The :py:meth:`~.cloudComPy.ccPolyline.generateOrthoSections` method automatically generate orthogonal sections with a given polyline at regular intervals. 
 
-.. include:: ../tests/test052.py
+.. include:: ../../tests/test052.py
    :start-after: #---extractSections01-begin
    :end-before:  #---extractSections01-end
    :literal:
@@ -1269,13 +1269,13 @@ or to define vertical profiles (polylines) built on the clouds.
 The :py:func:`~.cloudComPy.unfoldPointsAlongPolylines` function unfolds a polyline and the clouds points near the polyline (with a given thickness).
 The result is a new cloud.
 
-.. include:: ../tests/test052.py
+.. include:: ../../tests/test052.py
    :start-after: #---extractSections02-begin
    :end-before:  #---extractSections02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test052.py <../tests/test052.py>`.
+The above code snippets are from :download:`test052.py <../../tests/test052.py>`.
 
 Extract or Label Connected Components
 -------------------------------------
@@ -1294,7 +1294,7 @@ Each part is a connected component (i.e. a set of 'connected' points).
 
 For the test, we create a cloud with clear gaps, using a sclice operation:
 
-.. include:: ../tests/test037.py
+.. include:: ../../tests/test037.py
    :start-after: #---extractCC01-begin
    :end-before:  #---extractCC01-end
    :literal:
@@ -1303,7 +1303,7 @@ For the test, we create a cloud with clear gaps, using a sclice operation:
 Here, we take the :py:func:`~.cloudComPy.ExtractConnectedComponents` function.
 It uses the octree level to define the size of the gap between the components. 
 
-.. include:: ../tests/test037.py
+.. include:: ../../tests/test037.py
    :start-after: #---extractCC02-begin
    :end-before:  #---extractCC02-end
    :literal:
@@ -1312,14 +1312,14 @@ It uses the octree level to define the size of the gap between the components.
 The function returns a tuple (number of clouds processed, list of components, list of residual components).
 The "residual component" corresponds to all the remaining nodes of an input cloud: see for instance:
 
-.. include:: ../tests/test048.py
+.. include:: ../../tests/test048.py
    :start-after: #---extractCC01-begin
    :end-before:  #---extractCC01-end
    :literal:
    :code: python
 
 
-The above code snippets are from :download:`test037.py <../tests/test037.py>` and  :download:`test048.py <../tests/test048.py>`.
+The above code snippets are from :download:`test037.py <../../tests/test037.py>` and  :download:`test048.py <../../tests/test048.py>`.
 
 Merge several entities (clouds or meshes)
 -----------------------------------------
@@ -1328,7 +1328,7 @@ The :py:func:`~.cloudComPy.MergeEntities` function allows to merge several cloud
 
 Merging a list of clouds:
 
-.. include:: ../tests/test048.py
+.. include:: ../../tests/test048.py
    :start-after: #---extractCC01-begin
    :end-before:  #---extractCC01-end
    :literal:
@@ -1337,14 +1337,14 @@ Merging a list of clouds:
 Merging a list of meshes:
 
 
-.. include:: ../tests/test048.py
+.. include:: ../../tests/test048.py
    :start-after: #---merge02-begin
    :end-before:  #---merge02-end
    :literal:
    :code: python
 
 
-The above code snippets are from :download:`test048.py <../tests/test048.py>`.
+The above code snippets are from :download:`test048.py <../../tests/test048.py>`.
 
 Avoid memory leaks in an iterative process
 ------------------------------------------
@@ -1360,7 +1360,7 @@ the :py:func:`cloudComPy.deleteEntity` function.
 
 For instance, we create some data:
 
-.. include:: ../tests/test042.py
+.. include:: ../../tests/test042.py
    :start-after: #---extractCC01-begin
    :end-before:  #---extractCC01-end
    :literal:
@@ -1368,7 +1368,7 @@ For instance, we create some data:
 
 Then, we iterate on :py:func:`~.cloudComPy.ExtractConnectedComponents`
 
-.. include:: ../tests/test042.py
+.. include:: ../../tests/test042.py
    :start-after: #---extractCC02-begin
    :end-before:  #---extractCC02-end
    :literal:
@@ -1377,13 +1377,13 @@ Then, we iterate on :py:func:`~.cloudComPy.ExtractConnectedComponents`
 I we do not delete explicitely the extracted components, they are kept forever in CloudCompare.
 To avoid the memory leak:
 
-.. include:: ../tests/test042.py
+.. include:: ../../tests/test042.py
    :start-after: #---extractCC03-begin
    :end-before:  #---extractCC03-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test042.py <../tests/test042.py>`.
+The above code snippets are from :download:`test042.py <../../tests/test042.py>`.
 
 Render a 3D scene to an image file
 ----------------------------------
@@ -1393,7 +1393,7 @@ the entities can be added to the scene with the :py:func:`cloudComPy.addToRender
 
 The :py:func:`cloudComPy.render` function renders and writes the image.
 
-.. include:: ../tests/test051.py
+.. include:: ../../tests/test051.py
    :start-after: #---render001-begin
    :end-before:  #---render001-end
    :literal:
@@ -1402,7 +1402,7 @@ The :py:func:`cloudComPy.render` function renders and writes the image.
 The :py:func:`cloudComPy.removeFromRenderScene` function allows to remove an entity from the scene, but it deletes the C++ object.
 Thus, the Python object becomes invalid.
 
-.. include:: ../tests/test051.py
+.. include:: ../../tests/test051.py
    :start-after: #---render002-begin
    :end-before:  #---render002-end
    :literal:
@@ -1438,7 +1438,7 @@ Several functions and methods can be used to set the background color, display t
  - :py:func:`cloudComPy.setColorScaleShowHistogram`
  - :py:meth:`~.cloudComPy.ccPointCloud.showSFColorsScale`
 
-.. include:: ../tests/test051.py
+.. include:: ../../tests/test051.py
    :start-after: #---render003-begin
    :end-before:  #---render003-end
    :literal:
@@ -1449,7 +1449,7 @@ It is possible to select an interactive mode by setting the last optional parame
 In this mode, the Python script is suspended, it is possible to adjust the 3D view. When the vue is correct,
 you have to select the action "resume Python script" in the "options" menu to save the render and resume the Python script execution.
 
-The above code snippets are from :download:`test051.py <../tests/test051.py>`.
+The above code snippets are from :download:`test051.py <../../tests/test051.py>`.
 
 choosing a specific color scale for a scalar field rendering
 ------------------------------------------------------------
@@ -1459,7 +1459,7 @@ The default color scale for a scalar field is not always convenient for your ren
 You can choose a color scale from the predefined list of color scales. 
 In the following example, we select the VIRIDIS color scale for one scalar field:
 
-.. include:: ../tests/test057.py
+.. include:: ../../tests/test057.py
    :start-after: #---render001-begin
    :end-before:  #---render001-end
    :literal:
@@ -1469,13 +1469,13 @@ It is also possible to build a specific color scale by defining several steps (r
 the relative positions 0 and 1 corresponding to the start and end of the scale must always be defined.
 You can add several intermediate steps.
 
-.. include:: ../tests/test057.py
+.. include:: ../../tests/test057.py
    :start-after: #---render002-begin
    :end-before:  #---render002-end
    :literal:
    :code: python
    
 
-The above code snippets are from :download:`test057.py <../tests/test057.py>`.
+The above code snippets are from :download:`test057.py <../../tests/test057.py>`.
 
 

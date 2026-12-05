@@ -82,7 +82,7 @@ Normals can be oriented with the following:
 
 Normals can be inverted with :py:func:`~.cloudComPy.invertNormals`
 
-See examples of normal manipulations in :download:`test014.py <../tests/test014.py>`.
+See examples of normal manipulations in :download:`test014.py <../../tests/test014.py>`.
 
 If you need to save clouds for reopening with CloudCompare GUI, with a predefined state of what is shown
 (colors, normals, scalar fields), use the ``.bin`` format and define the state with the following functions:
@@ -107,9 +107,9 @@ To apply a transformation on a mesh or a primitive, use the methods below, with 
 
 Basic transformations :py:meth:`~.cloudComPy.ccPointCloud.translate` and :py:meth:`~.cloudComPy.ccPointCloud.scale`
 allow to translate a cloud or rescale it, with separate factors along the 3 directions and an optional center (see 
-:download:`test001.py <../tests/test001.py>`).
+:download:`test001.py <../../tests/test001.py>`).
 
-.. include:: ../tests/test001.py
+.. include:: ../../tests/test001.py
    :start-after: #---scale-translate-begin
    :end-before:  #---scale-translate-end
    :literal:
@@ -120,12 +120,12 @@ which is applied to the cloud with the method :py:meth:`~.cloudComPy.ccPointClou
 
 The method :py:meth:`~.cloudComPy.ccGLMatrix.initFromParameters` allows to define the transformation with rotations 
 (see `Euler angles <https://en.wikipedia.org/wiki/Euler_angles>`_).
-The following code is extract from :download:`test026.py <../tests/test026.py>`.
+The following code is extract from :download:`test026.py <../../tests/test026.py>`.
 
 Define a transformation from a rotation angle and axis, plus a translation,
 with :py:meth:`~.cloudComPy.ccGLMatrix.initFromParameters`.
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations01-begin
    :end-before:  #---transformations01-end
    :literal:
@@ -134,7 +134,7 @@ with :py:meth:`~.cloudComPy.ccGLMatrix.initFromParameters`.
 If you have applied several successive transformations and want to get the resulting ("history") transformation, 
 the :py:meth:`~.cloudComPy.ccHObject.getGLTransformationHistory` gives the corresponding :py:class:`cloudComPy.ccGLMatrix` object.
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformationHistory01-begin
    :end-before:  #---transformationHistory01-end
    :literal:
@@ -144,7 +144,7 @@ Sometimes, you need to store or retreive the transformation matrix data (4x4 mat
 use :py:meth:`~.cloudComPy.ccGLMatrix.toString`, :py:meth:`~.cloudComPy.ccGLMatrix.fromString` 
 and :py:meth:`~.cloudComPy.ccGLMatrix.data`.
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations02-begin
    :end-before:  #---transformations02-end
    :literal:
@@ -153,7 +153,7 @@ and :py:meth:`~.cloudComPy.ccGLMatrix.data`.
 If you need to keep precision while iterating on transformations, for instance, it is better to work
 with double precision transformations :py:class:`cloudComPy.ccGLMatrixd`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations03-begin
    :end-before:  #---transformations03-end
    :literal:
@@ -161,7 +161,7 @@ with double precision transformations :py:class:`cloudComPy.ccGLMatrixd`
 
 For these transformation examples, we create an ellipsoid cloud:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations04-begin
    :end-before:  #---transformations04-end
    :literal:
@@ -169,7 +169,7 @@ For these transformation examples, we create an ellipsoid cloud:
 
 And we rotate it, with a transformation and the method :py:meth:`~.cloudComPy.ccPointCloud.applyRigidTransformation`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations05-begin
    :end-before:  #---transformations05-end
    :literal:
@@ -178,7 +178,7 @@ And we rotate it, with a transformation and the method :py:meth:`~.cloudComPy.cc
 You can get the rotation parameters of a transformation in the form of a rotation angle and a vector
 with :py:meth:`~.cloudComPy.ccGLMatrix.getParameters1`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations06-begin
    :end-before:  #---transformations06-end
    :literal:
@@ -187,7 +187,7 @@ with :py:meth:`~.cloudComPy.ccGLMatrix.getParameters1`
 You can also get the rotation parameters of a transformation in the form of the 3 angles phi, psi, theta
 with :py:meth:`~.cloudComPy.ccGLMatrix.getParameters2`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations07-begin
    :end-before:  #---transformations07-end
    :literal:
@@ -195,7 +195,7 @@ with :py:meth:`~.cloudComPy.ccGLMatrix.getParameters2`
 
 The product of two transformations gives a transformation
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations08-begin
    :end-before:  #---transformations08-end
    :literal:
@@ -203,7 +203,7 @@ The product of two transformations gives a transformation
 
 To get the inverse of a transformation, use :py:meth:`~.cloudComPy.ccGLMatrix.inverse`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations09-begin
    :end-before:  #---transformations09-end
    :literal:
@@ -211,7 +211,7 @@ To get the inverse of a transformation, use :py:meth:`~.cloudComPy.ccGLMatrix.in
 
 Let's play with the 3 rotations phi, psi, theta:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations10-begin
    :end-before:  #---transformations10-end
    :literal:
@@ -219,7 +219,7 @@ Let's play with the 3 rotations phi, psi, theta:
 
 The transposed version of a transformation gives an inverse rotation:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations11-begin
    :end-before:  #---transformations11-end
    :literal:
@@ -227,7 +227,7 @@ The transposed version of a transformation gives an inverse rotation:
 
 Another way to check:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations12-begin
    :end-before:  #---transformations12-end
    :literal:
@@ -235,7 +235,7 @@ Another way to check:
 
 An interpolation between transformations can be computed with :py:meth:`~.cloudComPy.ccGLMatrix.Interpolate`:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations13-begin
    :end-before:  #---transformations13-end
    :literal:
@@ -244,7 +244,7 @@ An interpolation between transformations can be computed with :py:meth:`~.cloudC
 There is also the method :py:meth:`~.cloudComPy.ccGLMatrix.FromToRotation`
 to get a transformation matrix that rotates a vector to another:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations14-begin
    :end-before:  #---transformations14-end
    :literal:
@@ -253,7 +253,7 @@ to get a transformation matrix that rotates a vector to another:
 You can generate a ‘viewing’ matrix from a looking vector and a ‘up’ direction
 with :py:meth:`~.cloudComPy.ccGLMatrix.FromViewDirAndUpDir`
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---transformations15-begin
    :end-before:  #---transformations15-end
    :literal:
@@ -264,7 +264,7 @@ cloud copy, destruction
 
 A cloud can be cloned with all its features except from the octree with :py:meth:`~.cloudComPy.ccPointCloud.cloneThis`:
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---cloneThis01-begin
    :end-before:  #---cloneThis01-end
    :literal:
@@ -273,25 +273,25 @@ A cloud can be cloned with all its features except from the octree with :py:meth
 To free memory, a cloud can be deleted with :py:meth:`cloudComPy.deleteEntity` 
 (**WARNING** be sure to have no more Python objects referencing the deleted object):
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---deleteEntity01-begin
    :end-before:  #---deleteEntity01-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test026.py <../tests/test026.py>`.
+The above code snippets are from :download:`test026.py <../../tests/test026.py>`.
 
 Some methods give a selection from a cloud as a :py:class:`cloudComPy.ReferenceCloud` which is a light structure 
 referencing the selected nodes in the original cloud. To convert this selection in a new cloud, use the method
 :py:meth:`~.cloudComPy.ccPointCloud.partialClone`:
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---partialClone01-begin
    :end-before:  #---partialClone01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test019.py <../tests/test019.py>`.
+The above code snippet is from :download:`test019.py <../../tests/test019.py>`.
 
 .. _Cloud_Normals:
 
@@ -301,7 +301,7 @@ cloud normals
 Once computed (see :py:func:`~.cloudComPy.computeNormals`),
 normals can be exported to scalar fields with :py:meth:`~.cloudComPy.ccPointCloud.exportNormalToSF`:
 
-.. include:: ../tests/test014.py
+.. include:: ../../tests/test014.py
    :start-after: #---normals01-begin
    :end-before:  #---normals01-end
    :literal:
@@ -311,7 +311,7 @@ Normals can also be converted to color with :py:meth:`~.cloudComPy.ccPointCloud.
 
 The colors obtained are an HSV color field, with H = dip direction, S = dip and V = 1.
 
-.. include:: ../tests/test014.py
+.. include:: ../../tests/test014.py
    :start-after: #---normals02-begin
    :end-before:  #---normals02-end
    :literal:
@@ -320,7 +320,7 @@ The colors obtained are an HSV color field, with H = dip direction, S = dip and 
 To compute strike and dip fields from normals, use :py:meth:`~.cloudComPy.ccPointCloud.convertNormalToDipDirSFs` 
 (see definition for `Strike and dip <https://en.wikipedia.org/wiki/Strike_and_dip>`_):
 
-.. include:: ../tests/test014.py
+.. include:: ../../tests/test014.py
    :start-after: #---normals03-begin
    :end-before:  #---normals03-end
    :literal:
@@ -332,24 +332,24 @@ or a `Minimum Spanning Tree method <https://en.wikipedia.org/wiki/Fast_marching_
 with :py:meth:`~.cloudComPy.ccPointCloud.orientNormalsWithFM`
 and :py:meth:`~.cloudComPy.ccPointCloud.orientNormalsWithMST`.
 
-.. include:: ../tests/test014.py
+.. include:: ../../tests/test014.py
    :start-after: #---normals04-begin
    :end-before:  #---normals04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test014.py <../tests/test014.py>`.
+The above code snippets are from :download:`test014.py <../../tests/test014.py>`.
 
 A cloud can be shifted along the normals with :py:meth:`~.cloudComPy.ccPointCloud.shiftPointsAlongNormals`.
 For instance: 
 
-.. include:: ../tests/test055.py
+.. include:: ../../tests/test055.py
    :start-after: #---normals01-begin
    :end-before:  #---normals01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test055.py <../tests/test055.py>`.
+The above code snippet is from :download:`test055.py <../../tests/test055.py>`.
 
 
 .. _Cloud_Colors:
@@ -359,7 +359,7 @@ cloud colors
 
 The :py:class:`cloudComPy.QColor` class wraps the `Qt5 QColor <https://doc.qt.io/qt-5/qcolor.html>`_ class 
 and provides provides colors based on RGB, HSV or CMYK values. 
-See :download:`test028.py <../tests/test028.py>` for an example of use of :py:class:`cloudComPy.QColor` methods.
+See :download:`test028.py <../../tests/test028.py>` for an example of use of :py:class:`cloudComPy.QColor` methods.
 
 Several methods of :py:class:`cloudComPy.ccPointCloud` allow to colorize the cloud:
 
@@ -372,7 +372,7 @@ Several methods of :py:class:`cloudComPy.ccPointCloud` allow to colorize the clo
  - :py:meth:`~.cloudComPy.ccPointCloud.changeColorLevels`
  - :py:meth:`~.cloudComPy.ccPointCloud.convertRGBToGreyScale`
 
-.. include:: ../tests/test029.py
+.. include:: ../../tests/test029.py
    :start-after: #---colors01-begin
    :end-before:  #---colors01-end
    :literal:
@@ -384,7 +384,7 @@ ScalarFields can be used to define or modify colors, colors can be used to defin
  - :py:meth:`~.cloudComPy.ccPointCloud.enhanceRGBWithIntensitySF`
  - :py:meth:`~.cloudComPy.ccPointCloud.sfFromColor`
 
-.. include:: ../tests/test029.py
+.. include:: ../../tests/test029.py
    :start-after: #---colors02-begin
    :end-before:  #---colors02-end
    :literal:
@@ -394,7 +394,7 @@ If you don't need any more colors, it is possible to free some memory
 with :py:meth:`~.cloudComPy.ccPointCloud.unallocateColors`
 (**WARNING** be sure to have no more Python objects referencing the deleted object):
  
-.. include:: ../tests/test029.py
+.. include:: ../../tests/test029.py
    :start-after: #---colors03-begin
    :end-before:  #---colors03-end
    :literal:
@@ -403,13 +403,13 @@ with :py:meth:`~.cloudComPy.ccPointCloud.unallocateColors`
 With two clouds "sharing a same region", it is possible to define the color of one cloud
 by interpolation from the other cloud, with :py:meth:`~.cloudComPy.ccPointCloud.interpolateColorsFrom`
 
-.. include:: ../tests/test029.py
+.. include:: ../../tests/test029.py
    :start-after: #---colors04-begin
    :end-before:  #---colors04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test029.py <../tests/test029.py>`.
+The above code snippets are from :download:`test029.py <../../tests/test029.py>`.
 
 scalar fields
 ~~~~~~~~~~~~~
@@ -427,7 +427,7 @@ and you have to explitely take into account the offset with :py:meth:`~.cloudCom
 
 After a modification, you must reinitialise the min and max value of the scalar field with :py:meth:`~.cloudComPy.ScalarField.computeMinAndMax`.
 
-.. include:: ../tests/test002.py
+.. include:: ../../tests/test002.py
    :start-after: #---sfNumpy01-begin
    :end-before:  #---sfNumpy01-end
    :literal:
@@ -441,13 +441,13 @@ General information and statistics are available with:
  - :py:meth:`~.cloudComPy.ScalarField.computeMeanAndVariance`
  - :py:meth:`~.cloudComPy.ScalarField.getValue`
 
-.. include:: ../tests/test002.py
+.. include:: ../../tests/test002.py
    :start-after: #---sfNumpy02-begin
    :end-before:  #---sfNumpy02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test002.py <../tests/test002.py>`.
+The above code snippets are from :download:`test002.py <../../tests/test002.py>`.
 
 To change the scalar field name, set a value on a point, fill the scalar field with a uniform value, use:
 
@@ -455,13 +455,13 @@ To change the scalar field name, set a value on a point, fill the scalar field w
  - :py:meth:`~.cloudComPy.ScalarField.setValue`
  - :py:meth:`~.cloudComPy.ScalarField.fill`
 
-.. include:: ../tests/test002.py
+.. include:: ../../tests/test002.py
    :start-after: #---sfNumpy03-begin
    :end-before:  #---sfNumpy03-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test002.py <../tests/test002.py>`.
+The above code snippet is from :download:`test002.py <../../tests/test002.py>`.
 
 Scalar fields can be built from normals or colors, and can be used to define colors:
 see :ref:`Cloud_Normals` and :ref:`Cloud_Colors`.
@@ -484,13 +484,13 @@ relies on :py:meth:`~.cloudComPy.ccPointCloud.setCurrentDisplayedScalarField` to
 The points of the input cloud are filtered by keeping (or excluding) the points 
 for which the value of the scalar field belongs to a (min,max) interval.
 
-.. include:: ../tests/test019.py
+.. include:: ../../tests/test019.py
    :start-after: #---filterPoints01-begin
    :end-before:  #---filterPoints01-end
    :literal:
    :code: python
 
-The previous code is extract from :download:`test019.py <../tests/test019.py>`.
+The previous code is extract from :download:`test019.py <../../tests/test019.py>`.
 
 If you need to free some memory and do not need any more some scalar fields,
 you can use the following methods of :py:class:`cloudComPy.ccPointCloud`
@@ -507,7 +507,7 @@ Several operators are available on scalar fields, such as gradient, Gaussian smo
 To get a scalar field gradient, use :py:meth:`cloudComPy.ccPointCloud.computeScalarFieldGradient`
 with an appropriate radius:
 
-.. include:: ../tests/test003.py
+.. include:: ../../tests/test003.py
    :start-after: #---cloudsf01-begin
    :end-before:  #---cloudsf01-end
    :literal:
@@ -517,19 +517,19 @@ To apply a Gaussian filter, use :py:meth:`cloudComPy.ccPointCloud.applyScalarFie
 :py:meth:`cloudComPy.ccPointCloud.sfBilateralFilter`. Both methods have default values for sigma 
 and create a new scalar field:
 
-.. include:: ../tests/test003.py
+.. include:: ../../tests/test003.py
    :start-after: #---cloudsf02-begin
    :end-before:  #---cloudsf02-end
    :literal:
    :code: python
 
-.. include:: ../tests/test003.py
+.. include:: ../../tests/test003.py
    :start-after: #---cloudsf03-begin
    :end-before:  #---cloudsf03-end
    :literal:
    :code: python
 
-The previous code snippets are extract from :download:`test003.py <../tests/test003.py>`.
+The previous code snippets are extract from :download:`test003.py <../../tests/test003.py>`.
 
 sensors
 ~~~~~~~
@@ -548,7 +548,7 @@ CloudComPy gives access to basic information on sensors:
 For the test, we need a data file to download 
 `here <http://sourceforge.net/projects/e57-3d-imgfmt/files/E57Example-data/manitouNoInvalidPoints.e57/download>`_.
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---sensor001-begin
    :end-before:  #---sensor001-end
    :literal:
@@ -567,7 +567,7 @@ The Ground Based Lidar (GBL) sensor :py:class:`cloudComPy.ccGBLSensor` provides 
 
 - :py:meth:`~.cloudComPy.ccGBLSensor.getUncertainty`
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---sensor002-begin
    :end-before:  #---sensor002-end
    :literal:
@@ -575,14 +575,14 @@ The Ground Based Lidar (GBL) sensor :py:class:`cloudComPy.ccGBLSensor` provides 
 
 Sensors are also used to compute scattering angles with :py:meth:`~.cloudComPy.ccSensor.ComputeScatteringAngles`.
 
-.. include:: ../tests/test041.py
+.. include:: ../../tests/test041.py
    :start-after: #---sensor004-begin
    :end-before:  #---sensor004-end
    :literal:
    :code: python
 
 
-The above code snippets are from :download:`test041.py <../tests/test041.py>`.
+The above code snippets are from :download:`test041.py <../../tests/test041.py>`.
 
 meshes
 ------
@@ -593,13 +593,13 @@ create a mesh from a cloud
 When a cloud represents a kind of 2.5D elevated surface, a mesh can be built using the nodes of a the cloud
 with :py:meth:`cloudComPy.ccMesh.triangulate`.
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---triangulate01-begin
    :end-before:  #---triangulate01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test011.py <../tests/test011.py>`.
+The above code snippet is from :download:`test011.py <../../tests/test011.py>`.
 
 meshes introspection
 ~~~~~~~~~~~~~~~~~~~~
@@ -608,13 +608,13 @@ In CloudCompare and CloudComPy 3D meshes are triangular meshes (:py:class:`~.clo
 built on a set of vertices, which constitute an associated cloud.
 To get this cloud, use :py:meth:`~.cloudComPy.ccMesh.getAssociatedCloud` which gives a :py:class:`~.cloudComPy.ccPointCloud`.
 
-.. include:: ../tests/test020.py
+.. include:: ../../tests/test020.py
    :start-after: #---meshcloud01-begin
    :end-before:  #---meshcloud01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test020.py <../tests/test020.py>`.
+The above code snippet is from :download:`test020.py <../../tests/test020.py>`.
 
 A mesh have a name, distinct of the associated cloud name, a size which is the number of triangles.
 
@@ -624,25 +624,25 @@ A mesh have a name, distinct of the associated cloud name, a size which is the n
  
 A mesh can have normals, computed either on vertices or on triangles:
 
-.. include:: ../tests/test014.py
+.. include:: ../../tests/test014.py
    :start-after: #---meshNormals01-begin
    :end-before:  #---meshNormals01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test014.py <../tests/test014.py>`.
+The above code snippet is from :download:`test014.py <../../tests/test014.py>`.
 
 Normals on triangles can be deleted with :py:meth:`~.cloudComPy.ccMesh.clearTriNormals`.
 
 If you need to iterate through the triangles and their vertices, use :py:meth:`~.cloudComPy.ccMesh.getTriangleVertIndexes`:
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---triangleVertices01-begin
    :end-before:  #---triangleVertices01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test011.py <../tests/test011.py>`.
+The above code snippet is from :download:`test011.py <../../tests/test011.py>`.
 
 If you want to save meshes to reopen them with the CloudCompare GUI, with a predefined state of what is displayed
 (colors, normals, scalar fields), use the ``.bin`` format and define the state with the following functions:
@@ -663,7 +663,7 @@ of the different types of edges: (total, shared, not shared, and shared by more 
 
 An example with a closed mesh:
 
-.. include:: ../tests/test055.py
+.. include:: ../../tests/test055.py
    :start-after: #---triangleEdges01-begin
    :end-before:  #---triangleEdges01-end
    :literal:
@@ -671,13 +671,13 @@ An example with a closed mesh:
 
 An example with an open mesh:
 
-.. include:: ../tests/test055.py
+.. include:: ../../tests/test055.py
    :start-after: #---triangleEdges01-begin
    :end-before:  #---triangleEdges01-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test055.py <../tests/test055.py>`.
+The above code snippets are from :download:`test055.py <../../tests/test055.py>`.
 
 Exploring SubMeshes
 ~~~~~~~~~~~~~~~~~~~~
@@ -686,7 +686,7 @@ The sub-meshes share the same vertices, but each sub-mesh has its own set of tri
 To find the sub-meshes, find the mesh children with :py:meth:`~.cloudComPy.ccMesh.getChildrenNumber` and :py:meth:`~.cloudComPy.ccMesh.getChild`.
 Keep only the children of the right type (:py:class:`~.cloudComPy.ccSubMesh`) using :py:meth:`~.cloudComPy.ccHObject.isA`.
 
-.. include:: ../tests/test060.py
+.. include:: ../../tests/test060.py
    :start-after: #---subMesh01-begin
    :end-before:  #---subMesh01-end
    :literal:
@@ -696,13 +696,13 @@ The common vertices of the sub-meshes can be accessed with :py:meth:`~.cloudComP
 The number of triangles in a sub-mesh can be obtained with :py:meth:`~.cloudComPy.ccSubMesh.size`.
 To find the vertices associated to the triangles of a sub-mesh use :py:meth:`~.cloudComPy.ccSubMesh.getTriangleVertIndexes`.
 
-.. include:: ../tests/test060.py
+.. include:: ../../tests/test060.py
    :start-after: #---subMesh02-begin
    :end-before:  #---subMesh02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test060.py <../tests/test060.py>`.
+The above code snippets are from :download:`test060.py <../../tests/test060.py>`.
 
 meshes transformations
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -723,7 +723,7 @@ meshes modifications
 A mesh can be refined using :py:meth:`~.cloudComPy.ccMesh.subdivide` 
 to force all triangles to have an area smaller than a given maximum. The result is a new mesh.
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---subdivide01-begin
    :end-before:  #---subdivide01-end
    :literal:
@@ -732,23 +732,23 @@ to force all triangles to have an area smaller than a given maximum. The result 
 The mesh can be "smoothed" with :py:meth:`~.cloudComPy.ccMesh.laplacianSmooth`
 by moving the vertices slightly over several iterations:
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---laplacianSmooth01-begin
    :end-before:  #---laplacianSmooth01-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test011.py <../tests/test011.py>`.
+The above code snippets are from :download:`test011.py <../../tests/test011.py>`.
 
 The mesh triangles can be reversed (invert the normals) with :py:meth:`~.cloudComPy.ccMesh.flipTriangles`.
 
-.. include:: ../tests/test055.py
+.. include:: ../../tests/test055.py
    :start-after: #---meshTriangles01-begin
    :end-before:  #---meshTriangles01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test055.py <../tests/test055.py>`.
+The above code snippet is from :download:`test055.py <../../tests/test055.py>`.
 
 Generate a cloud from a mesh
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -756,20 +756,20 @@ Generate a cloud from a mesh
 A mesh can be used to create a cloud with :py:meth:`~.cloudComPy.ccMesh.samplePoints`,
 with a target either of number of points or of density of points:
 
-.. include:: ../tests/test015.py
+.. include:: ../../tests/test015.py
    :start-after: #---samplePoints01-begin
    :end-before:  #---samplePoints01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test015.py <../tests/test015.py>`.
+The above code snippet is from :download:`test015.py <../../tests/test015.py>`.
 
 mesh copy, destruction
 ~~~~~~~~~~~~~~~~~~~~~~
 
 A mesh can be cloned with all its features, except from the octree, with :py:meth`~.cloudComPy.ccMesh.cloneMesh`:
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---cloneMesh01-begin
    :end-before:  #---cloneMesh01-end
    :literal:
@@ -778,13 +778,13 @@ A mesh can be cloned with all its features, except from the octree, with :py:met
 To free memory, a mesh can be deleted with :py:meth:`cloudComPy.deleteEntity` 
 (**WARNING** be sure to have no more Python objects referencing the deleted object):
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---deleteEntity02-begin
    :end-before:  #---deleteEntity02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test011.py <../tests/test011.py>`.
+The above code snippets are from :download:`test011.py <../../tests/test011.py>`.
 
 primitives
 ----------
@@ -811,18 +811,18 @@ The primitives have some more methods than the meshes:
  - :py:meth:`~.cloudComPy.ccGenericPrimitive.getTransformation`
  - :py:meth:`~.cloudComPy.ccGenericPrimitive.getTypeName`
 
-.. include:: ../tests/test008.py
+.. include:: ../../tests/test008.py
    :start-after: #---primitiveTypeName01-begin
    :end-before:  #---primitiveTypeName01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test011.py <../tests/test011.py>`.
+The above code snippet is from :download:`test011.py <../../tests/test011.py>`.
 
 Box
 ~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccBox01-begin
    :end-before:  #---ccBox01-end
    :literal:
@@ -833,7 +833,7 @@ Cone
 
 Cone axis corresponds to the ‘Z’ dimension by default.
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccCone01-begin
    :end-before:  #---ccCone01-end
    :literal:
@@ -854,7 +854,7 @@ A :py:class:`~.cloudComPy.ccCone` offers several methods to retreive its geometr
 Cylinder
 ~~~~~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccCylinder01-begin
    :end-before:  #---ccCylinder01-end
    :literal:
@@ -868,7 +868,7 @@ It is internally represented by a cone with the same top and bottom radius.
 Plane
 ~~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccPlane01-begin
    :end-before:  #---ccPlane01-end
    :literal:
@@ -884,18 +884,18 @@ A :py:class:`~.cloudComPy.ccPlane` offers several methods to retreive its geomet
 
 The method :py:meth:`~.cloudComPy.ccPlane.Fit` allows to adjust a plane primitive on a cloud:
 
-.. include:: ../tests/test012.py
+.. include:: ../../tests/test012.py
    :start-after: #---planeFit01-begin
    :end-before:  #---planeFit01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test012.py <../tests/test012.py>`.
+The above code snippet is from :download:`test012.py <../../tests/test012.py>`.
 
 Quadric
 ~~~~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccQuadric01-begin
    :end-before:  #---ccQuadric01-end
    :literal:
@@ -906,7 +906,7 @@ Quadric orthogonal dimension is ‘Z’ by default.
 Sphere
 ~~~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccSphere01-begin
    :end-before:  #---ccSphere01-end
    :literal:
@@ -917,7 +917,7 @@ A :py:class:`~.cloudComPy.ccSphere` offers the method :py:meth:`~.cloudComPy.ccS
 Torus
 ~~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccTorus01-begin
    :end-before:  #---ccTorus01-end
    :literal:
@@ -926,13 +926,13 @@ Torus
 Dish
 ~~~~
 
-.. include:: ../tests/test009.py
+.. include:: ../../tests/test009.py
    :start-after: #---ccDish01-begin
    :end-before:  #---ccDish01-end
    :literal:
    :code: python
 
-Unless otherwise noted, the above code snippets are from :download:`test009.py <../tests/test009.py>`.
+Unless otherwise noted, the above code snippets are from :download:`test009.py <../../tests/test009.py>`.
 
 polylines
 ---------
@@ -943,7 +943,7 @@ Polylines are often used as tools to cut clouds (see :ref:`crop_cloud`).
 
 A polyline can be created from a cloud (the points have to be in the good order):
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---polyFromCloud01-begin
    :end-before:  #---polyFromCloud01-end
    :literal:
@@ -951,7 +951,7 @@ A polyline can be created from a cloud (the points have to be in the good order)
 
 Another way (here, we simulate the cloud creation):
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---polyFromCloud02-begin
    :end-before:  #---polyFromCloud02-end
    :literal:
@@ -960,13 +960,13 @@ Another way (here, we simulate the cloud creation):
 It is also possible tor create a polyline directly from a list of 2d or 3d coordinates.
 With 2d coordinates, the Z coordinate is set to 0.
 
-.. include:: ../tests/test026.py
+.. include:: ../../tests/test026.py
    :start-after: #---polyCtor-begin
    :end-before:  #---polyCtor-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test026.py <../tests/test026.py>`.
+The above code snippets are from :download:`test026.py <../../tests/test026.py>`.
 
 A polyline can be imported from several formats (see :ref:`load_formats`).
 
@@ -1004,13 +1004,13 @@ When creating the polyline from a cloud (see examples above) you will need:
 The method :py:meth:`~.cloudComPy.ccPolyline.smoothChaikin` is used to smooth the polyline
 by adding nodes over several iterations:
 
-.. include:: ../tests/test007.py
+.. include:: ../../tests/test007.py
    :start-after: #---smoothChaikin01-begin
    :end-before:  #---smoothChaikin01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test007.py <../tests/test007.py>`.
+The above code snippet is from :download:`test007.py <../../tests/test007.py>`.
 
 .. _2D_polygons:
 
@@ -1038,7 +1038,7 @@ The class :py:class:`~.cloudComPy.ccFacet` provides several useful methods:
 :py:meth:`~.cloudComPy.ccFacet.getSurface`         the area of the polygon
 ================================================== =========================================================
 
-.. include:: ../tests/test021.py
+.. include:: ../../tests/test021.py
    :start-after: #---facetCreate01-begin
    :end-before:  #---facetCreate01-end
    :literal:
@@ -1046,13 +1046,13 @@ The class :py:class:`~.cloudComPy.ccFacet` provides several useful methods:
 
 With the plane equation:
 
-.. include:: ../tests/test021.py
+.. include:: ../../tests/test021.py
    :start-after: #---facetCreate02-begin
    :end-before:  #---facetCreate02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test021.py <../tests/test021.py>`.
+The above code snippets are from :download:`test021.py <../../tests/test021.py>`.
 
 .. _octrees:
 
@@ -1072,7 +1072,7 @@ illustrated in the following example.
 Firstly, compute the octree. Define your neighbourhood either with a radius 
 or the number of nodes you want in this neighbourhood.
 
-.. include:: ../tests/test016.py
+.. include:: ../../tests/test016.py
    :start-after: #---octree01-begin
    :end-before:  #---octree01-end
    :literal:
@@ -1080,7 +1080,7 @@ or the number of nodes you want in this neighbourhood.
 
 Search neighbours in a sphere:
 
-.. include:: ../tests/test016.py
+.. include:: ../../tests/test016.py
    :start-after: #---octree02-begin
    :end-before:  #---octree02-end
    :literal:
@@ -1088,7 +1088,7 @@ Search neighbours in a sphere:
 
 Get information on the points found:
 
-.. include:: ../tests/test016.py
+.. include:: ../../tests/test016.py
    :start-after: #---octree05-begin
    :end-before:  #---octree05-end
    :literal:
@@ -1096,7 +1096,7 @@ Get information on the points found:
 
 It is also possible to search in a cylinder:
 
-.. include:: ../tests/test016.py
+.. include:: ../../tests/test016.py
    :start-after: #---octree03-begin
    :end-before:  #---octree03-end
    :literal:
@@ -1104,13 +1104,13 @@ It is also possible to search in a cylinder:
 
 or in a box:
 
-.. include:: ../tests/test016.py
+.. include:: ../../tests/test016.py
    :start-after: #---octree04-begin
    :end-before:  #---octree04-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test016.py <../tests/test016.py>` where you will find
+The above code snippets are from :download:`test016.py <../../tests/test016.py>` where you will find
 examples of how to use the other methods in the octree.
 
 

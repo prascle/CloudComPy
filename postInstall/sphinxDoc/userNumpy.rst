@@ -13,13 +13,13 @@ There are two ways to access the cloud coordinates from Numpy.
 
  - if you prefer to copy the scalar field data, use :py:meth:`~.cloudComPy.ccPointCloud.toNpArrayCopy`
 
-  .. include:: ../tests/test004.py
+  .. include:: ../../tests/test004.py
      :start-after: #---coordsToNumpy01-begin
      :end-before:  #---coordsToNumpy01-end
      :literal:
      :code: python
 
-  The above code snippet is from :download:`test004.py <../tests/test004.py>`.
+  The above code snippet is from :download:`test004.py <../../tests/test004.py>`.
 
 You can fill the cloud coordinates with :py:meth:`~.cloudComPy.ccPointCloud.coordsFromNPArray_copy`.
 
@@ -48,13 +48,13 @@ You don't need to worry about the offset, unless you have access to the data in 
 
  - :py:meth:`~.cloudComPy.ccScalarField.getOffset`
 
-.. include:: ../tests/test020.py
+.. include:: ../../tests/test020.py
    :start-after: #---LASTimeShift002-begin
    :end-before:  #---LASTimeShift002-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test020.py <../tests/test020.py>`.
+The above code snippet is from :download:`test020.py <../../tests/test020.py>`.
 
 There are two ways to access to the scalar field data from Numpy.
 
@@ -62,13 +62,13 @@ There are two ways to access to the scalar field data from Numpy.
    You get the simple precision numpy array, and you have to explitely take into account the offset.
    After a modification, you must reinitialise the min and max value of the scalar field with :py:meth:`~.cloudComPy.ScalarField.computeMinAndMax`.
 
-  .. include:: ../tests/test002.py
+  .. include:: ../../tests/test002.py
      :start-after: #---sfNumpy01-begin
      :end-before:  #---sfNumpy01-end
      :literal:
      :code: python
 
-  The above code snippet is from :download:`test002.py <../tests/test002.py>`.
+  The above code snippet is from :download:`test002.py <../../tests/test002.py>`.
 
 
  - if you prefer to copy the scalar field data, use :py:meth:`~.cloudComPy.ScalarField.toNpArrayCopy`.
@@ -87,13 +87,13 @@ with :py:meth:`~.cloudComPy.ScalarField.fromNpArrayCopyFloat`. You have to provi
 An example of point cloud with scalar field created from Numpy arrays
 ---------------------------------------------------------------------
 
-.. include:: ../tests/test017.py
+.. include:: ../../tests/test017.py
    :start-after: #---createCloudNumpy01-begin
    :end-before:  #---createCloudNumpy01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test017.py <../tests/test017.py>`.
+The above code snippet is from :download:`test017.py <../../tests/test017.py>`.
 
 Access to the indexes of triangles nodes in a mesh
 --------------------------------------------------
@@ -106,13 +106,13 @@ the corresponding nodes coordinates are given by the method :py:meth:`~.cloudCom
 from the associated cloud (:py:meth:`~.cloudComPy.ccMesh.getAssociatedCloud`.
 The method :py:meth:`~.cloudComPy.ccMesh.IndexesToNpArray_copy` creates a copy of the array of indexes.
 
-.. include:: ../tests/test011.py
+.. include:: ../../tests/test011.py
    :start-after: #---triangleIndexes01-begin
    :end-before:  #---triangleIndexes01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test011.py <../tests/test011.py>`.
+The above code snippet is from :download:`test011.py <../../tests/test011.py>`.
 
 Access to the array of colors in cloud
 --------------------------------------
@@ -123,13 +123,13 @@ each stored in a 8bits integer.
 The method :py:meth:`~.cloudComPy.ccPointCloud.colorsToNpArray` gives access to the array of colors without copy, 
 the method :py:meth:`~.cloudComPy.ccPointCloud.colorsToNpArrayCopy` creates a copy of the array.
 
-.. include:: ../tests/test029.py
+.. include:: ../../tests/test029.py
    :start-after: #---colorsArray01-begin
    :end-before:  #---colorsArray01-end
    :literal:
    :code: python
 
-The above code snippet is from :download:`test029.py <../tests/test029.py>`.
+The above code snippet is from :download:`test029.py <../../tests/test029.py>`.
 
 Read, modify or create normals with Numpy
 -----------------------------------------
@@ -140,7 +140,7 @@ the method decompress the values in a new Numpy array (owned by Python).
 In the example below, we check that this is the same as converting normals into scalar fields
 and exporting these scalar fields to Numpy arrays.
 
-.. include:: ../tests/test054.py
+.. include:: ../../tests/test054.py
    :start-after: #---normals01-begin
    :end-before:  #---normals01-end
    :literal:
@@ -151,10 +151,10 @@ The numpy array must have the right type, shape and size.
 During import, the normals are normalized and compressed.
 In the following example, whe invert and denormalize the numpy array of normals before import/
 
-.. include:: ../tests/test054.py
+.. include:: ../../tests/test054.py
    :start-after: #---normals02-begin
    :end-before:  #---normals02-end
    :literal:
    :code: python
 
-The above code snippets are from :download:`test054.py <../tests/test054.py>`.
+The above code snippets are from :download:`test054.py <../../tests/test054.py>`.
