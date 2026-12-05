@@ -150,7 +150,10 @@ cloudcompy_build()
 cloudcompy_tarfile()
 {
     echo "# --- generate CloudComPy binaries tarfile ---"
-    cd ${CLOUDCOMPY_INSTNAME} && find . -type d -name __pycache__ -exec rm -rf {} \;
+    # J3c4: absolute cd (same latent bug as the linux script, fixed in
+    # J3c3: a relative cd fails when the current directory is not the
+    # parent of the install tree).
+    cd ${CLOUDCOMPY_INSTALL} && find . -type d -name __pycache__ -exec rm -rf {} \;
     cd ${CLOUDCOMPY_INSTDIR} && rm -f ${CLOUDCOMPY_TARFILE} &&\
     tar -cvJf ${CLOUDCOMPY_TARFILE} ${CLOUDCOMPY_INSTNAME}
 }
@@ -220,8 +223,7 @@ python_buildenv &&\
 cloudcompy_setenv && \
 cloudcompy_configure && \
 cloudcompy_build && \
+cloudcompy_tarfile && \
 cloudcompy_gen_wheel&& \
 cloudcompy_sign_wheel && \
 cloudcompy_test
-
-#cloudcompy_tarfile && \
