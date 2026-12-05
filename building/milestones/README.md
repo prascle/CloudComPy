@@ -17,6 +17,7 @@ is not tracked by git until Paul commits it.
 | `J3b.md` | J3b - docker plugin parity (Cork, MeshBoolean, Step), frozen mac scripts removed | done, merged (PR #13) |
 | `J3c1.md` | J3c1 - upstream candidates (PCV exceptions, extern template, OCCT 7.8+ DLLs, oneTBB) | done, merged (PR #14) |
 | `J3c2.md` | J3c2 - wheels matrix 3.11-3.15, manylinux_2_28 (C8) | done, merged (PR #15) |
+| `J3c3.md` | J3c3 - wheel layout everywhere, Windows import hang, bundle/doc decoupling, postInstall restructuration (C9) | done, PR #16 then direct pushes to master |
 
 ## J2b summary (as of 28/11/2026)
 
