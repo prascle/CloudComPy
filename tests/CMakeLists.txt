@@ -230,3 +230,7 @@ do_test(test059)
 do_test(test060)
 do_test(test061)
 
+# test061 (HoughNormals plugin): computation-heavy, measured 56 s on macOS
+# (13 s on Windows), above the global Dart TimeOut of 40 s: individual timeout.
+set_tests_properties(PYCC_test061 PROPERTIES TIMEOUT 80)
+
