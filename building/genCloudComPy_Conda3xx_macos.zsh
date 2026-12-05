@@ -165,13 +165,13 @@ cloudcompy_gen_wheel()
     conda deactivate
     source ${PYTHONVENV}/bin/activate
     echo "Python version: $(python --version)"
-    pip install build delocate wheel pkginfo
+    pip install build delocate wheel pkginfo twine
     cd ${CLOUDCOMPY_SRC}
     cp -f MacOS/pyproject.toml pyproject.toml
     cp -f MacOS/setup.py setup.py
     rm -rf build dist
     python -m build --wheel
-    delocate-wheel --ignore-missing-dependencies --no-sanitize-rpaths -v dist/*.whl
+    delocate-wheel --ignore-missing-dependencies -v dist/*.whl
     twine check dist/*.whl 
     deactivate
 }
