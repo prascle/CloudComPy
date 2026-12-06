@@ -43,6 +43,7 @@
 #include <ccRasterGrid.h>
 #include <ccRasterizeTool.h>
 #include <ccClipBox.h>
+#include <ccGBLSensor.h>
 #include <ManualSegmentationTools.h>
 #include <SimpleMesh.h>
 #include <ccMaterialSet.h>
@@ -68,6 +69,7 @@
 #include <exception>
 #include <set>
 #include <sstream>
+#include <memory>
 
 //Qt
 #include <QApplication>
@@ -285,6 +287,8 @@ pyCC* initCloudCompare()
 #endif
     	viewerPyApplication* app = new viewerPyApplication(pyCC_argc, pyCC_argv, true, appliDir);
     	//QApplication* app = new QApplication(pyCC_argc, pyCC_argv);
+        // Python API: no progress dialogs by default (see cc.setProgressDialogsDisabled)
+        ccGBLSensor::SetProgressDialogEnabled(false);
         s_pyCCInternals = new pyCC;
         s_pyCCInternals->m_silentMode = false;
         s_pyCCInternals->m_autoSaveMode = true;
@@ -3219,13 +3223,16 @@ public:
                     iso.createOnePixelBorder(grid.data(), params.startAltitude - 1.0);
                 }
 
-                ccProgressDialog pDlg(true, params.parentWidget);
-                pDlg.setMethodTitle(QObject::tr("Contour plot"));
-                pDlg.setInfo(QObject::tr("Levels: %1\nCells: %2 x %3").arg(levelCount).arg(rasterGrid->width).arg(rasterGrid->height));
-                pDlg.start();
-                pDlg.show();
-                QCoreApplication::processEvents();
-                CCCoreLib::NormalizedProgress nProgress(&pDlg, levelCount);
+                std::unique_ptr<ccProgressDialog> pDlg(params.parentWidget ? new ccProgressDialog(true, params.parentWidget) : nullptr);
+                if (pDlg)
+                {
+                    pDlg->setMethodTitle(QObject::tr("Contour plot"));
+                    pDlg->setInfo(QObject::tr("Levels: %1\nCells: %2 x %3").arg(levelCount).arg(rasterGrid->width).arg(rasterGrid->height));
+                    pDlg->start();
+                    pDlg->show();
+                    QCoreApplication::processEvents();
+                }
+                CCCoreLib::NormalizedProgress nProgress(pDlg.get(), levelCount);
 
                 for (double v = params.startAltitude; v <= params.maxAltitude; v += params.step)
                 {

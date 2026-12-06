@@ -36,6 +36,7 @@
 #include <ccHObjectCaster.h>
 #include <ccRasterGrid.h>
 #include <ccClipBox.h>
+#include <ccGBLSensor.h>
 #include <ccCommon.h>
 #include <AutoSegmentationTools.h>
 #include <ParallelSort.h>
@@ -95,6 +96,12 @@ void setTraces_py(bool isActive)
     {
         ccLogTrace::settrace(0);
     }
+}
+
+void setProgressDialogsDisabled_py(bool disabled)
+{
+    CCTRACE("setProgressDialogsDisabled");
+    ccGBLSensor::SetProgressDialogEnabled(!disabled);
 }
 
  void initCloudCompare_py()
@@ -2782,6 +2789,8 @@ PYBIND11_MODULE(_cloudComPy, m0)
     m0.def("initCC", &initCC_py, cloudComPy_initCC_doc);
 
     m0.def("setTraces", &setTraces_py, cloudComPy_setTraces_doc);
+
+    m0.def("setProgressDialogsDisabled", &setProgressDialogsDisabled_py, cloudComPy_setProgressDialogsDisabled_doc, py::arg("disabled")=true);
 
     m0.def("initCloudCompare", &initCloudCompare_py, cloudComPy_initCloudCompare_doc);
 
