@@ -125,6 +125,9 @@ set(PYTHONAPI_TEST_SCRIPTS
     test059.py
     test060.py
     test061.py
+    test062.py
+    test063.py
+    test064.py
     )
 
 # list of tests that may skip cleanly (conditional plugin or missing data):
@@ -136,6 +139,8 @@ set(PYTHONAPI_TEST_SKIPS
     test056.py
     test058.py
     test061.py
+    test062.py
+    test064.py
     )
 
 # list of tests with an individual timeout in seconds ("script:seconds"),

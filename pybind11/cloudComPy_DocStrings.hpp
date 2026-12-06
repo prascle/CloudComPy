@@ -212,6 +212,7 @@ Optional string extraData can also be used to filter (regular expression) the sc
 :param float,optional y: default 0
 :param float,optional z: default 0
 :param string,optional extraData: default empty string
+:param string,optional fileFilter: default empty string; name of the file filter to use, instead of the filter guessed from the file extension (e.g. "CSV matrix cloud (*.csv)\")
 
 :return: a tuple (list of meshes, list of clouds, file structure)
 :rtype: tuple

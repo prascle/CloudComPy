@@ -499,7 +499,8 @@ std::vector<QString>* exploreDB(ccHObject* db, std::vector<QString>* dbtext, int
 
 std::vector<ccHObject*> importFile(const char* filename, CC_SHIFT_MODE mode,
                                    double x, double y, double z,
-                                   const QString& extraData, std::vector<QString>* structure)
+                                   const QString& extraData, const QString& fileFilter,
+                                   std::vector<QString>* structure)
 {
     CCTRACE("Opening file: " << filename << " mode: " << mode
             << " x: " << x << " y: " << y << " z: " << z << " extraData: " << extraData.toStdString());
@@ -557,7 +558,7 @@ std::vector<ccHObject*> importFile(const char* filename, CC_SHIFT_MODE mode,
     }
     else
     {
-        db = FileIOFilter::LoadFromFile(fileName, capi->m_loadingParameters, result, QString());
+        db = FileIOFilter::LoadFromFile(fileName, capi->m_loadingParameters, result, fileFilter);
     }
 
     if (!db)

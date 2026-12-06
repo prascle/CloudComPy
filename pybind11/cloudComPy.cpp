@@ -184,14 +184,15 @@ py::tuple importFilePy(const char* filename,
     double x = 0,
     double y = 0,
     double z = 0,
-    QString extraData = QString())
+    QString extraData = QString(),
+    QString fileFilter = QString())
 {
     std::vector<ccMesh*> meshes;
     std::vector<ccPointCloud*> clouds;
     std::vector<ccPolyline*> polys;
     std::vector<ccFacet*> facets;
     std::vector<QString> structure;
-    std::vector<ccHObject*> entities = importFile(filename, mode, x, y, z, extraData, &structure);
+    std::vector<ccHObject*> entities = importFile(filename, mode, x, y, z, extraData, fileFilter, &structure);
     for( auto entity : entities)
     {
         ccMesh* mesh = ccHObjectCaster::ToMesh(entity);
@@ -2743,6 +2744,7 @@ PYBIND11_MODULE(_cloudComPy, m0)
 
     m0.def("importFile", &importFilePy,
            py::arg("filename"), py::arg("mode")=AUTO, py::arg("x")=0, py::arg("y")=0, py::arg("z")=0, py::arg("extraData")="",
+           py::arg("fileFilter")="",
            cloudComPy_importFile_doc);
 
     py::class_<ccPointCloudInterpolator::Parameters>(m0, "interpolatorParameters", cloudComPy_interpolatorParameters_doc)
