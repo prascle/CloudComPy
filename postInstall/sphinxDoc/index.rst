@@ -76,3 +76,4 @@ cloudComPy: a Python interface for CloudCompare
    :caption: Indices and tables
 
    tables.rst
+   apiCoverage.rst

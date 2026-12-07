@@ -24,6 +24,7 @@ message(STATUS "cloudComPy postInstall (bundle and Sphinx doc generation)")
 # --- Sphinx Documentation
 
 set(RSTFILES
+    sphinxDoc/apiCoverage.rst
     sphinxDoc/Canupo.rst
     sphinxDoc/ccFacet.rst
     sphinxDoc/ccMesh.rst
