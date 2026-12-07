@@ -93,16 +93,17 @@ make -C "${BUILD}" -j"${NBTHREADS}"
 echo "# --- installation ---"
 make -C "${BUILD}" install
 
-echo "# --- smoke test: import cloudComPy ---"
+echo "# --- smoke test: cloudComPy etendu (import + nuage ~100k points) ---"
 cd "${INSTALL}"
 chmod +x cloudComPy/envCloudComPy.sh
 . cloudComPy/envCloudComPy.sh activate
 export QT_QPA_PLATFORM=offscreen
-python3 - <<'PYEOF'
-import cloudComPy as cc
-# l import de cloudComPy execute deja l initialisation (initCC) et le chargement
-# des plugins CloudCompare (cf. pybind11/__init__-Linux.py.in)
-print("cloudComPy import et init OK:", cc.__file__)
-PYEOF
+# J4c-01 : smoke etendu, script UNIQUE building/smoke_cloud_test.py partage
+# avec Windows et macOS (acte DJ4c-1) : import + synthese autonome d un
+# nuage ~100000 points, import, normales, export/re-import .bin.
+# CLOUDCOMPY_TEST_HEADLESS=1 : variable dediee aux skips viewer test051/057
+# (DJ4c-3) ; sans effet sur le smoke, prepare le run ctest de j4c-03.
+export CLOUDCOMPY_TEST_HEADLESS=1
+python3 "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
 
 echo "# --- J1a: build leger termine avec succes ---"

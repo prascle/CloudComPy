@@ -163,7 +163,14 @@ if (-not (Test-Path (Join-Path $pkg "Qt6Core.dll"))) { throw "Qt6Core.dll absent
 # meme processus (double initialisation native : segfault 0xC0000005).
 $env:PYTHONPATH = $INSTALL
 $env:QT_QPA_PLATFORM = "offscreen"
-$smoke = Join-Path $BUILD "smoke_test_ci.py"
+# J4c-02 : variable dediee aux skips viewer test051/057 (DJ4c-3) ; sans
+# effet sur le smoke, prepare le run ctest de j4c-03.
+$env:CLOUDCOMPY_TEST_HEADLESS = "1"
+# J4c-01 : smoke etendu, script UNIQUE building\smoke_cloud_test.py partage
+# avec Linux et macOS (acte DJ4c-1) : import + nuage ~100000 points, normales,
+# export/re-import .bin. Le faulthandler (dump 60 s) est embarque dans le
+# script, le chien de garde 10 min reste ici.
+$smoke = Join-Path $ROOT "building\smoke_cloud_test.py"
 $smokeOut = Join-Path $BUILD "smoke_test_ci.out"
 $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
 # J3c3 : RESOLU (runs j3c3-19 a 21), fix produit en j3c3-23. Le gel du smoke
@@ -178,16 +185,7 @@ $smokeErr = Join-Path $BUILD "smoke_test_ci.err"
 # contient deux Qt (qt-main 5.15 -> Library\plugins, qt6-main ->
 # Library\lib\qt6\plugins) : deriver la source depuis le Qt6Core.dll du build
 # evite de copier les plugins Qt5, refuses par le Qt6 du package.
-Set-Content -Path $smoke -Value @(
-    "import faulthandler",
-    "faulthandler.dump_traceback_later(60, repeat=True)",
-    "import cloudComPy as cc",
-    "faulthandler.cancel_dump_traceback_later()",
-    "print(cc._cloudComPy.__file__, flush=True)",
-    "print(cc.getScalarType(), flush=True)",
-    "print('IMPORT OK', flush=True)"
-)
-Write-Host "# --- smoke test : import cloudComPy (watchdog 10 min) ---"
+Write-Host "# --- smoke test : cloudComPy etendu, import + nuage ~100k points (watchdog 10 min) ---"
 $proc = Start-Process -FilePath "python" -ArgumentList "-u", "`"$smoke`"" -NoNewWindow -PassThru `
     -RedirectStandardOutput $smokeOut -RedirectStandardError $smokeErr
 if (-not $proc.WaitForExit(600000)) {

@@ -348,14 +348,14 @@ DYLD_PRINT_LIBRARIES=1 python -c "import cloudComPy" >/tmp/dyld_trace.log 2>&1 |
 echo "lignes de trace : $(wc -l < /tmp/dyld_trace.log)"
 grep -n -i -B3 "omp" /tmp/dyld_trace.log | head -80 || true
 echo "### fin trace omp"
-python - <<'PYEOF'
-print("etape 1 : import du package cloudComPy", flush=True)
-import cloudComPy as cc
-# l'import de cloudComPy execute deja l'initialisation (initCC) et le chargement
-# des plugins CloudCompare (cf. pybind11/__init__-macOS.py.in)
-print("etape 2 : verification d'un plugin natif", flush=True)
-print("PCL charge :", cc.isPluginPCL())
-print("cloudComPy import et init OK:", cc.__file__, flush=True)
-PYEOF
+# J4c-01 : smoke etendu, script UNIQUE building/smoke_cloud_test.py partage
+# avec Linux et Windows (acte DJ4c-1) : import + synthese autonome d un
+# nuage ~100000 points, normales, export/re-import .bin ; le diagnostic du
+# plugin PCL est embarque dans le script commun.
+# QT_QPA_PLATFORM non force (cocoa, cf. ci-dessus).
+# CLOUDCOMPY_TEST_HEADLESS=1 : variable dediee aux skips viewer test051/057
+# (DJ4c-3) ; sans effet sur le smoke, prepare le run ctest de j4c-03.
+export CLOUDCOMPY_TEST_HEADLESS=1
+python "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
 
 echo "# --- J1b macOS : build leger termine avec succes ---"
