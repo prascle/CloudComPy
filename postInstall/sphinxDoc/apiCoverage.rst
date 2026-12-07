@@ -30,7 +30,7 @@ Canupo
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; Classify; test046
@@ -40,7 +40,7 @@ CORE_CLOUD_SOURCES
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; MSC_FILE; -
@@ -57,7 +57,7 @@ cloudComPy
 ~~~~ 71 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; addToRenderScene; test051, test057
@@ -136,7 +136,7 @@ BoxNeighbourhood
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; axes; -
@@ -148,7 +148,7 @@ CC_DIRECTION
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; X; -
@@ -159,7 +159,7 @@ CC_FILE_ERROR
 ~~~~ 18 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; CC_FERR_BAD_ARGUMENT; -
@@ -185,7 +185,7 @@ CC_SENSOR_TYPE
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; GROUND_BASED_LIDAR; test041
@@ -195,7 +195,7 @@ CC_SHIFT_MODE
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; AUTO; test062
@@ -207,7 +207,7 @@ CC_TYPES
 ~~~~ 41 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; ARRAY; -
@@ -256,7 +256,7 @@ ccBBox
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; maxCorner; test026, test038
@@ -266,7 +266,7 @@ ccBox
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getDimensions; test063
@@ -276,7 +276,7 @@ ccColorScale
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getName; test001*, test002*, test003*, test007*, test009*, test011*, test014*, test018*, test035*, test038*, test041*, test060*, test063*
@@ -289,7 +289,7 @@ ccColorScalesManager
 ~~~~ 6 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addScale; -
@@ -303,7 +303,7 @@ ccCone
 ~~~~ 12 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getBottomCenter; test063
@@ -323,7 +323,7 @@ ccCylinder
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; setRadius; test063
@@ -332,7 +332,7 @@ ccFacet
 ~~~~ 16 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; clone; test063
@@ -356,7 +356,7 @@ ccGBLSensor
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getType; test041*, test063*
@@ -366,7 +366,7 @@ ccGenericMesh
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; computeMeshArea; test055
@@ -377,7 +377,7 @@ ccGenericPointCloud
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; computeOctree; test013, test016
@@ -389,7 +389,7 @@ ccGenericPrimitive
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getTransformation; test012*, test035*, test038*
@@ -399,7 +399,7 @@ ccGLMatrix
 ~~~~ 10 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; FromToRotation; test026
@@ -417,7 +417,7 @@ ccGLMatrixd
 ~~~~ 10 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; FromToRotation; test026
@@ -435,7 +435,7 @@ ccGLMatrixParams1_double
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; alpha_rad; test026*, test041*, test058*
@@ -446,7 +446,7 @@ ccGLMatrixParams1_float
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; alpha_rad; test026*, test041*, test058*
@@ -457,7 +457,7 @@ ccGLMatrixParams2_double
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; phi_rad; test026*
@@ -469,7 +469,7 @@ ccGLMatrixParams2_float
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; phi_rad; test026*
@@ -481,7 +481,7 @@ ccGLMatrixTpl_double
 ~~~~ 18 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; clearTranslation; -
@@ -507,7 +507,7 @@ ccGLMatrixTpl_float
 ~~~~ 19 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; clearTranslation; -
@@ -534,7 +534,7 @@ ccHObject
 ~~~~ 23 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addChild; test020, test026, test027, test055
@@ -565,7 +565,7 @@ ccMesh
 ~~~~ 23 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; applyRigidTransformation; test010*, test011, test012*, test026*, test027*, test038*, test059*, test060*
@@ -596,7 +596,7 @@ ccPlane
 ~~~~ 6 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getCenter; test021*
@@ -610,7 +610,7 @@ ccPointCloud
 ~~~~ 67 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addScalarField; test017, test019, test030, test045, test063
@@ -685,7 +685,7 @@ ccPolyline
 ~~~~ 10 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; computeLength; test007
@@ -703,7 +703,7 @@ ccScalarField
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; isSerializable; test063
@@ -713,7 +713,7 @@ ccSensor
 ~~~~ 7 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addPosition; test063
@@ -728,7 +728,7 @@ ccShiftedObject
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getGlobalScale; -
@@ -741,7 +741,7 @@ ccSphere
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getRadius; test035, test063
@@ -751,7 +751,7 @@ ccSubMesh
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getAssociatedCloud; test009*, test011*, test016*, test019*, test020*, test026*, test032*, test040*, test055*, test060*, test063*, test064*
@@ -764,7 +764,7 @@ CellDescriptor
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; center; test016*
@@ -774,7 +774,7 @@ CLONE_WARNINGS
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; WRN_OUT_OF_MEM_FOR_COLORS; -
@@ -786,7 +786,7 @@ Cloud2CloudDistancesComputationParams
 ~~~~ 13 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; CPSet; -
@@ -807,7 +807,7 @@ Cloud2MeshDistancesComputationParams
 ~~~~ 8 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; CPSet; -
@@ -823,7 +823,7 @@ CloudSamplingTools
 ~~~~ 8 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     static; noiseFilter; test019
@@ -839,7 +839,7 @@ CONVERGENCE_TYPE
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; MAX_ERROR_CONVERGENCE; -
@@ -849,7 +849,7 @@ CurvatureType
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; GAUSSIAN_CURV; test003, test024
@@ -860,7 +860,7 @@ CylindricalNeighbourhood
 ~~~~ 6 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; center; test016
@@ -874,7 +874,7 @@ DEFAULT_SCALES
 ~~~~ 16 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; ABS_NORM_GREY; -
@@ -898,7 +898,7 @@ Density
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DENSITY_2D; test024
@@ -909,7 +909,7 @@ DEPENDENCY_FLAGS
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DP_DELETE_OTHER; -
@@ -922,7 +922,7 @@ DgmOctree
 ~~~~ 32 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; computeCellCenter; test016
@@ -962,7 +962,7 @@ DistanceComputationTools
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     static; computeApproxCloud2CloudDistance; test009, test010
@@ -975,7 +975,7 @@ EdgeConnectivityStats
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; edgesCount; test055
@@ -987,7 +987,7 @@ EmptyCellFillOption
 ~~~~ 7 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; FILL_AVERAGE_HEIGHT; -
@@ -1002,7 +1002,7 @@ EnvelopeType
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; ENV_FULL; -
@@ -1013,7 +1013,7 @@ ErrorCode
 ~~~~ 8 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; InvalidInput; -
@@ -1029,7 +1029,7 @@ ExportableFields
 ~~~~ 8 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; PER_CELL_AVG_HEIGHT; -
@@ -1045,7 +1045,7 @@ GenericIndexedMesh
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; getTriangleVertIndexes; test011*, test060*
@@ -1054,7 +1054,7 @@ GeometricalAnalysisTools
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     static; FlagDuplicatePoints; test019
@@ -1063,7 +1063,7 @@ GeomFeature
 ~~~~ 14 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; Anisotropy; test024
@@ -1085,7 +1085,7 @@ ICPres
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; aligned; test010
@@ -1098,7 +1098,7 @@ IndexAndCode
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; theCode; test016
@@ -1109,7 +1109,7 @@ INTERPOL_ALGO
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; AVERAGE; -
@@ -1120,7 +1120,7 @@ INTERPOL_METHOD
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; K_NEAREST_NEIGHBORS; -
@@ -1131,7 +1131,7 @@ interpolatorParameters
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; algos; test044
@@ -1144,7 +1144,7 @@ LOCAL_MODEL_TYPES
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; LS; -
@@ -1156,7 +1156,7 @@ NearestNeighboursSearchStruct
 ~~~~ 10 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; alreadyVisitedNeighbourhoodSize; -
@@ -1174,7 +1174,7 @@ normalMatching
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DOUBLE_SIDED_NORMALS; -
@@ -1186,7 +1186,7 @@ Orientation
 ~~~~ 14 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; MINUS_BARYCENTER; -
@@ -1208,7 +1208,7 @@ PointCloudTpl_ccGenericPointCloud_QString
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addPoint; test026
@@ -1221,7 +1221,7 @@ PointDescriptor
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; point; test016
@@ -1232,7 +1232,7 @@ Polyline
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; isClosed; test007
@@ -1242,7 +1242,7 @@ ProgressiveCylindricalNeighbourhood
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; currentHalfLength; -
@@ -1254,7 +1254,7 @@ ProjectionType
 ~~~~ 6 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; INVALID_PROJECTION_TYPE; -
@@ -1268,7 +1268,7 @@ QColor
 ~~~~ 87 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; alpha; test028
@@ -1363,7 +1363,7 @@ QColorSpec
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; Cmyk; test028
@@ -1376,7 +1376,7 @@ QRgba64
 ~~~~ 24 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; alpha; test028
@@ -1408,7 +1408,7 @@ ReferenceCloud
 ~~~~ 18 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addPointIndex; test026, test027, test055
@@ -1434,7 +1434,7 @@ ReportInfoVol
 ~~~~ 8 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; addedVolume; test023
@@ -1450,7 +1450,7 @@ RESAMPLING_CELL_METHOD
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; CELL_CENTER; test019
@@ -1460,7 +1460,7 @@ ROTATION_ORDER
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; PITCH_THEN_YAW; -
@@ -1470,7 +1470,7 @@ ScalarField
 ~~~~ 20 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; addElement; test063
@@ -1498,7 +1498,7 @@ SFModulationParams
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; a; -
@@ -1509,7 +1509,7 @@ SUBSAMPLING_CELL_METHOD
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; NEAREST_POINT_TO_CELL_CENTER; test019
@@ -1519,7 +1519,7 @@ TRANSFORMATION_FILTERS
 ~~~~ 9 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; SKIP_NONE; -
@@ -1536,7 +1536,7 @@ TRIANGULATION_TYPES
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DELAUNAY_2D_AXIS_ALIGNED; test011, test014, test015, test020, test039, test040, test055, test063
@@ -1551,7 +1551,7 @@ Cork
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; initTrace_Cork; -
@@ -1560,7 +1560,7 @@ Cork
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     static; compute; test038*, test056
@@ -1569,7 +1569,7 @@ CSG_OPERATION
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DIFF; test056*
@@ -1586,7 +1586,7 @@ CSF
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeCSF; test043
@@ -1601,7 +1601,7 @@ HoughNormals
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeHoughNormals; test061
@@ -1616,7 +1616,7 @@ HPR
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeHPR; test033
@@ -1631,7 +1631,7 @@ M3C2
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeM3C2; test030
@@ -1647,7 +1647,7 @@ MeshBoolean
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeMeshBoolean; test034
@@ -1657,7 +1657,7 @@ CSG_OPERATION
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DIFF; test056*
@@ -1674,7 +1674,7 @@ PCL
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; initTrace_PCL; -
@@ -1683,7 +1683,7 @@ FastGlobalRegistrationFilter
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; compute; test038, test056*
@@ -1695,7 +1695,7 @@ MLSSmoothingUpsampling
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; compute; test038, test056*
@@ -1706,7 +1706,7 @@ NormalEstimation
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; compute; test038, test056*
@@ -1721,7 +1721,7 @@ PCV
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeShadeVIS; test032
@@ -1736,7 +1736,7 @@ PoissonRecon
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; initTrace_PoissonRecon; -
@@ -1745,7 +1745,7 @@ BoundaryType
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; DIRICHLET; -
@@ -1756,7 +1756,7 @@ PR
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     static; PoissonReconstruction; test053
@@ -1770,7 +1770,7 @@ RANSAC_SD
 ~~~~ 2 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; computeRANSAC_SD; test035
@@ -1780,7 +1780,7 @@ RANSAC_PRIMITIVE_TYPES
 ~~~~ 5 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; RPT_CONE; test063
@@ -1793,7 +1793,7 @@ RansacParams
 ~~~~ 24 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     attribute; allowFitting; -
@@ -1830,7 +1830,7 @@ SRA
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     function; exportMapAsCloud; test045
@@ -1842,7 +1842,7 @@ EmptyCellFillOption
 ~~~~ 3 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; FILL_INTERPOLATE; -
@@ -1853,7 +1853,7 @@ FillStrategyType
 ~~~~ 4 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     member; FILL_STRAT_AVG_DIST; -
@@ -1865,7 +1865,7 @@ qSRA
 ~~~~ 1 members
 
 .. csv-table::
-    :header: "kind", "member", "covered by tests"
+    :header: "kind";"member";"covered by tests"
     :delim: ;
 
     method; doComputeRadialDists; test045

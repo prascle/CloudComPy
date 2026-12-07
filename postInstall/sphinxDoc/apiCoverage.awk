@@ -230,7 +230,7 @@ END {
             print cls[i];
             printf "~~~~ %d members\n\n", clsTot[mod[i], cls[i]];
             print ".. csv-table::";
-            print "    :header: \"kind\", \"member\", \"covered by tests\"";
+            print "    :header: \"kind\";\"member\";\"covered by tests\"";
             print "    :delim: ;";
             print "";
             curcls = cls[i];
