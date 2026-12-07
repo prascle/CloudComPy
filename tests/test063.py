@@ -39,7 +39,7 @@ sf = cc.ccScalarField("sfTest")
 if not sf.isSerializable():
     raise RuntimeError
 n = 5
-sf.resizeSafe(n)
+sf.resizeSafe(n, False, 0.)
 sf.fromNpArrayCopyFloat(np.arange(n, dtype=np.float32), 0.)
 if sf.currentSize() != n:
     raise RuntimeError
@@ -144,8 +144,8 @@ if not math.isclose(cylinder.getBottomRadius(), 1.5, abs_tol=1.e-6):
     raise RuntimeError
 
 plane = cc.ccPlane(3.0, 4.0)
-plane.setXWidth(5.0)
-plane.setYWidth(6.0)
+plane.setXWidth(5.0, True)
+plane.setYWidth(6.0, True)
 verts = plane.getAssociatedCloud().toNpArrayCopy()
 if verts.shape != (4, 3):
     raise RuntimeError
