@@ -28,7 +28,7 @@
 #  - PYTHONAPI_TRACES=ON obligatoire: le main.cpp de CloudCompare patche appelle
 #    ccLogTrace::settrace() sans garde #ifdef (declared seulement si _PYTHONAPI_DEBUG_)
 #  - pas de generation de documentation
-#  - smoke test d'import a la place de la batterie complete de tests
+#  - smoke test etendu (j4c-01) puis suite ctest sur l arbre installe (j4c-03)
 #
 # Variables d'environnement (optionnelles):
 #  CLOUDCOMPARE_VERSION : version CloudCompare pour la doc, defaut "2.14.beta"
@@ -105,5 +105,29 @@ export QT_QPA_PLATFORM=offscreen
 # (DJ4c-3) ; sans effet sur le smoke, prepare le run ctest de j4c-03.
 export CLOUDCOMPY_TEST_HEADLESS=1
 python3 "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
+
+echo "# --- j4c-03 : suite de tests ctest sur l arbre installe ---"
+# Scripts, gendata et DartTestfile installes par j4a-02 dans
+# cloudComPy/doc/PythonAPI_test : le ctest CI consomme la meme source que
+# la validation locale (DJ4c-2 : ctest avec exclusions, pas d orchestrateur
+# parallele, DJ4-5 ecarte). Environnement herite du smoke : envCloudComPy
+# actif (PYTHONPATH=$INSTALL), QT_QPA_PLATFORM=offscreen,
+# CLOUDCOMPY_TEST_HEADLESS=1 : test051/test057 skippent proprement (viewer
+# hors CI, DJ4c-3), Cork/MeshBoolean absents du panel lean -> test034/056
+# skippent par le meme mecanisme (voulu, matrice j4b-01).
+TESTDIR="${INSTALL}/cloudComPy/doc/PythonAPI_test"
+# DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
+# serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
+# j4a-02 (test061 : 80 s) reste prioritaire sur le TimeOut global.
+sed -i 's/^TimeOut: 40/TimeOut: 900/' "${TESTDIR}/DartConfiguration.tcl"
+# ctest ne lit que CTestTestfile.cmake : sur Unix le testfile installe
+# s appelle DartTestfile.txt (compat Dart historique ; le renommage
+# CTestTestfile.cmake est reserve a WIN32 dans tests/CMakeLists.txt).
+cp "${TESTDIR}/DartTestfile.txt" "${TESTDIR}/CTestTestfile.cmake"
+# les commandes du testfile sont relatives ("execTest.sh") : ctest les
+# resout par PATH, pas par le repertoire de travail.
+cd "${TESTDIR}"
+export PATH="${TESTDIR}:${PATH}"
+ctest -E "PYCC_test051|PYCC_test057" --output-on-failure
 
 echo "# --- J1a: build leger termine avec succes ---"

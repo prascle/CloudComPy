@@ -29,7 +29,7 @@
 #    les plugins qui les exigent sont desactives (QCORK, QFBX, QMESH_BOOLEAN, QRDB)
 #  - BUILD_REFERENCE_DOC=0 : pas de generation de documentation
 #  - pas de signature/notarisation du wheel (pas de certificat en CI)
-#  - smoke test d'import (wheel installe dans un venv vierge) a la place des tests
+#  - smoke test etendu (j4c-01) puis suite ctest sur le wheel installe (j4c-03)
 #  - l'install va dans ../installConda/CloudComPy_PyPI, comme l'attend MacOS/pyproject.toml
 #
 # Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312).
@@ -357,5 +357,30 @@ echo "### fin trace omp"
 # (DJ4c-3) ; sans effet sur le smoke, prepare le run ctest de j4c-03.
 export CLOUDCOMPY_TEST_HEADLESS=1
 python "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
+
+echo "# --- j4c-03 : suite de tests ctest sur le wheel installe ---"
+# Scripts, gendata et DartTestfile embarques dans le wheel (installes par
+# j4a-02 dans cloudComPy/doc/PythonAPI_test) : le ctest CI consomme la meme
+# source que la validation locale (DJ4c-2 : ctest avec exclusions, DJ4-5
+# ecarte), sur l artefact livre lui-meme (wheel installe dans venv-test).
+# Le venv-test est encore actif : python3 = venv-test, import cloudComPy =
+# wheel (prouve par le smoke). CLOUDCOMPY_TEST_HEADLESS=1 : test051/057
+# skippent proprement (viewer hors CI, DJ4c-3) ; Cork/MeshBoolean absents
+# du panel lean -> test034/056 skippent par le meme mecanisme (j4b-01).
+# QT_QPA_PLATFORM non force (cocoa, cf. ci-dessus).
+TESTDIR="${SP}/cloudComPy/doc/PythonAPI_test"
+# DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
+# serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
+# j4a-02 (test061 : 80 s) reste prioritaire sur le TimeOut global.
+sed -i '' 's/^TimeOut: 40/TimeOut: 900/' "${TESTDIR}/DartConfiguration.tcl"
+# ctest ne lit que CTestTestfile.cmake : sur Unix le testfile installe
+# s appelle DartTestfile.txt (compat Dart historique ; le renommage
+# CTestTestfile.cmake est reserve a WIN32 dans tests/CMakeLists.txt).
+cp "${TESTDIR}/DartTestfile.txt" "${TESTDIR}/CTestTestfile.cmake"
+# les commandes du testfile sont relatives ("execTest.sh") : ctest les
+# resout par PATH, pas par le repertoire de travail.
+export PATH="${TESTDIR}:${PATH}"
+cd "${TESTDIR}"
+ctest -E "PYCC_test051|PYCC_test057" --output-on-failure
 
 echo "# --- J1b macOS : build leger termine avec succes ---"

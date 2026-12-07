@@ -8,8 +8,8 @@
 #    tourne (porte par BUILD_PYPI depuis j3c3-23)
 #  - BUILD_PYPI=1 comme build.ps1 (preset wheel-windows) : le CMake installe le pyd,
 #    envCloudComPy.bat et les wrappers de plugins directement dans le package
-#  - pas de packaging wheel/7z ni de batterie CTest : pris en charge par le workflow
-#  - smoke test d'import a la place des tests complets
+#  - pas de packaging wheel/7z : pris en charge par le workflow
+#  - smoke test etendu (j4c-01) puis suite ctest sur l arbre installe (j4c-03)
 #  - INSTALL_PREREQUISITE_LIBRARIES=0 comme build.ps1 (prerequis fournis par l'environnement Conda)
 #
 # Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312)
@@ -121,7 +121,7 @@ Write-Host "# --- installation ---"
 & cmake --install $BUILD
 if ($LASTEXITCODE -ne 0) { throw "echec de l'installation" }
 
-Write-Host "# --- smoke test : import cloudComPy ---"
+Write-Host "# --- smoke test : cloudComPy etendu (j4c-01) ---"
 # __init__-Windows.py est concu pour le layout wheel : le package cloudComPy doit
 # contenir le runtime complet (pyd, CloudCompare.exe, dll CloudCompare, plugins\,
 # dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
@@ -202,5 +202,29 @@ Get-Content $smokeOut -ErrorAction Ignore
 Write-Host "--- stderr ---"
 Get-Content $smokeErr -ErrorAction Ignore
 if ($proc.ExitCode -ne 0) { throw "echec du smoke test d'import cloudComPy (code $($proc.ExitCode))" }
+
+Write-Host "# --- j4c-03 : suite de tests ctest sur l arbre installe ---"
+# Scripts, gendata et DartTestfile installes par j4a-02 dans
+# cloudComPy\doc\PythonAPI_test : le ctest CI consomme la meme source que
+# la validation locale (DJ4c-2 : ctest avec exclusions, DJ4-5 ecarte).
+# Environnement herite du smoke : PYTHONPATH=$INSTALL rend le package
+# importable (les dll sont chargees par le package lui-meme, le chargeur
+# Windows ne cherchant pas le dossier du pyd), QT_QPA_PLATFORM=offscreen,
+# CLOUDCOMPY_TEST_HEADLESS=1 : test051/test057 skippent proprement
+# (viewer hors CI, DJ4c-3) ; Cork/MeshBoolean absents du panel lean ->
+# test034/056 skippent par le meme mecanisme (voulu, matrice j4b-01).
+$testDir = Join-Path $INSTALL "cloudComPy\doc\PythonAPI_test"
+# DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
+# serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
+# j4a-02 (test061 : 80 s) reste prioritaire sur le TimeOut global.
+$dartCfg = Join-Path $testDir "DartConfiguration.tcl"
+(Get-Content $dartCfg) -replace "^TimeOut: 40", "TimeOut: 900" | Set-Content $dartCfg
+# Windows : le testfile installe est deja renomme CTestTestfile.cmake
+# (branche WIN32 de tests/CMakeLists.txt), pas de copie necessaire. Les
+# commandes "execTest.bat" resoulent par le repertoire de travail puis par
+# PATH.
+$env:PATH = "$testDir;$env:PATH"
+& ctest --test-dir $testDir -E "PYCC_test051|PYCC_test057" --output-on-failure
+if ($LASTEXITCODE -ne 0) { throw "echec de la suite ctest (code $LASTEXITCODE)" }
 
 Write-Host "# --- J1b Windows : build leger termine avec succes ---"
