@@ -121,6 +121,6 @@ def createSymbolicLinks():
         command += "cd %s ;" % mpath
         command += "cd ../CloudCompare/plugins ;"
         command += "rm -f *.so ;"
-        command += 'find . -name "*.so" -exec ln -s {} . \;'
+        command += 'find . -name "*.so" -exec ln -s {} . \\;'
         print(command)
         p = subprocess.Popen(command, shell=True)
