@@ -240,7 +240,7 @@ int computeCloud2CloudDistances_py( CCCoreLib::GenericIndexedCloudPersist* compa
     {
         sfi->computeMinAndMax();
         sfi->setName(sfNames[i]);
-        int isf = compCloud->addScalarField(sfi);
+        int isf = compCloud->addScalarField(ccScalarField::Shared(sfi));
         params.splitDistances[i] = nullptr;
     }
     return 1;
@@ -496,7 +496,6 @@ bool setSplitDistances(CCCoreLib::DistanceComputationTools::Cloud2CloudDistances
         ccScalarField* sfDim = new ccScalarField();
         if (sfDim->resizeSafe(count))
         {
-            sfDim->link();
             self.splitDistances[j] = sfDim;
         }
         else
@@ -513,7 +512,7 @@ bool setSplitDistances(CCCoreLib::DistanceComputationTools::Cloud2CloudDistances
         {
             if (self.splitDistances[j])
             {
-                self.splitDistances[j]->release();
+                delete self.splitDistances[j];
                 self.splitDistances[j] = nullptr;
             }
         }

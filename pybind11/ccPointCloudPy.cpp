@@ -721,7 +721,7 @@ bool sfFromColor_py(ccPointCloud &self, bool exportR, bool exportG, bool exportB
     {
         if (sf && !sf->reserveSafe(count))
         {
-            sf->release();
+            delete sf;
             sf = nullptr;
         }
     }
@@ -755,10 +755,10 @@ bool sfFromColor_py(ccPointCloud &self, bool exportR, bool exportG, bool exportB
         int sfIdx = self.getScalarFieldIndexByName(sf->getName());
         if (sfIdx >= 0)
             self.deleteScalarField(sfIdx);
-        sfIdx = self.addScalarField(sf);
+        sfIdx = self.addScalarField(ccScalarField::Shared(sf));
         if (sfIdx < 0)
         {
-            sf->release();
+            // the scalar field is deleted by the shared pointer if the cloud has not taken it
             sf = nullptr;
         }
     }
