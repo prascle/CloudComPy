@@ -1,14 +1,13 @@
 # Milestone J4c: the test suite in CI on the three OS
 
 Third sub-milestone of J4 (tests and coverage, opened 05/12/2026 after the
-J3 closure). J4a (reliability of the existing tests) and J4b (coverage:
-tests 062/063/064, the apiCoverage table) used the canvas
-"j4-tests-couverture" as their milestone document; this file closes J4c
-(run of the suite in CI) and records the J4 state for the repo.
-
-Working document: canvas "j4-tests-couverture" (decisions DJ4-1 to DJ4c-8,
-decisions and run history). Long-term memory: the Vibe Knowledge topic
-"cloudcompy" (entries j4a-*, j4b-*, j4c-*).
+J3 closure). J4a (reliability of the existing tests, `J4a.md`) and J4b
+(coverage: tests 062/063/064, the apiCoverage table, `J4b.md`) preceded it;
+this file closes J4c (run of the suite in CI) and records the J4 state for
+the repo. The canvas "j4-tests-couverture" remains the working document
+(decisions DJ4-1 to DJ4c-8, decisions and run history), and the Vibe
+Knowledge topic "cloudcompy" (entries j4a-*, j4b-*, j4c-*) the long-term
+memory.
 
 ## Scope
 
