@@ -125,10 +125,11 @@
       "inherits": [ "ci-common", "ci-lean-plugin-panel" ],
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-ci",
-      "description": "J2b : famille CI Windows (building/ci_windows_lean.ps1, audit famille W). INSTALL_PREREQUISITE_LIBRARIES=0 (D13 : court-circuite les noms de DLL OCCT pre-7.8 dans pybind11/CMakeLists.txt). Qt6_DIR/CMAKE_PREFIX_PATH/CONDA_* : cote script (chemins machine).",
+      "description": "J2b : famille CI Windows (building/ci_windows_lean.ps1, audit famille W). INSTALL_PREREQUISITE_LIBRARIES=0 (D13 : court-circuite les noms de DLL OCCT pre-7.8 dans pybind11/CMakeLists.txt). Qt6_DIR/CMAKE_PREFIX_PATH/CONDA_* : cote script (chemins machine). J4d : 3DMASC OFF (le check amont OpenCV_WORLD_DLL, resync 2.14, exige le build officiel OpenCV world, incompatible avec l OpenCV conda modulaire headless) ; le panel lean commun Windows/macOS le garde pour macOS (branche WIN32 inerte).",
       "cacheVariables": {
         "CMAKE_SHARED_LINKER_FLAGS": "/machine:x64",
-        "INSTALL_PREREQUISITE_LIBRARIES": false
+        "INSTALL_PREREQUISITE_LIBRARIES": false,
+        "PLUGIN_STANDARD_3DMASC": false
       }
     },
     {
@@ -227,10 +228,11 @@
     {
       "name": "legacy-windows",
       "inherits": [ "prod-common", "prod-plugin-panel" ],
-      "description": "J2c : famille production Windows legacy (build.ps1 hors BUILD_PYPI, audit famille B) : /machine:x64 /FORCE:MULTIPLE (vrai LNK2005 historique, jamais retirer sans experimentation), INSTALL_PREREQUISITE_LIBRARIES=0 (D13). Qt6_DIR/CMAKE_PREFIX_PATH/conda et SDK externes : cote script.",
+      "description": "J2c : famille production Windows legacy (build.ps1 hors BUILD_PYPI, audit famille B) : /machine:x64 /FORCE:MULTIPLE (vrai LNK2005 historique, jamais retirer sans experimentation), INSTALL_PREREQUISITE_LIBRARIES=0 (D13). Qt6_DIR/CMAKE_PREFIX_PATH/conda et SDK externes : cote script. J4d : 3DMASC OFF (check amont OpenCV_WORLD_DLL, resync 2.14, incompatible OpenCV conda modulaire) ; couvre wheel-windows par heritage, a reactiver ulterieurement.",
       "cacheVariables": {
         "CMAKE_SHARED_LINKER_FLAGS": "/machine:x64 /FORCE:MULTIPLE",
-        "INSTALL_PREREQUISITE_LIBRARIES": false
+        "INSTALL_PREREQUISITE_LIBRARIES": false,
+        "PLUGIN_STANDARD_3DMASC": false
       }
     },
     {
