@@ -5,6 +5,11 @@ name: build-check (J1a)
 # J4c-04 : steps separees par etage du script ci_linux_lean.sh (build puis
 # smoke). Sur une PR, la suite ctest (j4c-03) est reservee au workflow
 # build-binaries sur master : ici build + smoke suffisent (decision du 08/12).
+# J4c-05 : le workflow_dispatch manuel peut activer (1) la suite ctest
+# (run_tests), (2) un build+run sous AddressSanitizer (asan, diagnostic du
+# segfault test035 sous Windows : le heap glibc tolere le debordement que
+# le heap MSVC sanctionne), (3) un filtre ctest -R (ctest_filter, ex.
+# PYCC_test035). PR et push restent inchanges.
 
 on:
   pull_request:
@@ -21,6 +26,19 @@ on:
       - 'doc/**'
       - 'sphinxDoc/**'
   workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'Run the ctest suite (j4c-03) in addition to build+smoke'
+        type: boolean
+        default: false
+      asan:
+        description: 'Linux build and run under AddressSanitizer (j4c-05 diagnostic)'
+        type: boolean
+        default: false
+      ctest_filter:
+        description: 'ctest -R filter for the suite (e.g. PYCC_test035), empty = full suite'
+        type: string
+        default: ''
 
 jobs:
   build-linux:
@@ -54,6 +72,8 @@ jobs:
 
       - name: Build (configuration, compilation, installation)
         shell: bash -l {0}
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
@@ -61,10 +81,23 @@ jobs:
 
       - name: Smoke test (cloudComPy etendu, j4c-01)
         shell: bash -l {0}
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
           bash building/ci_linux_lean.sh smoke
+
+      - name: Suite de tests ctest (j4c-03, dispatch uniquement)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
+        shell: bash -l {0}
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
+          CLOUDCOMPY_CI_CTEST_FILTER: ${{ inputs.ctest_filter }}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          bash building/ci_linux_lean.sh tests
 
       - name: Espace disque final
         if: always()

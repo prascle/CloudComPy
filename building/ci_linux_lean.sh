@@ -33,6 +33,13 @@
 # Variables d'environnement (optionnelles):
 #  CLOUDCOMPARE_VERSION : version CloudCompare pour la doc, defaut "2.14.beta"
 #  CONDA_ENV_NAME       : nom de l'environnement Conda, defaut "CloudComPy312"
+#  CLOUDCOMPY_CI_ASAN   : "1" = build et run sous AddressSanitizer (diagnostic
+#                        j4c-05, segfault test035 Windows : le heap glibc
+#                        tolere un debordement que le heap MSVC sanctionne ;
+#                        ASan doit nommer la ligne fautive meme sous Linux).
+#                        Off par defaut. Inert si != "1".
+#  CLOUDCOMPY_CI_CTEST_FILTER : filtre ctest -R (ex. PYCC_test035) pour la
+#                        suite ; vide = suite complete.
 #
 # Usage (j4c-04) :
 #  ci_linux_lean.sh [build|smoke|tests|all]   (defaut : all)
@@ -45,6 +52,8 @@ set -e
 CLOUDCOMPARE_VERSION="${CLOUDCOMPARE_VERSION:-2.14.beta}"
 CONDA_ENV_NAME="${CONDA_ENV_NAME:-CloudComPy312}"
 PYMINOR="${PYMINOR:-12}"
+CLOUDCOMPY_CI_ASAN="${CLOUDCOMPY_CI_ASAN:-0}"
+CLOUDCOMPY_CI_CTEST_FILTER="${CLOUDCOMPY_CI_CTEST_FILTER:-}"
 STAGE="${1:-all}"
 case "${STAGE}" in
     build|smoke|tests|all) ;;
@@ -79,6 +88,15 @@ activate_install() {
     . cloudComPy/envCloudComPy.sh activate
     export QT_QPA_PLATFORM=offscreen
     export CLOUDCOMPY_TEST_HEADLESS=1
+    # j4c-05 : ASan seulement si demande. Le runtime libasan du paquet conda
+    # libsanitizer est precharge : python n est pas instrumente, les
+    # intercepteurs process-wide attrapent les acces hors bornes du code
+    # instrumente. detect_leaks=0 : on cherche les debordements, pas les
+    # fuites (du bruit ici).
+    if [ "${CLOUDCOMPY_CI_ASAN}" = "1" ]; then
+        export LD_PRELOAD="${CONDA_PREFIX}/lib/libasan.so"
+        export ASAN_OPTIONS="detect_leaks=0:symbolize=1"
+    fi
 }
 
 if run_build; then
@@ -109,10 +127,21 @@ mkdir -p "${BUILD}"
 # find_package resout le reste.
 
 echo "# --- configuration CMake ---"
+# j4c-05 : drapeaux ASan optionnels (CLOUDCOMPY_CI_ASAN=1). Le preset
+# ci-common ne definit pas CMAKE_C_FLAGS/CMAKE_CXX_FLAGS : pas de risque
+# d ecrasement, CMAKE_BUILD_TYPE=Release reste porte par le preset.
+ASAN_CONFIG_FLAGS=()
+if [ "${CLOUDCOMPY_CI_ASAN}" = "1" ]; then
+    ASAN_CONFIG_FLAGS=(
+        -DCMAKE_C_FLAGS:STRING="-fsanitize=address -fno-omit-frame-pointer -g"
+        -DCMAKE_CXX_FLAGS:STRING="-fsanitize=address -fno-omit-frame-pointer -g"
+    )
+fi
 # J2c : le panneau constant des drapeaux est consomme via le preset
 # ci-linux-lean (CMakePresets.json, source unique, resolution DJ4) ; le
 # script ne passe plus que les chemins machine et la classe B.
 cmake --preset ci-linux-lean \
+    "${ASAN_CONFIG_FLAGS[@]}" \
     -DCLOUDCOMPARE_VERSION:STRING="${CLOUDCOMPARE_VERSION}" \
     -DCMAKE_INSTALL_PREFIX:PATH="${INSTALL}" \
     -DCONDA_ENV:STRING="${CONDA_ENV_NAME}" \
@@ -171,7 +200,14 @@ cp "${TESTDIR}/DartTestfile.txt" "${TESTDIR}/CTestTestfile.cmake"
 # resout par PATH, pas par le repertoire de travail.
 cd "${TESTDIR}"
 export PATH="${TESTDIR}:${PATH}"
-ctest -E "PYCC_test051|PYCC_test057" --output-on-failure
+# j4c-05 : filtre optionnel (CLOUDCOMPY_CI_CTEST_FILTER) pour cibler un test
+# dans les runs de diagnostic (ex. PYCC_test035) ; les exclusions restent
+# appliquees (intersection -R puis -E).
+CTEST_EXTRA_FLAGS=()
+if [ -n "${CLOUDCOMPY_CI_CTEST_FILTER}" ]; then
+    CTEST_EXTRA_FLAGS=(-R "${CLOUDCOMPY_CI_CTEST_FILTER}")
+fi
+ctest "${CTEST_EXTRA_FLAGS[@]}" -E "PYCC_test051|PYCC_test057" --output-on-failure
 
 fi # run_tests
 
