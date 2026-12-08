@@ -146,13 +146,13 @@ bool flagVerticesByType_py(ccGenericMesh* mesh)
                 return false;
             }
         }
-        CCCoreLib::ScalarField* flags = vertices->getScalarField(sfIdx);
+        CCCoreLib::ScalarField::Shared flags = vertices->getScalarField(sfIdx);
 
         CCCoreLib::MeshSamplingTools::EdgeConnectivityStats stats;
-        if (CCCoreLib::MeshSamplingTools::flagMeshVerticesByType(mesh,flags,&stats))
+        if (CCCoreLib::MeshSamplingTools::flagMeshVerticesByType(mesh, flags.get(), &stats))
         {
             vertices->setCurrentDisplayedScalarField(sfIdx);
-            ccScalarField* sf = vertices->getCurrentDisplayedScalarField();
+            ccScalarField::Shared sf = vertices->getCurrentDisplayedScalarField();
             if (sf)
             {
                 sf->setColorScale(ccColorScalesManager::GetDefaultScale(ccColorScalesManager::VERTEX_QUALITY));

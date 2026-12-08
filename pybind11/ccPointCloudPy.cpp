@@ -170,7 +170,7 @@ std::map<QString, int> getScalarFieldDic_py(ccPointCloud &self)
     return mapSF;
 }
 
-CCCoreLib::ScalarField* getScalarFieldByName_py(ccPointCloud &self, const QString& name)
+CCCoreLib::ScalarField::Shared getScalarFieldByName_py(ccPointCloud &self, const QString& name)
 {
     int nbSF = self.getNumberOfScalarFields();
     for (int i=0; i < nbSF; i++)
@@ -434,7 +434,7 @@ bool sfBilateralFilter_py(  ccPointCloud &self,
     double usedScalarFieldSigma = scalarFieldSigma;
     if (usedScalarFieldSigma <=0)
     {
-        CCCoreLib::ScalarField* sf = self.getScalarField(SFindex);
+        CCCoreLib::ScalarField::Shared sf = self.getScalarField(SFindex);
         ScalarType range = sf->getMax() - sf->getMin();
         usedScalarFieldSigma = range / 4; // using 1/4 of total range
     }
@@ -484,7 +484,7 @@ std::list<ccPointCloud*> sfSplitCloud_py(ccPointCloud &self, int SFindex, int ma
         CCTRACE("sfSplitCloud: Wrong Scalar Field index!");
         return emptyList;
     }
-    CCCoreLib::ScalarField* sf = self.getScalarField(SFindex);
+    CCCoreLib::ScalarField::Shared sf = self.getScalarField(SFindex);
     // count integer values
     size_t N = sf->size();
     std::set<int> classes;
@@ -570,10 +570,10 @@ bool convertNormalToDipDirSFs_py(ccPointCloud &self)
          return false;
      }
 
-     ccScalarField* dipSF = static_cast<ccScalarField*>(self.getScalarField(dipSFIndex));
-     ccScalarField* dipDirSF = static_cast<ccScalarField*>(self.getScalarField(dipDirSFIndex));
+     ccScalarField::Shared dipSF = std::static_pointer_cast<ccScalarField>(self.getScalarField(dipSFIndex));
+     ccScalarField::Shared dipDirSF = std::static_pointer_cast<ccScalarField>(self.getScalarField(dipDirSFIndex));
 
-     bool success = self.convertNormalToDipDirSFs(dipSF, dipDirSF);
+     bool success = self.convertNormalToDipDirSFs(*dipSF, *dipDirSF);
 
      if (success)
      {

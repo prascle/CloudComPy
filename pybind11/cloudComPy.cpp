@@ -681,7 +681,7 @@ int LabelConnectedComponents_py(std::vector<ccHObject*> entities,
                                                                                         nullptr,
                                                                                         theOctree.data());
             totalComponentCount += componentCount;
-            CCCoreLib::ScalarField *sf = pc->getScalarField(sfIdx);
+            CCCoreLib::ScalarField::Shared sf = pc->getScalarField(sfIdx);
             sf->computeMinAndMax();
             pc->setCurrentDisplayedScalarField(sfIdx);
         }
@@ -1015,7 +1015,7 @@ ccHObject* MergeEntitiesPy(std::vector<ccHObject*> entities,
         ccPointCloud* firstCloud = nullptr;
 
         //whether to generate the 'original cloud index' scalar field or not
-        CCCoreLib::ScalarField* ocIndexSF = nullptr;
+        CCCoreLib::ScalarField::Shared ocIndexSF;
         size_t cloudIndex = 0;
         int sfIdx = -1;
 

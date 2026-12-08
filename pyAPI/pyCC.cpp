@@ -903,7 +903,7 @@ bool computeMomentOrder1(double radius, std::vector<ccHObject*> clouds)
 ccPointCloud* filterBySFValue(double minVal, double maxVal, ccPointCloud* cloud)
 {
     CCTRACE("Cloud filterBySFValue min: " << minVal << " max: " << maxVal << " cloudName: " << cloud->getName().toStdString());
-    CCCoreLib::ScalarField* sf = cloud->getCurrentOutScalarField();
+    CCCoreLib::ScalarField::Shared sf = cloud->getCurrentOutScalarField();
     ccPointCloud* fitleredCloud = nullptr;
     if (sf)
     {
@@ -923,7 +923,7 @@ ccMesh* filterBySFValue(double minVal, double maxVal, ccMesh* mesh)
         CCTRACE("Strange Mesh with no cloud");
         return nullptr;
     }
-    CCCoreLib::ScalarField* sf = pc->getCurrentOutScalarField();
+    CCCoreLib::ScalarField::Shared sf = pc->getCurrentOutScalarField();
     if (!sf)
     {
         CCTRACE("no current out scalar field");
@@ -1143,7 +1143,7 @@ bool pyCC_ComputeGeomCharacteristic(
                     if (c == CCCoreLib::GeometricalAnalysisTools::Roughness && roughnessUpDir != nullptr)
                     {
                         // signed roughness should be displayed with a symmetrical color scale
-                        ccScalarField* sf = dynamic_cast<ccScalarField*>(pc->getCurrentInScalarField());
+                        ccScalarField::Shared sf = std::dynamic_pointer_cast<ccScalarField>(pc->getCurrentInScalarField());
                         if (sf)
                         {
                             sf->setSymmetricalScale(true);
@@ -1312,7 +1312,7 @@ bool ICP(
     }
 
     //we activate a temporary scalar field for registration distances computation
-    CCCoreLib::ScalarField* dataDisplayedSF = nullptr;
+    ccScalarField::Shared dataDisplayedSF;
     int oldDataSfIdx = -1;
     int dataSfIdx = -1;
 
@@ -4238,8 +4238,8 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                     assert(origVertices);
 
                     //import parameters
-                    croppedVertices->importParametersFrom(origVertices);
-                    croppedMesh->importParametersFrom(mesh);
+                    croppedVertices->importParametersFrom(*origVertices);
+                    croppedMesh->importParametersFrom(*mesh);
 
                     //compute normals if necessary
                     if (mesh->hasNormals())
@@ -4280,7 +4280,7 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                                 }
 
                                 //scalar fields
-                                std::vector<ccScalarField*> importedSFs;
+                                std::vector<ccScalarField::Shared> importedSFs;
                                 ccPointCloud* origVertices_pc = nullptr;
                                 if (origVertices->hasScalarFields())
                                 {
@@ -4293,15 +4293,15 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                                         int sfIdx = croppedVertices->addScalarField(origVertices_pc ? origVertices_pc->getScalarField(i)->getName() : "Scalar field");
                                         if (sfIdx >= 0)
                                         {
-                                            ccScalarField* sf = static_cast<ccScalarField*>(croppedVertices->getScalarField(i));
+                                            ccScalarField::Shared sf = std::static_pointer_cast<ccScalarField>(croppedVertices->getScalarField(i));
                                             sf->fill(CCCoreLib::NAN_VALUE);
                                             if (origVertices_pc)
                                             {
                                                 //import display parameters if possible
-                                                ccScalarField* originSf = static_cast<ccScalarField*>(origVertices_pc->getScalarField(i));
+                                                ccScalarField::Shared originSf = std::static_pointer_cast<ccScalarField>(origVertices_pc->getScalarField(i));
                                                 assert(originSf);
                                                 //copy display parameters
-                                                sf->importParametersFrom(originSf);
+                                                sf->importParametersFrom(*originSf);
                                             }
                                             importedSFs.push_back(sf);
                                         }
@@ -4367,7 +4367,7 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                                                     CCVector3d scalarValues(0, 0, 0);
                                                     if (origVertices_pc)
                                                     {
-                                                        const CCCoreLib::ScalarField* sf = origVertices_pc->getScalarField(s);
+                                                        const CCCoreLib::ScalarField::Shared sf = origVertices_pc->getScalarField(s);
                                                         scalarValues.x = sf->getValue(tsio->i1);
                                                         scalarValues.y = sf->getValue(tsio->i2);
                                                         scalarValues.z = sf->getValue(tsio->i3);
@@ -4405,7 +4405,7 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                             //per-triangle features (materials)
                             if (mesh->hasMaterials())
                             {
-                                const ccMaterialSet* origMaterialSet = mesh->getMaterialSet();
+                                const ccMaterialSet::Shared origMaterialSet = mesh->getMaterialSet();
                                 assert(origMaterialSet);
 
                                 if (origMaterialSet && !origMaterialSet->empty() && croppedMesh->reservePerTriangleMtlIndexes())
@@ -4454,7 +4454,7 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                                                     }
                                                 }
                                             }
-                                            croppedMesh->setMaterialSet(matSet);
+                                            croppedMesh->setMaterialSet(ccMaterialSet::Shared(matSet));
 
                                             //and update the materials indexes!
                                             for (unsigned i = 0; i < croppedMesh->size(); ++i)
@@ -4488,9 +4488,9 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
                                         {
                                             //get the origin triangle
                                             unsigned origTriIndex = origTriIndexes[i];
-                                            TexCoords2D* tx1 = nullptr;
-                                            TexCoords2D* tx2 = nullptr;
-                                            TexCoords2D* tx3 = nullptr;
+                                            const TexCoords2D* tx1 = nullptr;
+                                            const TexCoords2D* tx2 = nullptr;
+                                            const TexCoords2D* tx3 = nullptr;
                                             mesh->getTriangleTexCoordinates(origTriIndex, tx1, tx2, tx3);
 
                                             //get the new triangle
@@ -4521,7 +4521,7 @@ ccHObject* Crop_(ccHObject* entity, const ccBBox& box, bool inside/*=true*/, con
 
                                             croppedMesh->addTriangleTexCoordIndexes(texIndexes[0], texIndexes[1], texIndexes[2]);
                                         }
-                                        croppedMesh->setTexCoordinatesTable(texCoords);
+                                        croppedMesh->setTexCoordinatesTable(TextureCoordsContainer::Shared(texCoords));
                                     }
                                     else
                                     {
