@@ -19,6 +19,7 @@ is not tracked by git until Paul commits it.
 | `J3c2.md` | J3c2 - wheels matrix 3.11-3.15, manylinux_2_28 (C8) | done, merged (PR #15) |
 | `J3c3.md` | J3c3 - wheel layout everywhere, Windows import hang, bundle/doc decoupling, postInstall restructuration (C9) | done, PR #16 then direct pushes to master |
 | `J3c4.md` | J3c4 - macOS delocation (C5): port attempted, historical flow restored, giflib + tarfile kept, silent steps fixed | done, direct commits on master |
+| `J4c.md` | J4c - test suite in CI on the 3 OS (extended smoke, ctest with exclusions, stages; J4a/J4b documented in the canvas) | done, direct commits on master |
 
 ## J2b summary (as of 28/11/2026)
 
