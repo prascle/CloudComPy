@@ -656,7 +656,7 @@ py::tuple partialClone_py(ccPointCloud &self,
 
 bool setColor_py(ccPointCloud &self, QColor unique)
 {
-	ccColor::Rgba col = ccColor::FromQColora(unique);
+	ccColor::Rgba col = ccColor::ToRgba(unique);
     bool success = self.setColor(col);
     self.showSF(false);
     self.showColors(true);
