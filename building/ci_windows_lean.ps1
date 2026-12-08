@@ -70,6 +70,18 @@ function Set-CloudComPyTestEnv {
     # ccLog), silenciees d avance ; pas de LSan sous Windows.
     if ($env:CLOUDCOMPY_CI_ASAN -eq "1") {
         $env:ASAN_OPTIONS = "detect_leaks=0:detect_odr_violation=0"
+        # j4c-15 : symbolisation fichier:ligne des piles ASan. Le build ASan
+        # depose llvm-symbolizer.exe dans le package (cf. etage build) ; les
+        # PDB /Zi sont dans l arbre du build, toujours present sur le runner
+        # pendant les tests (meme job, meme workspace). Sans cette variable,
+        # le runtime retombe sur le symbole exporte le plus proche.
+        $asanSymbolizer = Join-Path (Join-Path $INSTALL "cloudComPy") "llvm-symbolizer.exe"
+        if (Test-Path $asanSymbolizer) {
+            $env:ASAN_SYMBOLIZER_PATH = $asanSymbolizer
+            # selon la version du runtime, l outil est localise par la
+            # variable ci-dessus ou par le PATH du processus (enfant).
+            $env:PATH = "$(Split-Path -Parent $asanSymbolizer);$env:PATH"
+        }
     }
 }
 
@@ -215,6 +227,22 @@ if ($env:CLOUDCOMPY_CI_ASAN -eq "1") {
     if ($null -eq $asanDll) { throw "runtime ASan dynamique introuvable sous $msvcTools (build /MD instrumente sans lui = erreur 126 au smoke)" }
     Copy-Item $asanDll.FullName -Destination $pkg -Force
     Write-Host "runtime ASan dynamique depose dans le package : $($asanDll.FullName)"
+    # j4c-15 : sans llvm-symbolizer localisable, le runtime ASan MSVC
+    # n imprime que le symbole exporte le plus proche (ex.
+    # qRansacSD::registerCommands) au lieu de fichier:ligne. Les PDB /Zi
+    # restent dans l arbre du build, toujours present sur le runner pendant
+    # les tests (meme job, meme workspace) : il suffit de rendre l outil
+    # localisable par le runtime (ASAN_SYMBOLIZER_PATH, cf.
+    # Set-CloudComPyTestEnv). Avertissement seulement si absent : les tests
+    # restent utilisables, la pile est simplement moins precise.
+    $llvmSymbolizer = Get-ChildItem -Path $msvcTools -Recurse -Filter "llvm-symbolizer.exe" -ErrorAction SilentlyContinue |
+        Sort-Object FullName | Select-Object -First 1
+    if ($null -eq $llvmSymbolizer) {
+        Write-Warning "llvm-symbolizer.exe introuvable sous $msvcTools : les piles ASan resteront limitees aux symboles exportes"
+    } else {
+        Copy-Item $llvmSymbolizer.FullName -Destination $pkg -Force
+        Write-Host "llvm-symbolizer depose dans le package : $($llvmSymbolizer.FullName)"
+    }
 }
 # J3c3 : en BUILD_PYPI, $INSTALL\cloudComPy EST le package (plus un dossier
 # fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
