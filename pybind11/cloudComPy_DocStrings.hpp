@@ -829,12 +829,6 @@ Activate or deactivate trace system.
 :param bool isActive: whether to activate or deactivate the trace system.
 )";
 
-const char* cloudComPy_setProgressDialogsDisabled_doc= R"(
-Activate or deactivate the progress dialogs (popups) during long computations.
-
-:param bool disabled: whether to disable the progress dialogs (default: True).
-)";
-
 const char* cloudComPy_addToRenderScene_doc= R"(
 RenderViewToFile: add an entity to the scene view.
 

@@ -26,8 +26,8 @@
 #    le preset ci-windows-lean ne definit pas CMAKE_C_FLAGS/CXX_FLAGS : pas
 #    d ecrasement). Inert si != "1".
 #  CLOUDCOMPY_CI_CTEST_FILTER : filtre ctest -R (ex. PYCC_test035) pour la
-#    suite ; vide = suite complete (les exclusions 051/057 restent ; test035
-#    en plus hors mode ASan, cf. j4c-17 dans l etage tests).
+#    suite ; vide = suite complete (les exclusions 051/057 restent, cf.
+#    l etage tests).
 
 param([string]$PyMinor = "12", [string]$Stage = "all")
 
@@ -331,14 +331,13 @@ $env:PATH = "$testDir;$env:PATH"
 # j4c-05 : filtre optionnel (CLOUDCOMPY_CI_CTEST_FILTER) pour cibler un test
 # dans les runs de diagnostic (ex. PYCC_test035) ; les exclusions restent
 # appliquees (intersection -R puis -E, meme comportement que ci_linux_lean.sh).
-# j4c-17 (09/12/2026) : test035 (RANSAC_SD) exclusion CI windows standard :
-# heap-buffer-overflow ASan runner-only (famille issue CloudComPy #39), vert
-# en local (3 OS) et en CI macOS/Linux ; la lib vendue sera remplacee en bloc
-# a la resync CloudCompare 2.14 -> retirer PYCC_test035 de $skips a la resync
-# et valider le test sur 3 OS. Un run de diagnostic CLOUDCOMPY_CI_ASAN=1
-# re-inclut automatiquement test035 (le skip ne vise que la suite standard).
+# j4c-17 (09/12/2026), LEVE le 10/12/2026 (j4d) : test035 (RANSAC_SD) avait
+# ete exclu de la CI windows standard (heap-buffer-overflow ASan runner-only,
+# famille issue CloudComPy #39, vert en local 3 OS et CI macOS/Linux) ; la
+# resync CloudCompare 2.14 est faite -> PYCC_test035 revient dans la suite
+# standard, a valider sur les 3 OS ; si le crash resurgit : dispatch ASan
+# symbolise (windows=true asan=true ctest_filter=PYCC_test035).
 $skips = "PYCC_test051|PYCC_test057"
-if ($env:CLOUDCOMPY_CI_ASAN -ne "1") { $skips = "PYCC_test035|" + $skips }
 $ctestArgs = @("-E", $skips, "--output-on-failure")
 if ($env:CLOUDCOMPY_CI_CTEST_FILTER) {
     $ctestArgs = @("-R", $env:CLOUDCOMPY_CI_CTEST_FILTER) + $ctestArgs

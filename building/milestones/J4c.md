@@ -126,12 +126,18 @@ two real fixes, then a fence:
 - **The fence (09/12, decision with Paul)**: test035 is excluded from
   the standard Windows CI suite (`$skips`, skipped only when
   CLOUDCOMPY_CI_ASAN != 1, so any ASan dispatch re-includes it
-  automatically). Rationale: the CloudCompare 2.14 release is imminent,
-  the resync replaces the vendored RANSAC_SD wholesale (upstream
-  already rewrote ComponentLoops), each CI attempt costs 45 min or
+  automatically). Rationale: the CloudCompare 2.14 release is imminent
+  and a resync was planned anyway, each CI attempt costs 45 min or
   more and the distance to the root cause was unknown, for a zero
   real-world impact (the crash is runner-Windows-CI-only). The test
   keeps running and passing locally and in macOS/Linux CI.
+  (Corrected 10/12: this section first claimed that upstream had
+  rewritten ComponentLoops and that the resync would replace the
+  vendored RANSAC_SD wholesale; a direct read of upstream master
+  disproved that -- the checkEdge loop and the dead guard are still
+  there. The two RANSAC_SD fixes have to be replayed at the resync and
+  the crash will most likely survive it; removing the skip then
+  becomes the decisive test. See J4d.md.)
 
 ## Commits (direct commits on master, per J3c3+ convention)
 

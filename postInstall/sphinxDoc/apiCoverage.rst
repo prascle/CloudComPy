@@ -123,7 +123,6 @@ cloudComPy
     function; setIsoView2; test051
     function; setLeftView; test051
     function; setOrthoView; test051
-    function; setProgressDialogsDisabled; -
     function; setRightView; test051
     function; setTextDefaultCol; test051
     function; setTopView; test051

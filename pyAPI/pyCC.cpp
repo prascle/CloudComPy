@@ -287,8 +287,6 @@ pyCC* initCloudCompare()
 #endif
     	viewerPyApplication* app = new viewerPyApplication(pyCC_argc, pyCC_argv, true, appliDir);
     	//QApplication* app = new QApplication(pyCC_argc, pyCC_argv);
-        // Python API: no progress dialogs by default (see cc.setProgressDialogsDisabled)
-        ccGBLSensor::SetProgressDialogEnabled(false);
         s_pyCCInternals = new pyCC;
         s_pyCCInternals->m_silentMode = false;
         s_pyCCInternals->m_autoSaveMode = true;
