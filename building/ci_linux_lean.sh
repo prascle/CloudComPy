@@ -93,9 +93,13 @@ activate_install() {
     # intercepteurs process-wide attrapent les acces hors bornes du code
     # instrumente. detect_leaks=0 : on cherche les debordements, pas les
     # fuites (du bruit ici).
+    # detect_odr_violation=0 : les globales dupliquees entre libQCC_IO_LIB et
+    # libQCC_DB_LIB (ex. _isTrace de ccLog.cpp) sont fusionnees par l editeur
+    # dynamique en mode normal ; ASan les instrumente par DSO et signale un
+    # faux positif d odr-violation qui fait avorter le smoke test.
     if [ "${CLOUDCOMPY_CI_ASAN}" = "1" ]; then
         export LD_PRELOAD="${CONDA_PREFIX}/lib/libasan.so"
-        export ASAN_OPTIONS="detect_leaks=0:symbolize=1"
+        export ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:symbolize=1"
     fi
 }
 
