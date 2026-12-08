@@ -2,8 +2,11 @@ name: build-binaries (J1b)
 
 # Jalon J1b: build leger sur les 3 OS + artifacts telechargeables.
 # Declenchement: push sur master et tags v* = jobs linux+windows ;
-# workflow_dispatch manuel = job macos uniquement (runners mac rares :
-# evite les annulations automatiques, Paul relance quand il veut).
+# workflow_dispatch manuel = job macos par defaut (runners mac rares :
+# evite les annulations automatiques, Paul relance quand il veut) ;
+# l input windows ajoute le job windows en manuel, pour les runs de
+# diagnostic (j4c-05 : asan MSVC + filtre ctest, segfault test035 qui ne
+# se reproduit pas en local : bug sensible au layout de heap du runner).
 # J4c-03 : suite ctest sur l artefact installe. J4c-04 : steps separees
 # par etage des scripts CI (build, smoke, tests), la suite ctest ne tourne
 # QUE ici (build-check sur PR se limite a build+smoke, decision du 08/12).
@@ -15,6 +18,19 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      windows:
+        description: 'Run the windows job manually (diagnostic runs)'
+        type: boolean
+        default: false
+      asan:
+        description: 'Windows build and run under MSVC AddressSanitizer (j4c-05 diagnostic)'
+        type: boolean
+        default: false
+      ctest_filter:
+        description: 'ctest -R filter for the suite (e.g. PYCC_test035), empty = full suite'
+        type: string
+        default: ''
 
 jobs:
   linux:
@@ -81,7 +97,7 @@ jobs:
 
   windows:
     name: Windows leger (Conda 3.12) + artifact
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.windows == true)
     runs-on: windows-latest
     timeout-minutes: 180
     steps:
@@ -102,6 +118,8 @@ jobs:
 
       - name: Build (configuration, compilation, installation)
         shell: pwsh
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
         run: |
           micromamba shell hook -s powershell | Out-String | Invoke-Expression
           micromamba activate CloudComPy312
@@ -109,6 +127,8 @@ jobs:
 
       - name: Smoke test (cloudComPy etendu, j4c-01)
         shell: pwsh
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
         run: |
           micromamba shell hook -s powershell | Out-String | Invoke-Expression
           micromamba activate CloudComPy312
@@ -116,12 +136,16 @@ jobs:
 
       - name: Suite de tests ctest (j4c-03)
         shell: pwsh
+        env:
+          CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
+          CLOUDCOMPY_CI_CTEST_FILTER: ${{ inputs.ctest_filter }}
         run: |
           micromamba shell hook -s powershell | Out-String | Invoke-Expression
           micromamba activate CloudComPy312
           & .\building\ci_windows_lean.ps1 -Stage tests
 
       - name: Empaqueter l'installation
+        if: github.event_name == 'push'  # pas d artifact pour les runs de diagnostic
         shell: pwsh
         run: |
           Get-ChildItem -Recurse -Directory -Filter __pycache__ install-ci | Remove-Item -Recurse -Force
@@ -129,6 +153,7 @@ jobs:
           Compress-Archive -Path install-ci\* -DestinationPath "cloudcompy-win64-$sha7.zip" -Force
 
       - name: Publier l'artifact
+        if: github.event_name == 'push'  # pas d artifact pour les runs de diagnostic
         uses: actions/upload-artifact@v4
         with:
           name: cloudcompy-win64-${{ github.sha }}
@@ -138,7 +163,9 @@ jobs:
 
   macos:
     name: macOS leger (Conda 3.12) + wheel artifact
-    if: github.event_name == 'workflow_dispatch'  # mac en manuel uniquement (runners rares)
+    # mac en manuel uniquement (runners rares) ; sauf si le dispatch vise le
+    # job windows (diagnostic test035) : pas de build mac gaspille alors.
+    if: github.event_name == 'workflow_dispatch' && inputs.windows != true
     runs-on: macos-15
     timeout-minutes: 120
     steps:

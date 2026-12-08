@@ -19,6 +19,14 @@
 #  workflow, l environnement de test est repose par smoke et tests via
 #  Set-CloudComPyTestEnv, vcvars64 n est charge que par l etage build).
 #  Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312).
+#
+# Variables d'environnement (optionnelles, j4c-05 diagnostic test035) :
+#  CLOUDCOMPY_CI_ASAN=1 : build et run sous AddressSanitizer MSVC
+#    (/fsanitize=address /Zi ; runtime statique auto-lie par MSVC, x64 requis ;
+#    le preset ci-windows-lean ne definit pas CMAKE_C_FLAGS/CXX_FLAGS : pas
+#    d ecrasement). Inert si != "1".
+#  CLOUDCOMPY_CI_CTEST_FILTER : filtre ctest -R (ex. PYCC_test035) pour la
+#    suite ; vide = suite complete (les exclusions 051/057 restent).
 
 param([string]$PyMinor = "12", [string]$Stage = "all")
 
@@ -57,6 +65,12 @@ function Set-CloudComPyTestEnv {
     $env:PYTHONPATH = $INSTALL
     $env:QT_QPA_PLATFORM = "offscreen"
     $env:CLOUDCOMPY_TEST_HEADLESS = "1"
+    # j4c-05 : ASan MSVC (CLOUDCOMPY_CI_ASAN=1). detect_odr_violation=0 :
+    # memes globales dupliquees entre dll qCC qu en Linux (ex. _isTrace de
+    # ccLog), silenciees d avance ; pas de LSan sous Windows.
+    if ($env:CLOUDCOMPY_CI_ASAN -eq "1") {
+        $env:ASAN_OPTIONS = "detect_leaks=0:detect_odr_violation=0"
+    }
 }
 
 $runBuild = ($Stage -in @("build", "all"))
@@ -136,6 +150,20 @@ $cmakeArgs = @(
     "-Dwin_deploy_qt=$ROOT\building\ci_windeployqt_stub.cmd"
 )
 
+# j4c-05 : drapeaux ASan MSVC optionnels (CLOUDCOMPY_CI_ASAN=1, diagnostic
+# test035 : le crash est reproductible sur le runner Windows CI mais pas en
+# local, typique d un bug sensible au layout de heap ; ASan detecte les
+# debordements independamment du layout). Le preset ci-windows-lean ne
+# definit pas CMAKE_C_FLAGS/CMAKE_CXX_FLAGS : pas de risque d ecrasement.
+# Runtime ASan statique auto-lie par MSVC (x64) ; les dll Qt/conda non
+# instrumentees ne genent pas, le code qui crash est instrumente.
+if ($env:CLOUDCOMPY_CI_ASAN -eq "1") {
+    $cmakeArgs += @(
+        "-DCMAKE_C_FLAGS:STRING=/fsanitize=address /Zi",
+        "-DCMAKE_CXX_FLAGS:STRING=/fsanitize=address /Zi"
+    )
+}
+
 Write-Host "# --- configuration CMake ---"
 & cmake --preset ci-windows-lean @cmakeArgs
 if ($LASTEXITCODE -ne 0) { throw "echec de la configuration CMake" }
@@ -173,6 +201,21 @@ if (-not (Test-Path (Join-Path $pkg "plugins"))) { throw "dossier plugins absent
 # absent, un echec explicite ici est immediat et diagnostique.
 if (-not (Test-Path (Join-Path $pkg "platforms\qoffscreen.dll"))) { throw "platforms\qoffscreen.dll absent du package : le bundle post-install a-t-il tourne ?" }
 if (-not (Test-Path (Join-Path $pkg "Qt6Core.dll"))) { throw "Qt6Core.dll absent du package : le bundle post-install a-t-il tourne ?" }
+# j4c-05 : le build Conda utilise le CRT dynamique (/MD, defaut CMake) ;
+# /fsanitize=address lie alors le runtime ASan DYNAMIQUE
+# (clang_rt.asan_dynamic-x86_64.dll) : le chargeur doit le trouver pour
+# charger les dll instrumentees, sinon erreur 126 au premier import. On le
+# depose dans le package (meme dossier que le pyd et les dll qu il charge).
+# $vsPath est resolu par vswhere en tete d etage (VCToolsInstallDir n est
+# pas reporte par le filtrage des variables vcvars ci-dessus).
+if ($env:CLOUDCOMPY_CI_ASAN -eq "1") {
+    $msvcTools = Join-Path $vsPath "VC\Tools\MSVC"
+    $asanDll = Get-ChildItem -Path $msvcTools -Recurse -Filter "clang_rt.asan_dynamic-x86_64.dll" -ErrorAction SilentlyContinue |
+        Sort-Object FullName | Select-Object -First 1
+    if ($null -eq $asanDll) { throw "runtime ASan dynamique introuvable sous $msvcTools (build /MD instrumente sans lui = erreur 126 au smoke)" }
+    Copy-Item $asanDll.FullName -Destination $pkg -Force
+    Write-Host "runtime ASan dynamique depose dans le package : $($asanDll.FullName)"
+}
 # J3c3 : en BUILD_PYPI, $INSTALL\cloudComPy EST le package (plus un dossier
 # fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
 # doc : rien a consolider ici.
@@ -256,7 +299,14 @@ $dartCfg = Join-Path $testDir "DartConfiguration.tcl"
 # commandes "execTest.bat" resoulvent par le repertoire de travail puis par
 # PATH.
 $env:PATH = "$testDir;$env:PATH"
-& ctest --test-dir $testDir -E "PYCC_test051|PYCC_test057" --output-on-failure
+# j4c-05 : filtre optionnel (CLOUDCOMPY_CI_CTEST_FILTER) pour cibler un test
+# dans les runs de diagnostic (ex. PYCC_test035) ; les exclusions restent
+# appliquees (intersection -R puis -E, meme comportement que ci_linux_lean.sh).
+$ctestArgs = @("-E", "PYCC_test051|PYCC_test057", "--output-on-failure")
+if ($env:CLOUDCOMPY_CI_CTEST_FILTER) {
+    $ctestArgs = @("-R", $env:CLOUDCOMPY_CI_CTEST_FILTER) + $ctestArgs
+}
+& ctest --test-dir $testDir @ctestArgs
 if ($LASTEXITCODE -ne 0) { throw "echec de la suite ctest (code $LASTEXITCODE)" }
 
 } # runTests
