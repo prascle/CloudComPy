@@ -228,7 +228,8 @@ const ccGLMatrix& getGLTransformationHistoryPy(ccMesh &self)
     if (!associatedCloud)
     {
         CCTRACE("problem with associatedCloud!");
-        return ccGLMatrix();
+        static const ccGLMatrix s_identityMatrix;
+        return s_identityMatrix;
     }
     return associatedCloud->getGLTransformationHistory();
 }
