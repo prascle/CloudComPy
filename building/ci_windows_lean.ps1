@@ -12,12 +12,21 @@
 #  - smoke test etendu (j4c-01) puis suite ctest sur l arbre installe (j4c-03)
 #  - INSTALL_PREREQUISITE_LIBRARIES=0 comme build.ps1 (prerequis fournis par l'environnement Conda)
 #
-# Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312)
-# et le toolkit MSVC charge depuis vcvars64 (via vswhere).
+# Usage (j4c-04) :
+#  ci_windows_lean.ps1 [-PyMinor 12] [-Stage build|smoke|tests|all]   (defaut : all)
+#  Les workflows appellent chaque etage dans une step separee ; chaque etage
+#  est autonome (shell frais par step : l activation conda est faite par le
+#  workflow, l environnement de test est repose par smoke et tests via
+#  Set-CloudComPyTestEnv, vcvars64 n est charge que par l etage build).
+#  Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312).
 
-param([string]$PyMinor = "12")
+param([string]$PyMinor = "12", [string]$Stage = "all")
 
 $ErrorActionPreference = "Stop"
+
+if ($Stage -notin @("build", "smoke", "tests", "all")) {
+    throw "usage : ci_windows_lean.ps1 [-PyMinor 12] [-Stage build|smoke|tests|all]"
+}
 
 $CondaEnvName = "CloudComPy3$PyMinor"
 $CondaRoot = $env:CONDA_PREFIX
@@ -28,7 +37,7 @@ $BUILD = Join-Path $ROOT "build-ci"
 $INSTALL = Join-Path $ROOT "install-ci"
 $CloudCompareVersion = "2.14.beta"
 
-Write-Host "# --- J1b build leger CloudComPy (CI Windows) ---"
+Write-Host "# --- J1b build leger CloudComPy (CI Windows, etage : $Stage) ---"
 Write-Host "sources : $ROOT"
 Write-Host "build   : $BUILD"
 Write-Host "install : $INSTALL"
@@ -37,6 +46,24 @@ Write-Host "conda   : $CondaRoot ($CondaEnvName)"
 # --- neutralisation du Qt Conda dans PATH (cf. build.ps1) ---
 $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Library\\bin\\[Qq]t' }) -join ';'
 Remove-Item Env:CMAKE_PREFIX_PATH -ErrorAction Ignore
+
+# environnement commun aux etages smoke et tests (idempotent) :
+# PYTHONPATH rend le package importable (les dll sont chargees par le package
+# lui-meme, le chargeur Windows ne cherchant pas le dossier du pyd),
+# QT_QPA_PLATFORM=offscreen charge le plugin plateforme qoffscreen embarque
+# par le bundle (j3c3-23), CLOUDCOMPY_TEST_HEADLESS=1 est la variable dediee
+# aux skips headless test032/051/057 (DJ4c-3).
+function Set-CloudComPyTestEnv {
+    $env:PYTHONPATH = $INSTALL
+    $env:QT_QPA_PLATFORM = "offscreen"
+    $env:CLOUDCOMPY_TEST_HEADLESS = "1"
+}
+
+$runBuild = ($Stage -in @("build", "all"))
+$runSmoke = ($Stage -in @("smoke", "all"))
+$runTests = ($Stage -in @("tests", "all"))
+
+if ($runBuild) {
 
 # --- environnement MSVC (vcvars64) ---
 $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
@@ -121,7 +148,6 @@ Write-Host "# --- installation ---"
 & cmake --install $BUILD
 if ($LASTEXITCODE -ne 0) { throw "echec de l'installation" }
 
-Write-Host "# --- smoke test : cloudComPy etendu (j4c-01) ---"
 # __init__-Windows.py est concu pour le layout wheel : le package cloudComPy doit
 # contenir le runtime complet (pyd, CloudCompare.exe, dll CloudCompare, plugins\,
 # dll Qt), car le chargeur Windows ne cherche les dependances du pyd que dans
@@ -151,6 +177,10 @@ if (-not (Test-Path (Join-Path $pkg "Qt6Core.dll"))) { throw "Qt6Core.dll absent
 # fantome non-PyPI a supprimer) et BUILD_REFERENCE_DOC=0 n installe aucune
 # doc : rien a consolider ici.
 
+} # runBuild
+
+if ($runSmoke) {
+
 # smoke test : import complet du package avec chien de garde (10 min) et pile
 # dumpee toutes les 60 s via faulthandler si un gel revient.
 # - QT_QPA_PLATFORM=offscreen : le QApplication cree par initCloudCompare
@@ -161,11 +191,7 @@ if (-not (Test-Path (Join-Path $pkg "Qt6Core.dll"))) { throw "Qt6Core.dll absent
 # module natif en relatif (from ._cloudComPy) et appelle lui-meme initCC/initCloudCompare.
 # Un import absolu prealable de _cloudComPy chargerait le pyd une seconde fois dans le
 # meme processus (double initialisation native : segfault 0xC0000005).
-$env:PYTHONPATH = $INSTALL
-$env:QT_QPA_PLATFORM = "offscreen"
-# J4c-02 : variable dediee aux skips viewer test051/057 (DJ4c-3) ; sans
-# effet sur le smoke, prepare le run ctest de j4c-03.
-$env:CLOUDCOMPY_TEST_HEADLESS = "1"
+Set-CloudComPyTestEnv
 # J4c-01 : smoke etendu, script UNIQUE building\smoke_cloud_test.py partage
 # avec Linux et macOS (acte DJ4c-1) : import + nuage ~100000 points, normales,
 # export/re-import .bin. Le faulthandler (dump 60 s) est embarque dans le
@@ -203,16 +229,22 @@ Write-Host "--- stderr ---"
 Get-Content $smokeErr -ErrorAction Ignore
 if ($proc.ExitCode -ne 0) { throw "echec du smoke test d'import cloudComPy (code $($proc.ExitCode))" }
 
+} # runSmoke
+
+if ($runTests) {
+
 Write-Host "# --- j4c-03 : suite de tests ctest sur l arbre installe ---"
 # Scripts, gendata et DartTestfile installes par j4a-02 dans
 # cloudComPy\doc\PythonAPI_test : le ctest CI consomme la meme source que
 # la validation locale (DJ4c-2 : ctest avec exclusions, DJ4-5 ecarte).
-# Environnement herite du smoke : PYTHONPATH=$INSTALL rend le package
-# importable (les dll sont chargees par le package lui-meme, le chargeur
-# Windows ne cherchant pas le dossier du pyd), QT_QPA_PLATFORM=offscreen,
-# CLOUDCOMPY_TEST_HEADLESS=1 : test051/test057 skippent proprement
-# (viewer hors CI, DJ4c-3) ; Cork/MeshBoolean absents du panel lean ->
-# test034/056 skippent par le meme mecanisme (voulu, matrice j4b-01).
+# Environnement repose par Set-CloudComPyTestEnv : PYTHONPATH=$INSTALL rend
+# le package importable (les dll sont chargees par le package lui-meme, le
+# chargeur Windows ne cherchant pas le dossier du pyd), QT_QPA_PLATFORM=offscreen,
+# CLOUDCOMPY_TEST_HEADLESS=1 : test032 (PCV, pas de contexte OpenGL sous
+# Windows headless), test051/test057 (viewer) skippent proprement (DJ4c-3) ;
+# Cork/MeshBoolean absents du panel lean -> test034/056 skippent par le meme
+# mecanisme (voulu, matrice j4b-01).
+Set-CloudComPyTestEnv
 $testDir = Join-Path $INSTALL "cloudComPy\doc\PythonAPI_test"
 # DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
 # serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
@@ -221,10 +253,12 @@ $dartCfg = Join-Path $testDir "DartConfiguration.tcl"
 (Get-Content $dartCfg) -replace "^TimeOut: 40", "TimeOut: 900" | Set-Content $dartCfg
 # Windows : le testfile installe est deja renomme CTestTestfile.cmake
 # (branche WIN32 de tests/CMakeLists.txt), pas de copie necessaire. Les
-# commandes "execTest.bat" resoulent par le repertoire de travail puis par
+# commandes "execTest.bat" resoulvent par le repertoire de travail puis par
 # PATH.
 $env:PATH = "$testDir;$env:PATH"
 & ctest --test-dir $testDir -E "PYCC_test051|PYCC_test057" --output-on-failure
 if ($LASTEXITCODE -ne 0) { throw "echec de la suite ctest (code $LASTEXITCODE)" }
 
-Write-Host "# --- J1b Windows : build leger termine avec succes ---"
+} # runTests
+
+Write-Host "# --- J1b Windows : build leger termine avec succes (etage : $Stage) ---"

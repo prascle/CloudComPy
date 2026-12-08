@@ -10,7 +10,7 @@
 #                                                                        #
 #  This program is distributed in the hope that it will be useful,       #
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of        #
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the          #
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the         #
 #  GNU General Public License for more details.                          #
 #                                                                        #
 #  You should have received a copy of the GNU General Public License     #
@@ -33,12 +33,23 @@
 # Variables d'environnement (optionnelles):
 #  CLOUDCOMPARE_VERSION : version CloudCompare pour la doc, defaut "2.14.beta"
 #  CONDA_ENV_NAME       : nom de l'environnement Conda, defaut "CloudComPy312"
+#
+# Usage (j4c-04) :
+#  ci_linux_lean.sh [build|smoke|tests|all]   (defaut : all)
+#  Les workflows appellent chaque etage dans une step separee ; chaque etage
+#  est autonome (shell frais par step : l activation conda est faite par le
+#  workflow, l activation envCloudComPy est refaite par smoke et tests).
 
 set -e
 
 CLOUDCOMPARE_VERSION="${CLOUDCOMPARE_VERSION:-2.14.beta}"
 CONDA_ENV_NAME="${CONDA_ENV_NAME:-CloudComPy312}"
 PYMINOR="${PYMINOR:-12}"
+STAGE="${1:-all}"
+case "${STAGE}" in
+    build|smoke|tests|all) ;;
+    *) echo "usage : $0 [build|smoke|tests|all]" ; exit 2 ;;
+esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${ROOT}/build-ci"
@@ -50,11 +61,27 @@ CONDA_PATH="${CONDA_PREFIX}"
 . /etc/os-release
 CONDA_LIST_LABEL="${CONDA_LIST_LABEL:-${ID^}${VERSION_ID}}"
 
-echo "# --- J1a build leger CloudComPy (CI Linux) ---"
+echo "# --- J1a build leger CloudComPy (CI Linux, etage : ${STAGE}) ---"
 echo "sources : ${ROOT}"
 echo "build   : ${BUILD}"
 echo "install : ${INSTALL}"
 echo "conda   : ${CONDA_PATH} (${CONDA_ENV_NAME})"
+
+run_build() { [ "${STAGE}" = "build" ] || [ "${STAGE}" = "all" ]; }
+run_smoke() { [ "${STAGE}" = "smoke" ] || [ "${STAGE}" = "all" ]; }
+run_tests() { [ "${STAGE}" = "tests" ] || [ "${STAGE}" = "all" ]; }
+
+# activation de l arbre installe pour smoke et tests (idempotente : garde
+# CLOUDCOMPY_ENV_ACTIVATED dans envCloudComPy.sh)
+activate_install() {
+    cd "${INSTALL}"
+    chmod +x cloudComPy/envCloudComPy.sh
+    . cloudComPy/envCloudComPy.sh activate
+    export QT_QPA_PLATFORM=offscreen
+    export CLOUDCOMPY_TEST_HEADLESS=1
+}
+
+if run_build; then
 
 # maj de la liste conda-list depuis l'environnement reellement utilise au build,
 # pour les diagnostics cote utilisateur (comportement de la procedure de production)
@@ -64,12 +91,22 @@ rm -rf "${BUILD}" "${INSTALL}"
 mkdir -p "${BUILD}"
 
 # EXPERIENCE CLASSE C (audit J2a 8.4), TERMINEE le 27/11/2026 : les pre-allocations
-# classe A (GDAL, GMP, LASZIP, MPFR, XercesC, ZLIB, DRACO) ont ete retirees apres
-# comparaison des chemins resolus entre runs reference et classe C (identiques ;
-# le paquet conda linux draco resout meme la lib, contrairement a windows/macos).
+# classe A (GDAL, GMP, LASZIP, MPFR, XercesC, ZLIB) ont ete retirees apres
+# comparaison des chemins resolus entre runs reference et classe C (identiques).
+# CORRECTION J4C (08/12, echec test020 du premier run CI) : DRACO revient en
+# classe B. L hypothese initiale (le paquet conda linux draco resout meme la
+# lib) etait fausse : le draco-config.cmake de conda-forge, meme contenu sur
+# les 3 OS, n expose que des cibles importees (draco::draco), jamais la
+# variable DRACO_LIBRARIES attendue par qDracoIO/CMakeLists.txt. Sans elle, le
+# plugin compile mais ne lie rien : le chargement dlopen echoue (undefined
+# symbol _ZTVN5draco10PointCloudE), meme famille de cause que le LNK2019
+# Windows du run #65. Liaison statique libdraco.a, comme ci_macos_lean.zsh et
+# la procedure wheels genCloudComPyWheels_U2004.sh : plugin autonome, pas de
+# rpath runtime.
 # Restent en classe B : EIGEN_ROOT_DIR (custom), OPENCASCADE_INC/LIB_DIR (qStepCAD),
-# CONDA_ENV/CONDA_PATH (templates fork), PYTHONVENV_DIR. CMAKE_PREFIX_PATH est
-# fourni par l activation de l environnement conda, find_package resout le reste.
+# CONDA_ENV/CONDA_PATH (templates fork), PYTHONVENV_DIR, DRACO_LIBRARIES.
+# CMAKE_PREFIX_PATH est fourni par l activation de l environnement conda,
+# find_package resout le reste.
 
 echo "# --- configuration CMake ---"
 # J2c : le panneau constant des drapeaux est consomme via le preset
@@ -78,9 +115,10 @@ echo "# --- configuration CMake ---"
 cmake --preset ci-linux-lean \
     -DCLOUDCOMPARE_VERSION:STRING="${CLOUDCOMPARE_VERSION}" \
     -DCMAKE_INSTALL_PREFIX:PATH="${INSTALL}" \
-    -DCONDA_ENV="${CONDA_ENV_NAME}" \
+    -DCONDA_ENV:STRING="${CONDA_ENV_NAME}" \
     -DCONDA_PATH:PATH="${CONDA_PATH}" \
     -DCONDA_LIST_PREFIX:STRING="${CONDA_LIST_LABEL}" \
+    -DDRACO_LIBRARIES:PATH="${CONDA_PATH}/lib/libdraco.a" \
     -DEIGEN_ROOT_DIR:PATH="${CONDA_PATH}/include/eigen3" \
     -DOPENCASCADE_INC_DIR:PATH="${CONDA_PATH}/include/opencascade" \
     -DOPENCASCADE_LIB_DIR:PATH="${CONDA_PATH}/lib" \
@@ -93,28 +131,33 @@ make -C "${BUILD}" -j"${NBTHREADS}"
 echo "# --- installation ---"
 make -C "${BUILD}" install
 
+fi # run_build
+
+if run_smoke; then
+
 echo "# --- smoke test: cloudComPy etendu (import + nuage ~100k points) ---"
-cd "${INSTALL}"
-chmod +x cloudComPy/envCloudComPy.sh
-. cloudComPy/envCloudComPy.sh activate
-export QT_QPA_PLATFORM=offscreen
+activate_install
 # J4c-01 : smoke etendu, script UNIQUE building/smoke_cloud_test.py partage
 # avec Windows et macOS (acte DJ4c-1) : import + synthese autonome d un
 # nuage ~100000 points, import, normales, export/re-import .bin.
 # CLOUDCOMPY_TEST_HEADLESS=1 : variable dediee aux skips viewer test051/057
 # (DJ4c-3) ; sans effet sur le smoke, prepare le run ctest de j4c-03.
-export CLOUDCOMPY_TEST_HEADLESS=1
 python3 "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
+
+fi # run_smoke
+
+if run_tests; then
 
 echo "# --- j4c-03 : suite de tests ctest sur l arbre installe ---"
 # Scripts, gendata et DartTestfile installes par j4a-02 dans
 # cloudComPy/doc/PythonAPI_test : le ctest CI consomme la meme source que
 # la validation locale (DJ4c-2 : ctest avec exclusions, pas d orchestrateur
-# parallele, DJ4-5 ecarte). Environnement herite du smoke : envCloudComPy
-# actif (PYTHONPATH=$INSTALL), QT_QPA_PLATFORM=offscreen,
+# parallele, DJ4-5 ecarte). Environnement reactive : envCloudComPy actif
+# (PYTHONPATH=$INSTALL), QT_QPA_PLATFORM=offscreen,
 # CLOUDCOMPY_TEST_HEADLESS=1 : test051/test057 skippent proprement (viewer
 # hors CI, DJ4c-3), Cork/MeshBoolean absents du panel lean -> test034/056
 # skippent par le meme mecanisme (voulu, matrice j4b-01).
+activate_install
 TESTDIR="${INSTALL}/cloudComPy/doc/PythonAPI_test"
 # DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
 # serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
@@ -130,4 +173,6 @@ cd "${TESTDIR}"
 export PATH="${TESTDIR}:${PATH}"
 ctest -E "PYCC_test051|PYCC_test057" --output-on-failure
 
-echo "# --- J1a: build leger termine avec succes ---"
+fi # run_tests
+
+echo "# --- J1a: build leger termine avec succes (etage : ${STAGE}) ---"

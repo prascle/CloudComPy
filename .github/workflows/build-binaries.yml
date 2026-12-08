@@ -4,6 +4,9 @@ name: build-binaries (J1b)
 # Declenchement: push sur master et tags v* = jobs linux+windows ;
 # workflow_dispatch manuel = job macos uniquement (runners mac rares :
 # evite les annulations automatiques, Paul relance quand il veut).
+# J4c-03 : suite ctest sur l artefact installe. J4c-04 : steps separees
+# par etage des scripts CI (build, smoke, tests), la suite ctest ne tourne
+# QUE ici (build-check sur PR se limite a build+smoke, decision du 08/12).
 
 on:
   push:
@@ -38,12 +41,26 @@ jobs:
           cache-environment-key: conda-linux-312-${{ hashFiles('building/CloudComPy312Qt6_Ubuntu.yml') }}
           cache-downloads: true
 
-      - name: Configuration, compilation, installation, smoke test
+      - name: Build (configuration, compilation, installation)
         shell: bash -l {0}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
-          bash building/ci_linux_lean.sh
+          bash building/ci_linux_lean.sh build
+
+      - name: Smoke test (cloudComPy etendu, j4c-01)
+        shell: bash -l {0}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          bash building/ci_linux_lean.sh smoke
+
+      - name: Suite de tests ctest (j4c-03)
+        shell: bash -l {0}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          bash building/ci_linux_lean.sh tests
 
       - name: Empaqueter l'installation
         run: |
@@ -83,12 +100,26 @@ jobs:
           cache-environment-key: conda-windows-312-${{ hashFiles('building/CloudComPy312Qt6_Windows.yml') }}
           cache-downloads: true
 
-      - name: Configuration, compilation, installation, smoke test
+      - name: Build (configuration, compilation, installation)
         shell: pwsh
         run: |
           micromamba shell hook -s powershell | Out-String | Invoke-Expression
           micromamba activate CloudComPy312
-          & .\building\ci_windows_lean.ps1
+          & .\building\ci_windows_lean.ps1 -Stage build
+
+      - name: Smoke test (cloudComPy etendu, j4c-01)
+        shell: pwsh
+        run: |
+          micromamba shell hook -s powershell | Out-String | Invoke-Expression
+          micromamba activate CloudComPy312
+          & .\building\ci_windows_lean.ps1 -Stage smoke
+
+      - name: Suite de tests ctest (j4c-03)
+        shell: pwsh
+        run: |
+          micromamba shell hook -s powershell | Out-String | Invoke-Expression
+          micromamba activate CloudComPy312
+          & .\building\ci_windows_lean.ps1 -Stage tests
 
       - name: Empaqueter l'installation
         shell: pwsh
@@ -135,12 +166,26 @@ jobs:
           cache-environment-key: conda-macos-312-${{ hashFiles('building/CloudComPy312Qt6_macOS.yml') }}
           cache-downloads: true
 
-      - name: Configuration, compilation, installation, wheel, smoke test
+      - name: Build (configuration, compilation, installation, wheel, j4c-04)
         shell: bash -l {0}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
-          zsh building/ci_macos_lean.zsh
+          zsh building/ci_macos_lean.zsh build
+
+      - name: Smoke test (wheel dans un venv vierge, j4c-01)
+        shell: bash -l {0}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          zsh building/ci_macos_lean.zsh smoke
+
+      - name: Suite de tests ctest (j4c-03)
+        shell: bash -l {0}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          zsh building/ci_macos_lean.zsh tests
 
       - name: Publier l'artifact (wheel)
         uses: actions/upload-artifact@v4

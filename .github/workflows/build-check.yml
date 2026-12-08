@@ -2,8 +2,9 @@ name: build-check (J1a)
 
 # Jalon J1a: build "leger" CloudComPy sur Linux (runner ubuntu-24.04).
 # Build Conda Python 3.12, plugins a dependances externes non-Conda desactives.
-# Smoke test d'import a la fin. Les autres OS et le build complet (J1b)
-# viendront dans des iterations separees.
+# J4c-04 : steps separees par etage du script ci_linux_lean.sh (build puis
+# smoke). Sur une PR, la suite ctest (j4c-03) est reservee au workflow
+# build-binaries sur master : ici build + smoke suffisent (decision du 08/12).
 
 on:
   pull_request:
@@ -51,12 +52,19 @@ jobs:
       - name: Espace disque apres creation de l'environnement Conda
         run: df -h /
 
-      - name: Configuration, compilation, installation, smoke test
+      - name: Build (configuration, compilation, installation)
         shell: bash -l {0}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
-          bash building/ci_linux_lean.sh
+          bash building/ci_linux_lean.sh build
+
+      - name: Smoke test (cloudComPy etendu, j4c-01)
+        shell: bash -l {0}
+        run: |
+          eval "$(micromamba shell hook -s bash)"
+          micromamba activate CloudComPy312
+          bash building/ci_linux_lean.sh smoke
 
       - name: Espace disque final
         if: always()

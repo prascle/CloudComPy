@@ -5,12 +5,12 @@
 #                                                                        #
 #  This program is free software; you can redistribute it and/or modify  #
 #  it under the terms of the GNU General Public License as published by  #
-#  the Free Software Foundation, either version 3 of the License, or     #
+#  the Free Software Foundation; either version 3 of the License, or     #
 #  any later version.                                                    #
 #                                                                        #
 #  This program is distributed in the hope that it will be useful,       #
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of        #
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the          #
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the         #
 #  GNU General Public License for more details.                          #
 #                                                                        #
 #  You should have received a copy of the GNU General Public License     #
@@ -32,6 +32,12 @@
 #  - smoke test etendu (j4c-01) puis suite ctest sur le wheel installe (j4c-03)
 #  - l'install va dans ../installConda/CloudComPy_PyPI, comme l'attend MacOS/pyproject.toml
 #
+# Usage (j4c-04) :
+#  ci_macos_lean.zsh [build|smoke|tests|all]   (defaut : all)
+#  Les workflows appellent chaque etage dans une step separee ; chaque etage
+#  est autonome (shell frais par step : l activation conda est faite par le
+#  workflow ; smoke cree le venv-test et installe le wheel, tests le reactive).
+#
 # Le script suppose l'environnement Conda deja active (micromamba activate CloudComPy312).
 
 set -e
@@ -41,6 +47,11 @@ trap 'echo "### script echoue ligne ${LINENO} (rc=${?})"
 PYMINOR="12"
 CLOUDCOMPARE_VERSION="2.14.beta"
 CLOUDCOMPY_VERSION="2.13.90"
+STAGE="${1:-all}"
+case "${STAGE}" in
+    build|smoke|tests|all) ;;
+    *) echo "usage : $0 [build|smoke|tests|all]" ; exit 2 ;;
+esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${ROOT}/build-ci"
@@ -48,11 +59,17 @@ INSTDIR="${ROOT}/../installConda"
 INSTALL="${INSTDIR}/CloudComPy_PyPI"
 CONDA_PATH="${CONDA_PREFIX:?CONDA_PREFIX non defini : activer l'environnement Conda}"
 
-echo "# --- J1b build leger CloudComPy (CI macOS) ---"
+echo "# --- J1b build leger CloudComPy (CI macOS, etage : ${STAGE}) ---"
 echo "sources : ${ROOT}"
 echo "build   : ${BUILD}"
 echo "install : ${INSTALL}"
 echo "conda   : ${CONDA_PATH}"
+
+run_build() { [ "${STAGE}" = "build" ] || [ "${STAGE}" = "all" ]; }
+run_smoke() { [ "${STAGE}" = "smoke" ] || [ "${STAGE}" = "all" ]; }
+run_tests() { [ "${STAGE}" = "tests" ] || [ "${STAGE}" = "all" ]; }
+
+if run_build; then
 
 # maj de la liste conda-list depuis l'environnement reellement utilise au build,
 # pour les diagnostics cote utilisateur (comportement de la procedure de production)
@@ -298,6 +315,10 @@ PYWHEELCHK
 if twine check dist/*.whl; then echo "### twine check OK"; else echo "### twine check ECHEC rc=${?}"; exit 1; fi
 deactivate
 
+fi # run_build
+
+if run_smoke; then
+
 echo "# --- smoke test : wheel installe dans un venv vierge ---"
 echo "### smoke test debut"
 # QT_QPA_PLATFORM non force (le wheel mac n'embarque que le plugin cocoa ;
@@ -358,16 +379,24 @@ echo "### fin trace omp"
 export CLOUDCOMPY_TEST_HEADLESS=1
 python "${ROOT}/building/smoke_cloud_test.py" "${BUILD}"
 
+fi # run_smoke
+
+if run_tests; then
+
 echo "# --- j4c-03 : suite de tests ctest sur le wheel installe ---"
 # Scripts, gendata et DartTestfile embarques dans le wheel (installes par
 # j4a-02 dans cloudComPy/doc/PythonAPI_test) : le ctest CI consomme la meme
 # source que la validation locale (DJ4c-2 : ctest avec exclusions, DJ4-5
 # ecarte), sur l artefact livre lui-meme (wheel installe dans venv-test).
-# Le venv-test est encore actif : python3 = venv-test, import cloudComPy =
-# wheel (prouve par le smoke). CLOUDCOMPY_TEST_HEADLESS=1 : test051/057
-# skippent proprement (viewer hors CI, DJ4c-3) ; Cork/MeshBoolean absents
-# du panel lean -> test034/056 skippent par le meme mecanisme (j4b-01).
+# Le venv-test est reactive ici (deja actif en mode all apres le smoke) :
+# python3 = venv-test, import cloudComPy = wheel (prouve par le smoke).
+# CLOUDCOMPY_TEST_HEADLESS=1 : test051/057 skippent proprement (viewer hors
+# CI, DJ4c-3) ; Cork/MeshBoolean absents du panel lean -> test034/056
+# skippent par le meme mecanisme (j4b-01).
 # QT_QPA_PLATFORM non force (cocoa, cf. ci-dessus).
+source "${ROOT}/venv-test/bin/activate"
+export CLOUDCOMPY_TEST_HEADLESS=1
+SP="$(pip show cloudcompy | sed -n 's/^Location: //p')"
 TESTDIR="${SP}/cloudComPy/doc/PythonAPI_test"
 # DartConfiguration.tcl : TimeOut global 40 s, correct localement, trop
 # serre pour des runners charges -> 900 s. Le TIMEOUT individuel pose par
@@ -383,4 +412,6 @@ export PATH="${TESTDIR}:${PATH}"
 cd "${TESTDIR}"
 ctest -E "PYCC_test051|PYCC_test057" --output-on-failure
 
-echo "# --- J1b macOS : build leger termine avec succes ---"
+fi # run_tests
+
+echo "# --- J1b macOS : build leger termine avec succes (etage : ${STAGE}) ---"
