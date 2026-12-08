@@ -132,7 +132,9 @@ set(PYTHONAPI_TEST_SCRIPTS
 
 # list of tests that may skip cleanly (conditional plugin or missing data):
 # a skipped test prints "Test skipped" and exits with status 0
+# (j4c: test032 = PCV, pas de contexte OpenGL sous Windows headless)
 set(PYTHONAPI_TEST_SKIPS
+    test032.py
     test034.py
     test050.py
     test053.py
