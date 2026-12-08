@@ -35,6 +35,10 @@ on:
         description: 'Linux build and run under AddressSanitizer (j4c-05 diagnostic)'
         type: boolean
         default: false
+      ubsan:
+        description: 'Add -fsanitize=undefined to the Linux build (UB diagnostic)'
+        type: boolean
+        default: false
       ctest_filter:
         description: 'ctest -R filter for the suite (e.g. PYCC_test035), empty = full suite'
         type: string
@@ -74,6 +78,7 @@ jobs:
         shell: bash -l {0}
         env:
           CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
+          CLOUDCOMPY_CI_UBSAN: ${{ inputs.ubsan && '1' || '0' }}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
@@ -83,6 +88,7 @@ jobs:
         shell: bash -l {0}
         env:
           CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
+          CLOUDCOMPY_CI_UBSAN: ${{ inputs.ubsan && '1' || '0' }}
         run: |
           eval "$(micromamba shell hook -s bash)"
           micromamba activate CloudComPy312
@@ -93,6 +99,7 @@ jobs:
         shell: bash -l {0}
         env:
           CLOUDCOMPY_CI_ASAN: ${{ inputs.asan && '1' || '0' }}
+          CLOUDCOMPY_CI_UBSAN: ${{ inputs.ubsan && '1' || '0' }}
           CLOUDCOMPY_CI_CTEST_FILTER: ${{ inputs.ctest_filter }}
         run: |
           eval "$(micromamba shell hook -s bash)"

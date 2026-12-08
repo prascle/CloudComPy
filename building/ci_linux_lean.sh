@@ -40,6 +40,11 @@
 #                        Off par defaut. Inert si != "1".
 #  CLOUDCOMPY_CI_CTEST_FILTER : filtre ctest -R (ex. PYCC_test035) pour la
 #                        suite ; vide = suite complete.
+#  CLOUDCOMPY_CI_UBSAN  : "1" = ajoute -fsanitize=undefined au build (complement
+#                        du diagnostic test035 : UB invisible d ASan, casts
+#                        float hors bornes, overflow signe... ; rapports non
+#                        fatals, piles via UBSAN_OPTIONS). Combinable avec
+#                        CLOUDCOMPY_CI_ASAN. Off par defaut. Inert si != "1".
 #
 # Usage (j4c-04) :
 #  ci_linux_lean.sh [build|smoke|tests|all]   (defaut : all)
@@ -53,6 +58,7 @@ CLOUDCOMPARE_VERSION="${CLOUDCOMPARE_VERSION:-2.14.beta}"
 CONDA_ENV_NAME="${CONDA_ENV_NAME:-CloudComPy312}"
 PYMINOR="${PYMINOR:-12}"
 CLOUDCOMPY_CI_ASAN="${CLOUDCOMPY_CI_ASAN:-0}"
+CLOUDCOMPY_CI_UBSAN="${CLOUDCOMPY_CI_UBSAN:-0}"
 CLOUDCOMPY_CI_CTEST_FILTER="${CLOUDCOMPY_CI_CTEST_FILTER:-}"
 STAGE="${1:-all}"
 case "${STAGE}" in
@@ -101,6 +107,12 @@ activate_install() {
         export LD_PRELOAD="${CONDA_PREFIX}/lib/libasan.so"
         export ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:symbolize=1"
     fi
+    # j4c-06 : UBSan (CLOUDCOMPY_CI_UBSAN=1), runtime lie automatiquement par
+    # gcc aux bibliotheques instrumentees (pas de LD_PRELOAD) ; les rapports
+    # sont non fatals (defaut gcc), la pile les rend exploitables.
+    if [ "${CLOUDCOMPY_CI_UBSAN}" = "1" ]; then
+        export UBSAN_OPTIONS="print_stacktrace=1"
+    fi
 }
 
 if run_build; then
@@ -131,14 +143,25 @@ mkdir -p "${BUILD}"
 # find_package resout le reste.
 
 echo "# --- configuration CMake ---"
-# j4c-05 : drapeaux ASan optionnels (CLOUDCOMPY_CI_ASAN=1). Le preset
-# ci-common ne definit pas CMAKE_C_FLAGS/CMAKE_CXX_FLAGS : pas de risque
-# d ecrasement, CMAKE_BUILD_TYPE=Release reste porte par le preset.
-ASAN_CONFIG_FLAGS=()
+# j4c-05 : drapeaux sanitizers optionnels (CLOUDCOMPY_CI_ASAN,
+# CLOUDCOMPY_CI_UBSAN, combinables). Le preset ci-common ne definit pas
+# CMAKE_C_FLAGS/CMAKE_CXX_FLAGS : pas de risque d ecrasement,
+# CMAKE_BUILD_TYPE=Release reste porte par le preset.
+# UBSan (-fsanitize=undefined) : complement du diagnostic test035, il attrape
+# l UB amont (cast float hors bornes, overflow signe...) qu ASan ne voit pas ;
+# les rapports gcc sont non fatals, UBSAN_OPTIONS les accompagne d une pile.
+SANITIZERS=""
 if [ "${CLOUDCOMPY_CI_ASAN}" = "1" ]; then
+    SANITIZERS="${SANITIZERS:+${SANITIZERS},}address"
+fi
+if [ "${CLOUDCOMPY_CI_UBSAN}" = "1" ]; then
+    SANITIZERS="${SANITIZERS:+${SANITIZERS},}undefined"
+fi
+ASAN_CONFIG_FLAGS=()
+if [ -n "${SANITIZERS}" ]; then
     ASAN_CONFIG_FLAGS=(
-        -DCMAKE_C_FLAGS:STRING="-fsanitize=address -fno-omit-frame-pointer -g"
-        -DCMAKE_CXX_FLAGS:STRING="-fsanitize=address -fno-omit-frame-pointer -g"
+        -DCMAKE_C_FLAGS:STRING="-fsanitize=${SANITIZERS} -fno-omit-frame-pointer -g"
+        -DCMAKE_CXX_FLAGS:STRING="-fsanitize=${SANITIZERS} -fno-omit-frame-pointer -g"
     )
 fi
 # J2c : le panneau constant des drapeaux est consomme via le preset
