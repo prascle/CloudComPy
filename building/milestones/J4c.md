@@ -77,7 +77,7 @@ First runs (08/12 morning): macOS 62 tests, 398.76 s, 100% (skips
 034/050/056); Linux 204 s with test020 failing (draco, see DJ4c-6);
 Windows 356 s with test032 (OpenGL headless) and test035 (segfault)
 failing. After the draco fix, the test032 skip and the test035
-exclusion (below), the Windows suite went green on 09/12 with test032
+exclusion (below), the Windows suite went green on 08/12 with test032
 and test035 out of the executed set. Expected skip set on runners:
 test034/056 (Cork/MeshBoolean off in the lean panel), test050 (no
 external e57), test058 on Linux (no quaternion in the conda env),
@@ -117,13 +117,13 @@ two real fixes, then a fence:
   clamps, label condensation, sphere/cone/cylinder wrappers): no
   in-scope culprit; the Linux ASan run passes, so the path is
   MSVC-specific (heap garbage / float conversions).
-- **Symbolization device** (09/12): without a locatable llvm-symbolizer
+- **Symbolization device** (08/12): without a locatable llvm-symbolizer
   the MSVC ASan runtime falls back to the nearest exported symbol
   (every frame read "registerCommands"). The Windows CI script now
   deposits llvm-symbolizer.exe into the package at the ASan build stage
   and sets ASAN_SYMBOLIZER_PATH in the test environment: any future
   ASan dispatch yields a file:line stack in a single run.
-- **The fence (09/12, decision with Paul)**: test035 is excluded from
+- **The fence (08/12, decision with Paul)**: test035 is excluded from
   the standard Windows CI suite (`$skips`, skipped only when
   CLOUDCOMPY_CI_ASAN != 1, so any ASan dispatch re-includes it
   automatically). Rationale: the CloudCompare 2.14 release is imminent
@@ -131,7 +131,7 @@ two real fixes, then a fence:
   more and the distance to the root cause was unknown, for a zero
   real-world impact (the crash is runner-Windows-CI-only). The test
   keeps running and passing locally and in macOS/Linux CI.
-  (Corrected 10/12: this section first claimed that upstream had
+  (Corrected 08/12: this section first claimed that upstream had
   rewritten ComponentLoops and that the resync would replace the
   vendored RANSAC_SD wholesale; a direct read of upstream master
   disproved that -- the checkEdge loop and the dead guard are still

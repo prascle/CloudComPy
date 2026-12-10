@@ -331,7 +331,7 @@ $env:PATH = "$testDir;$env:PATH"
 # j4c-05 : filtre optionnel (CLOUDCOMPY_CI_CTEST_FILTER) pour cibler un test
 # dans les runs de diagnostic (ex. PYCC_test035) ; les exclusions restent
 # appliquees (intersection -R puis -E, meme comportement que ci_linux_lean.sh).
-# j4c-17 (09/12/2026), LEVE le 10/12/2026 (j4d), REPOSE le 11/12/2026 (j4d) :
+# j4c-17 (08/12/2026), LEVE le 08/12/2026 (j4d), REPOSE le 09/12/2026 (j4d) :
 # test035 (RANSAC_SD) segfaulte sur le runner windows CI uniquement (famille
 # issue CloudComPy #39, bug sensible au layout de heap du runner, j4c-05) ;
 # confirme post-resync 2.14 (j4d) : vert en local Windows/macOS et CI
