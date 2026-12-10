@@ -28,7 +28,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $WorkDir  = Join-Path (Get-Location) "accept_work"
-$VenvDir  = Join-Path $WorkDir "venv$PyMinor$Mode"
+$VenvDir  = Join-Path $WorkDir "venv3$PyMinor$Mode"
 $VenvPy   = Join-Path $VenvDir "Scripts\python.exe"
 $VenvBin  = Join-Path $VenvDir "Scripts"
 $LogDir   = Join-Path $WorkDir "logs"

@@ -29,7 +29,7 @@ WORK="$(pwd)/accept_work"
 LOGDIR="$WORK/logs"
 mkdir -p "$LOGDIR"
 STAMP="$(date +%Y%m%d_%H%M%S)"
-VENV_DIR="$WORK/venv${PYMINOR}${MODE}"
+VENV_DIR="$WORK/venv3${PYMINOR}${MODE}"
 # log PENDING pendant le run, renomme au verdict (date en prefix pour le tri par nom)
 LOG="$LOGDIR/${STAMP}_PENDING_accept_linux_${MODE}_${PYMINOR}.log"
 
@@ -51,8 +51,13 @@ else
     [ -f "$ARTIFACT/envCloudComPy.sh" ] || { log "envCloudComPy.sh absent dans : $ARTIFACT"; exit 1; }
     log "pip install des dependances (le legacy n embarque rien)"
     "$VENV_PY" -m pip install --quiet numpy numpy-quaternion psutil requests matplotlib 2>&1 | tee -a "$LOG"
+    # l argument activate est requis (sans argument le script affiche juste l usage) ;
+    # le script env reference des variables non posees (CLOUDCOMPY_ENV_ACTIVATED,
+    # PYTHONPATH...) : relacher set -u autour du source sinon activate() avorte
+    set +u
     # shellcheck disable=SC1091
-    . "$ARTIFACT/envCloudComPy.sh"
+    . "$ARTIFACT/envCloudComPy.sh" activate
+    set -u
     log "environnement legacy source depuis : $ARTIFACT"
 fi
 

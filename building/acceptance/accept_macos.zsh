@@ -7,7 +7,7 @@
 #   zsh building/acceptance/accept_macos.zsh wheel  /chemin/du/cloudcompy-*.whl [mineur] [noviewer]
 #   zsh building/acceptance/accept_macos.zsh legacy /dossier/du/legacy             [mineur] [noviewer]
 #
-#   - legacy  : dossier qui contient envCloudComPy.sh (et cloudComPy a cote)
+#   - legacy  : dossier qui contient envCloudComPyMacOS.zsh (ou envCloudComPy.sh)
 #   - mineur  : version mineure de Python, 12 par defaut
 #   - noviewer: exclut PYCC_test051|PYCC_test057 (mode sans ecran, comme la CI)
 #
@@ -30,7 +30,7 @@ WORK="$(pwd)/accept_work"
 LOGDIR="$WORK/logs"
 mkdir -p "$LOGDIR"
 STAMP="$(date +%Y%m%d_%H%M%S)"
-VENV_DIR="$WORK/venv${PYMINOR}${MODE}"
+VENV_DIR="$WORK/venv3${PYMINOR}${MODE}"
 # log PENDING pendant le run, renomme au verdict (date en prefix pour le tri par nom)
 LOG="$LOGDIR/${STAMP}_PENDING_accept_macos_${MODE}_${PYMINOR}.log"
 
@@ -49,12 +49,25 @@ if [ "$MODE" = "wheel" ]; then
     # matplotlib : dependance de test022, pas forcement declaree par le wheel
     "$VENV_PY" -m pip install --quiet matplotlib 2>&1 | tee -a "$LOG"
 else
-    [ -f "$ARTIFACT/envCloudComPy.sh" ] || { log "envCloudComPy.sh absent dans : $ARTIFACT"; exit 1; }
+    # legacy macOS : envCloudComPyMacOS.zsh (CMakeLists APPLE) ; tolerate envCloudComPy.sh
+    if [ -f "$ARTIFACT/envCloudComPyMacOS.zsh" ]; then
+        ENVSCRIPT="$ARTIFACT/envCloudComPyMacOS.zsh"
+    elif [ -f "$ARTIFACT/envCloudComPy.sh" ]; then
+        ENVSCRIPT="$ARTIFACT/envCloudComPy.sh"
+    else
+        log "envCloudComPyMacOS.zsh (ou envCloudComPy.sh) absent dans : $ARTIFACT"
+        exit 1
+    fi
     log "pip install des dependances (le legacy n embarque rien)"
     "$VENV_PY" -m pip install --quiet numpy numpy-quaternion psutil requests matplotlib 2>&1 | tee -a "$LOG"
+    # l argument activate est requis (sans argument le script affiche juste l usage) ;
+    # le script env reference des variables non posees (CLOUDCOMPY_ENV_ACTIVATED,
+    # PYTHONPATH...) : relacher set -u autour du source sinon activate() avorte
+    set +u
     # shellcheck disable=SC1091
-    source "$ARTIFACT/envCloudComPy.sh"
-    log "environnement legacy source depuis : $ARTIFACT"
+    source "$ENVSCRIPT" activate
+    set -u
+    log "environnement legacy source depuis : $ENVSCRIPT"
 fi
 
 export PATH="$VENV_DIR/bin:$PATH"
