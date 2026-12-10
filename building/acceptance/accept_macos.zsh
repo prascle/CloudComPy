@@ -1,0 +1,102 @@
+#!/bin/zsh
+# accept_macos.zsh - Acceptance d un livrable CloudComPy sous macOS (wheel ou legacy)
+# Sequence encodee (lecon j4d-17) : venv vierge, deps Python, environnement legacy,
+# import cloudComPy + rapport des plugins, suite ctest, verdict PASS/FAIL et log date.
+#
+# Usage :
+#   zsh building/acceptance/accept_macos.zsh wheel  /chemin/du/cloudcompy-*.whl [mineur] [noviewer]
+#   zsh building/acceptance/accept_macos.zsh legacy /dossier/du/legacy             [mineur] [noviewer]
+#
+#   - legacy  : dossier qui contient envCloudComPy.sh (et cloudComPy a cote)
+#   - mineur  : version mineure de Python, 12 par defaut
+#   - noviewer: exclut PYCC_test051|PYCC_test057 (mode sans ecran, comme la CI)
+#
+# Prerequis : python3.<mineur> et ctest sur le PATH.
+# Verifications manuelles hors script : GUI, doc (cc.launchDoc), dialogues parasites.
+
+set -eu
+set -o pipefail
+
+MODE="${1:?usage : accept_macos.zsh wheel|legacy chemin [mineur] [noviewer]}"
+ARTIFACT="${2:?chemin du livrable manquant}"
+PYMINOR="${3:-12}"
+EXTRA="${4:-}"
+
+PY="python3.${PYMINOR}"
+command -v "$PY" >/dev/null 2>&1 || { echo "python3.${PYMINOR} introuvable sur le PATH" >&2; exit 1; }
+command -v ctest >/dev/null 2>&1 || { echo "ctest introuvable sur le PATH (CMake requis)" >&2; exit 1; }
+
+WORK="$(pwd)/accept_work"
+LOGDIR="$WORK/logs"
+mkdir -p "$LOGDIR"
+STAMP="$(date +%Y%m%d_%H%M%S)"
+VENV_DIR="$WORK/venv${PYMINOR}${MODE}"
+# log PENDING pendant le run, renomme au verdict (date en prefix pour le tri par nom)
+LOG="$LOGDIR/${STAMP}_PENDING_accept_macos_${MODE}_${PYMINOR}.log"
+
+log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$LOG"; }
+
+log "interpreteur : $PY"
+log "creation du venv vierge : $VENV_DIR"
+rm -rf "$VENV_DIR"
+"$PY" -m venv "$VENV_DIR"
+VENV_PY="$VENV_DIR/bin/python"
+
+if [ "$MODE" = "wheel" ]; then
+    [ -f "$ARTIFACT" ] || { log "wheel introuvable : $ARTIFACT"; exit 1; }
+    log "pip install du wheel (+ dependances automatiques) : $ARTIFACT"
+    "$VENV_PY" -m pip install --quiet "$ARTIFACT" 2>&1 | tee -a "$LOG"
+    # matplotlib : dependance de test022, pas forcement declaree par le wheel
+    "$VENV_PY" -m pip install --quiet matplotlib 2>&1 | tee -a "$LOG"
+else
+    [ -f "$ARTIFACT/envCloudComPy.sh" ] || { log "envCloudComPy.sh absent dans : $ARTIFACT"; exit 1; }
+    log "pip install des dependances (le legacy n embarque rien)"
+    "$VENV_PY" -m pip install --quiet numpy numpy-quaternion psutil requests matplotlib 2>&1 | tee -a "$LOG"
+    # shellcheck disable=SC1091
+    source "$ARTIFACT/envCloudComPy.sh"
+    log "environnement legacy source depuis : $ARTIFACT"
+fi
+
+export PATH="$VENV_DIR/bin:$PATH"
+
+PLUGIN_CODE='
+import cloudComPy as cc
+print("import cloudComPy OK :", cc.__file__)
+for name in ("isPluginPCL", "isPluginDraco", "isPluginFbx", "isPluginHoughNormals",
+             "isPluginRANSAC_SD", "isPluginCanupo", "isPluginCSF", "isPluginHPR",
+             "isPluginPCV", "isPluginPoissonRecon", "isPluginSRA", "isPluginM3C2",
+             "isPluginMeshBoolean", "isPluginCork"):
+    f = getattr(cc, name, None)
+    if f is not None:
+        print("  {0} : {1}".format(name, f()))
+'
+
+"$VENV_PY" -c "$PLUGIN_CODE" 2>&1 | tee -a "$LOG"
+if [ "${pipestatus[1]}" -ne 0 ]; then log "import cloudComPy en echec"; exit 1; fi
+
+# NB : l import de cloudComPy peut imprimer des diagnostics sur stdout ;
+# la derniere ligne de stdout est notre chemin.
+TESTDIR="$("$VENV_PY" -c 'import os, cloudComPy; print(os.path.join(os.path.dirname(cloudComPy.__file__), "doc", "PythonAPI_test"))' | tail -n 1)"
+[ -d "$TESTDIR" ] || { log "repertoire de tests introuvable : $TESTDIR"; exit 1; }
+log "suite de tests dans : $TESTDIR"
+
+cd "$TESTDIR"
+if [ "$EXTRA" = "noviewer" ]; then
+    log "ctest (viewer exclu)"
+    ctest -E "PYCC_test051|PYCC_test057" --output-on-failure 2>&1 | tee -a "$LOG"
+else
+    log "ctest (suite complete)"
+    ctest --output-on-failure 2>&1 | tee -a "$LOG"
+fi
+CODE="${pipestatus[1]}"
+
+# verdict (log renomme : date_OK_accept_<os>_<mode>_<mineur>.log)
+STATUS="FAIL"
+if [ "$CODE" -eq 0 ]; then STATUS="OK"; fi
+FINAL="$LOGDIR/${STAMP}_${STATUS}_accept_macos_${MODE}_${PYMINOR}.log"
+mv "$LOG" "$FINAL"
+# la fonction log ecrit via $LOG : reassigner AVANT la derniere ecriture,
+# sinon tee -a recree le fichier PENDING avec la ligne de verdict
+LOG="$FINAL"
+log "ACCEPTANCE $STATUS ($MODE) - log : $LOG"
+exit "$CODE"
