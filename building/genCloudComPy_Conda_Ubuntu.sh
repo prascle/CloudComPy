@@ -120,6 +120,9 @@ cloudcompy_configure()
     cmake --preset legacy-linux \
     -DBUILD_PYPI=1 \
     -DCMAKE_PREFIX_PATH:PATH="${CONDA_PATH}" \
+    -DCMAKE_EXE_LINKER_FLAGS="-L${CONDA_PATH}/lib -l:libstdc++.so.6 -l:libgcc_s.so.1" \
+    -DCMAKE_MODULE_LINKER_FLAGS="-L${CONDA_PATH}/lib" \
+    -DCMAKE_SHARED_LINKER_FLAGS="-L${CONDA_PATH}/lib" \
     -S"${CLOUDCOMPY_SRC}" \
     -B"${CLOUDCOMPY_BUILD}" \
     -G"Unix Makefiles" \
