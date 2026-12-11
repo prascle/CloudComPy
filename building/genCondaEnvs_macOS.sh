@@ -52,4 +52,13 @@ error_exit "conda environment ${CONDA_ENV} cannot be built"
 conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
 conda list > conda-list_macOS_3${PYMINVER}
 
+export PYMINVER="15"                                                                           # Python minor version
+export CONDA_ENV=CloudComPy3${PYMINVER}                                                # conda environment name
+conda activate && \
+conda env remove -y -n ${CONDA_ENV} 2>/dev/null || true && \
+mamba env create -y -n ${CONDA_ENV} -f CloudComPy3${PYMINVER}Qt6_MacOS.yml || \
+error_exit "conda environment ${CONDA_ENV} cannot be built"
+conda activate ${CONDA_ENV} || error_exit "conda environment ${CONDA_ENV} cannot be activated"
+conda list > conda-list_macOS_3${PYMINVER}
+
 
