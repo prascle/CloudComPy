@@ -21,8 +21,16 @@ ARTIFACT="${2:?chemin du livrable manquant}"
 PYMINOR="${3:-12}"
 EXTRA="${4:-}"
 
-PY="python3.${PYMINOR}"
-command -v "$PY" >/dev/null 2>&1 || { echo "python3.${PYMINOR} introuvable sur le PATH" >&2; exit 1; }
+# resolution de l interpreteur : PATH d abord, sinon installs locales
+# ~/projets/CloudComPy/install/3.<mineur>.* (rangement de la VM U2004)
+PY="$(command -v "python3.${PYMINOR}" || true)"
+if [ -z "$PY" ]; then
+    for _d in "$HOME"/projets/CloudComPy/install/3."${PYMINOR}".*/bin; do
+        if [ -x "$_d/python3.${PYMINOR}" ]; then PY="$_d/python3.${PYMINOR}"; break; fi
+    done
+fi
+[ -n "$PY" ] || { echo "python3.${PYMINOR} introuvable (PATH ni ~/projets/CloudComPy/install)" >&2; exit 1; }
+
 command -v ctest >/dev/null 2>&1 || { echo "ctest introuvable sur le PATH (CMake requis)" >&2; exit 1; }
 
 WORK="$(pwd)/accept_work"
