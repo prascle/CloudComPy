@@ -21,6 +21,7 @@ dependencies:
  - openssl=3.6
  - pcl=1.15.1=headless*
  - pdal>=2.7
+ - patchelf>=0.18
  - pkgconfig
  - psutil=7.2
  - pybind11=3.0

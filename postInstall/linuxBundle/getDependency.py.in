@@ -7,6 +7,36 @@ import shutil
 import subprocess
 import sys
 
+def checkPatchelf():
+    """J4e: refuse patchelf < 0.14.
+
+    Older versions (ex. the 0.10 shipped by Ubuntu 20.04) misalign the
+    PT_LOAD segments when they grow the dynamic string table (--set-rpath,
+    --replace-needed on the new conda libraries, ex. libgdal.so.39): glibc
+    then refuses the library at load time with "ELF load command address/
+    offset not properly aligned" (legacy Linux acceptance, 16/12/2026).
+    The alignment fix landed in patchelf 0.14; conda-forge currently ships
+    0.18.x. patchelf is taken from the PATH: the build environment must
+    provide a recent one (patchelf>=0.18 pinned in CloudComPy3xxQt6_Ubuntu.yml).
+    """
+    try:
+        out = subprocess.check_output(["patchelf", "--version"]).decode()
+    except Exception as e:
+        print(" ************************ Error: patchelf not found on PATH: ", repr(e))
+        print("    conda install -c conda-forge patchelf   (in the build environment)")
+        sys.exit(1)
+    version = out.strip().split()[-1] if out.strip() else "0"
+    try:
+        numbers = [int(x) for x in version.split(".") if x.isdigit()]
+    except ValueError:
+        numbers = [0]
+    if numbers[:2] < [0, 14]:
+        print(" ************************ Error: patchelf " + version + " is too old (>= 0.14 required)")
+        print("    older versions misalign the PT_LOAD segments when growing the rpath,")
+        print("    glibc then rejects the libraries: 'ELF load command address/offset not properly aligned'")
+        print("    conda install -c conda-forge patchelf   (in the build environment)")
+        sys.exit(1)
+
 def getDepLibs(packagePath="@CMAKE_INSTALL_PREFIX@/cloudComPy", QtPrefix="--- IGNORE ---"):
     """
     Linux only!
@@ -27,6 +57,7 @@ def getDepLibs(packagePath="@CMAKE_INSTALL_PREFIX@/cloudComPy", QtPrefix="--- IG
     8) fix the RPATH of each Qt plugin to look in the same directory (with $ORIGIN)
     9) done
     """
+    checkPatchelf()
     print("+++++++++++++++++++++++++++++++++++++++++++++++++++++")
     print(os.environ)
     print("+++++++++++++++++++++++++++++++++++++++++++++++++++++")
